@@ -168,7 +168,7 @@ class _TournamentHistoryState extends State<_TournamentHistory> {
           child: rows.isEmpty
               ? const Center(child: Text('この条件の大会結果は未収録です。'))
               : SingleChildScrollView(
-                  child: SingleChildScrollView(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
                         horizontalMargin: 8,
@@ -205,11 +205,13 @@ class _TournamentHistoryState extends State<_TournamentHistory> {
                                                 : FontWeight.normal)))),
                             ])
                         ],
-                      )))),
-      Padding(
+                      )),
+                    Padding(
           padding: const EdgeInsets.all(6),
           child: Text('同じ順位の学校は同じセルに表示。— は未収録または該当校なし。\n${widget.coverage}',
               style: const TextStyle(fontSize: 10))),
+                  ]))),
+
     ]);
   }
 }

@@ -67,8 +67,13 @@ class Headers {
                       offset: Offset(0, paddingVertical * 0.3),
                       child: Semantics(
                         button: onHome != null, label: 'HOMEへ移動',
-                        child: GestureDetector(onTap: onHome,
-                          child: _titleLogo(h, title, maxWidth: logoW)),
+                        child: MouseRegion(
+                          cursor: onHome != null
+                              ? SystemMouseCursors.click
+                              : MouseCursor.defer,
+                          child: GestureDetector(onTap: onHome,
+                            child: _titleLogo(h, title, maxWidth: logoW)),
+                        ),
                       ),
                     ),
                     if (titleTrailing != null) ...[

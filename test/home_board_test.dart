@@ -13,6 +13,16 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:Yakyuu_Japan/View/home_board.dart';
 
+Future<void> showHomeSection(WidgetTester tester, Finder finder) async {
+  final scroll = tester.state<ScrollableState>(find.descendant(
+    of: find.byKey(const ValueKey('home-scroll')), matching: find.byType(Scrollable)).first).position;
+  for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
+    scroll.jumpTo((scroll.pixels + 200).clamp(0, scroll.maxScrollExtent));
+    await tester.pumpAndSettle();
+  }
+  await tester.ensureVisible(finder);
+}
+
 void main() {
   setUp(HomeDataCache.clear);
   setUp(HomeCalendarCache.clear);
@@ -362,7 +372,7 @@ void main() {
       await tester.tap(find.byTooltip('閉じる'));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
-      await tester.scrollUntilVisible(find.text('順位・ゲーム差'), 250, scrollable: find.byType(Scrollable).first);
+      await showHomeSection(tester, find.text('順位・ゲーム差'));
       await tester.pumpAndSettle();
       expect(find.descendant(of: find.byType(HomeStandingsBoard).first, matching: find.byType(GamesBehindChart)), findsNWidgets(2));
       expect(find.text('立'), findsNothing);
@@ -393,7 +403,7 @@ void main() {
         }
 
       }
-      await tester.scrollUntilVisible(find.text('個人タイトル').first, 250, scrollable: find.byType(Scrollable).first);
+      await showHomeSection(tester, find.text('個人タイトル').first);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('titles-grid-statistical')), findsOneWidget);
       expect(find.byKey(const ValueKey('mlb-titles-grid-major')), findsOneWidget);

@@ -5,6 +5,7 @@ import '../widgets/special_media.dart';
 import 'GamesBoard.dart' show teamLogoVisual;
 import 'package:flutter/material.dart';
 import '../logic/season_schedule.dart';
+import '../logic/calendar_event_visibility.dart';
 
 /// イベント日程の月間カレンダー。左のカテゴリ高さは News のタグ（20）に揃える。
 class EventCalendar extends StatefulWidget {
@@ -59,7 +60,7 @@ class _EventCalendarState extends State<EventCalendar> {
   }
 
   List<Map<String, dynamic>> get _events => [
-    ...widget.events,
+    ...widget.events.where(calendarEventVisible),
     if (_schoolCalendar != null && AuthSession.instance.isLoggedIn)
       ...highSchoolCalendarEvents(_schoolCalendar!, AuthSession.instance.user!.favoriteHighSchool),
   ];

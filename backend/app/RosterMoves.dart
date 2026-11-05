@@ -146,7 +146,9 @@ void applyRosterMoves(List<Map<String, dynamic>> teams, List<Map<String, dynamic
         for (final field in ['departure_type', 'departure_reason', 'transfer_confirmed', 'retirement_confirmed', 'released_confirmed']) {
           player.remove(field);
         }
-        player.addAll({'departure_confirmed': false, 'new_arrival': true, 'arrival_year': year, 'arrival_as_of': event['status_as_of']});
+        final arrivalYear = int.tryParse('${event['arrival_year']}');
+        player.addAll({'departure_confirmed': false, 'new_arrival': true,
+          'arrival_year': arrivalYear == year + 1 ? year + 1 : year, 'arrival_as_of': event['status_as_of']});
         final previousName = '${event['previous_team_name'] ?? ''}';
         final matches = identities.where((t) => previousName.isNotEmpty && [t['name_team'], t['name_short'], t['name_shortest']].whereType<String>().any((s) => s.length >= 2 && _name(previousName).contains(_name(s)))).toList();
         final identity = matches.length == 1 ? matches.single : null;

@@ -3,6 +3,14 @@ import '../app/RosterMoves.dart';
 import '../app/NpbResearchEvents.dart';
 
 void main() {
+  test('来季入団契約の年度は発表年に上書きせず再適用でも保持する', () {
+    final teams=<Map<String,dynamic>>[{'id_team':3,'name_team':'中日','roster':[]}];
+    final move=<String,dynamic>{'team':'中日','name':'来季加入選手','kind':'arrival',
+      'arrival_year':2027,'status_as_of':'2026-09-23','move_method':'新外国人'};
+    for(var i=0;i<2;i++) { applyRosterMoves(teams,[move],2026); }
+    expect((teams.single['roster'] as List).single['arrival_year'],2027);
+    expect((teams.single['roster'] as List).single['arrival_as_of'],'2026-09-23');
+  });
   test('前年オフの外国人入団を取得し前年の退団は除外する', () {
     String row(String date, String state) =>
         '<tr><td>$date</td><td>$state</td><td>外国人選手</td><td>外野手</td><td>新外国人</td></tr>';
@@ -19,7 +27,7 @@ void main() {
       {'name_team': '西武', 'roster': <Map<String, dynamic>>[{'name': 'Ａ．カナリオ'}]},
       {'name_team': '楽天', 'roster': <Map<String, dynamic>>[{'name': 'Ｃ．マッカスカー'}]},
     ];
-    final arrivals = RosterMoves.verified(2026).where((e) => e['kind'] == 'arrival').toList();
+    final arrivals = RosterMoves.verified(2026).where((e) => e['kind'] == 'arrival' && e['move_method'] == '新外国人').toList();
     applyRosterMoves(teams, arrivals, 2026);
     for (final team in teams) {
       final roster = team['roster'] as List;

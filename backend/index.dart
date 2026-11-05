@@ -1,3 +1,4 @@
+import 'app/TransferResearch.dart';
 import 'app/GameReplay.dart';
 import 'app/GameSeasonStats.dart';
 import 'app/HighSchoolSchedule.dart';
@@ -2484,6 +2485,7 @@ void main() async {
     RosterMoves.start();
     HighSchoolSchedule.start();
     NpbResearch.start();
+    TransferResearch.start();
     PlayerArtSchedule.start();
     PlayerMetricSchedule.start(onUpdated: _clearPredictionsCache);
     PlayerDetailSnapshot.start();

@@ -219,7 +219,9 @@ class _RecordsBoardState extends State<RecordsBoard> {
                                             : data == null
                                                 ? const Center(child: BaseballLoading())
                                                 : switch (tab) {
-                                                    11 => AgeRecordsBoard(rows: listMapFromJson(data!['age_records'])),
+                                                    11 => AgeRecordsBoard(rows: listMapFromJson(data!['age_records']),
+                                                      firstYearRecords: listMapFromJson(data!['first_year_records']),
+                                                      showFirstYear: widget.org.kind == OrgKind.npb),
                                                     12 => CountRecordsBoard(records: listMapFromJson(data!['count_records'])),
                                                     13 => RegularHistoryBoard(rows: listMapFromJson(data!['regular_history'])),
                                                     0 => standings(),
@@ -916,7 +918,8 @@ class _RecordsBoardState extends State<RecordsBoard> {
                       ]),
                       Expanded(
                           child: SingleChildScrollView(
-                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Column(children: [for (var rank = 1; rank <= rowCount; rank++) cell(Center(child: text('$rank位')), rankWidth)]),
                         for (var c = 0; c < records.length; c++)
                           Column(children: [
@@ -934,9 +937,10 @@ class _RecordsBoardState extends State<RecordsBoard> {
                                     span: columns[c][rank]?.length ?? 1,
                                     key: ValueKey('career-cell-$c-$rank')),
                           ]),
-                      ]))),
+                      ]),
+                                SizedBox(width: constraints.maxWidth, child: const Padding(padding: EdgeInsets.all(8), child: Text('日米通算を含む比較順位。薄黄色：現役　白：引退　薄橙色：区分未確認。記録名・セルを押すと集計条件を表示します。'))),
+                              ]))),
                     ])))),
-        const Padding(padding: EdgeInsets.all(8), child: Text('日米通算を含む比較順位。薄黄色：現役　白：引退　薄橙色：区分未確認。記録名・セルを押すと集計条件を表示します。')),
       ]);
     });
   }

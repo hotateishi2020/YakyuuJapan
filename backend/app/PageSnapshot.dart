@@ -1,5 +1,6 @@
 import 'package:koko_shared/championship_schedule.dart';
 import 'SeasonCalendarEvents.dart';
+import 'FirstYearRecords.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:postgres/postgres.dart';
@@ -52,6 +53,9 @@ class PageSnapshot {
     }
     final raw = rows.single[0];
     final data = Map<String,dynamic>.from(raw is String ? jsonDecode(raw) : raw as Map);
+    if (kind == 'records' && org == OrgKind.npb && fields == null) {
+      data['first_year_records'] = readFirstYearRecords(year);
+    }
     if (kind == 'schedule') {
       // Enrich old snapshots too, without source queries or waiting for refresh.
       final events = data['events'];

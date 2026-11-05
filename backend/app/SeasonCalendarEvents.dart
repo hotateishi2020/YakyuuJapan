@@ -1,5 +1,6 @@
 import 'package:koko_shared/championship_calendar.dart';
 import 'AnnualAwardEvents.dart';
+import 'AutumnCampEvents.dart';
 
 /// Combine researched events and existing event periods without duplicate bands.
 List<Map<String, dynamic>> seasonCalendarEvents({
@@ -70,5 +71,5 @@ List<Map<String, dynamic>> seasonCalendarEvents({
       'detail': '東京ドーム。2026年11月12日〜15日（日本時間）。\n$source',
     });
   }
-  return championshipCalendarEvents(org == 'npb' ? annualAwardEvents(result, year) : result, games);
+  return championshipCalendarEvents(org == 'npb' ? annualAwardEvents(autumnCampEvents(result, year), year) : result, games);
 }

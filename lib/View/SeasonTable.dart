@@ -2254,6 +2254,35 @@ class ScrollLeaguePersonalStats extends StatelessWidget {
       );
 }
 
+/// A fixed ten-player panel using the same cells and full-ranking dialog as
+/// individual statistics. Its parent decides whether panels wrap or scroll.
+class PersonalStatRankingPanel extends StatelessWidget {
+  const PersonalStatRankingPanel({super.key, required this.title, required this.rows,
+    required this.batting, required this.width});
+  final String title;
+  final List<Map<String, dynamic>> rows;
+  final bool batting;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(width: width,
+    child: DecoratedBox(position: DecorationPosition.foreground,
+      decoration: BoxDecoration(border: Border.all(color: const Color(0xFF9E9E9E), width: 1.5)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _statsHeader(batting: batting, height: 40, child: Row(children: [
+          const SizedBox(width: 40),
+          Expanded(child: Text(title, textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white))),
+          SizedBox(width: 40, child: IconButton(tooltip: '$titleの全ランキング',
+            icon: const Icon(Icons.more_horiz, color: Colors.white),
+            onPressed: () => _FillScrollLeaguePersonalStats(rows: rows, batting: batting)
+              ._showRanking(context, title, rows, allPlayers: true))),
+        ])),
+        for (final row in rows.take(10)) PlayerStatCell(row: row, allRows: rows, width: width),
+        for (var i = rows.length; i < 10; i++) _EmptyStatCell(width: width, showJapanFlag: false),
+      ])));
+}
+
 /// 横長画面用。打者／投手のタブでスタッツグリッドを切り替える。
 class DualBandLeaguePersonalStats extends StatefulWidget {
   final List<Map<String, dynamic>> batting;
@@ -2319,8 +2348,9 @@ class _FillScrollLeaguePersonalStats extends StatelessWidget {
   static const _battingCols = ['打率', '本塁打', '打点', '盗塁', '最多安打', '出塁率', '長打率', 'OPS'];
   static const _pitchingCols = ['防御率', '最多勝', '勝率', '奪三振', 'ホールド', 'HP', 'セーブ', 'WHIP', '被打率', '奪三振率', '与四球率', 'K/BB', 'QS率'];
 
-  void _showRanking(BuildContext context, String title, List<Map<String, dynamic>> ranked) {
-    ranked = personalStatRankingDetail(ranked, includeJapanese: showJapanFlag);
+  void _showRanking(BuildContext context, String title, List<Map<String, dynamic>> ranked, {bool allPlayers = false}) {
+    ranked = allPlayers ? ranked.where(hasPersonalStatValue).toList()
+        : personalStatRankingDetail(ranked, includeJapanese: showJapanFlag);
     final scope = PlayerDetailScope.of(context);
     final predictions = ShowUserPredictions.of(context);
     double textWidth(String text, double fontSize) {

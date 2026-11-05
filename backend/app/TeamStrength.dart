@@ -1,3 +1,5 @@
+import 'TransferNews.dart';
+import 'StaffChanges.dart';
 import 'PlayerIdentity.dart';
 import 'RosterInjuries.dart';
 import 'SnapshotWork.dart';
@@ -54,6 +56,8 @@ class TeamStrength {
       ORDER BY id_team
     ''', parameters: [year, org]);
     final teams = [for (final row in rows) _map(row[0])];
+    if (org == 'npb') await TransferNews.attach(conn, teams, year);
+    if (org == 'npb') StaffChanges.attach(teams, year);
     final ids = teams.map((t) => _int(t['id_team'])).toList();
     if (ids.isNotEmpty) {
       final openings = await conn.execute('''

@@ -9,9 +9,45 @@ import '../logic/favorite_team.dart';
 import 'package:flutter/material.dart';
 import '../tools/json_utils.dart';
 import 'strength_grids.dart';
+import 'adaptive_section_selector.dart';
+import 'first_year_records_board.dart';
 
-class AgeRecordsBoard extends StatelessWidget {
-  const AgeRecordsBoard({super.key, required this.rows});
+class AgeRecordsBoard extends StatefulWidget {
+  const AgeRecordsBoard({super.key, required this.rows, this.firstYearRecords = const [],
+    this.showFirstYear = true});
+  final List<Map<String, dynamic>> rows;
+  final List<Map<String, dynamic>> firstYearRecords;
+  final bool showFirstYear;
+
+  @override
+  State<AgeRecordsBoard> createState() => _AgeRecordsBoardState();
+}
+
+class _AgeRecordsBoardState extends State<AgeRecordsBoard> {
+  int _mode = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+    if (widget.showFirstYear && NavigationPickerScope.enabled(context)) NavigationPicker(
+      level: 3, pickerKey: const ValueKey('age-record-mode-picker'),
+      labels: const {0: '年齢記録', 1: '高卒1年目記録', 2: '大卒1年目記録'},
+      value: _mode, color: const Color(0xff34465f), foreground: Colors.white,
+      onChanged: (mode) => setState(() => _mode = mode)),
+    if (widget.showFirstYear && !NavigationPickerScope.enabled(context)) AdaptiveSectionSelector(
+      pickerKey: const ValueKey('age-record-mode-picker'),
+      itemKeyPrefix: 'age-record-mode-', fitLabels: true,
+      labels: const {0: '年齢記録', 1: '高卒1年目記録', 2: '大卒1年目記録'},
+      value: _mode, background: const Color(0xff34465f), foreground: Colors.white,
+      onChanged: (mode) => setState(() => _mode = mode)),
+    Expanded(child: !widget.showFirstYear || _mode == 0
+      ? _AgeExtremesBoard(rows: widget.rows)
+      : FirstYearRecordsBoard(records: widget.firstYearRecords,
+          cohort: _mode == 1 ? 'high_school' : 'university')),
+  ]);
+}
+
+class _AgeExtremesBoard extends StatelessWidget {
+  const _AgeExtremesBoard({required this.rows});
   final List<Map<String, dynamic>> rows;
 
   @override

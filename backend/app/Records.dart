@@ -7,6 +7,7 @@ import 'RecordInterleague.dart';
 import 'SeasonAwards.dart';
 import 'BaseballTimeline.dart';
 import 'AdditionalRecords.dart';
+import 'FirstYearRecords.dart';
 import 'ClubRecords.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -201,6 +202,7 @@ class Records {
         if (usageInt(row['year']) == year && ![1,2,3,4,5,6,9,10,11,18,19].contains(usageInt(row['id_stats'])))
           {...row, 'title':row['stat_title'], 'league':_league(org,usageInt(row['id_league']),year)}],
       'age_records': additional['age_records'],
+      if (org == OrgKind.npb) 'first_year_records': readFirstYearRecords(year),
       'regular_history': additional['regular_history'],
       'count_records': buildCountRecords(usageMaps(additional['count_seasons']), completeTitles, npb: org == OrgKind.npb),
       'season': season,

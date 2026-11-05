@@ -5,6 +5,8 @@ import 'pinned_horizontal_row.dart';
 import 'package:flutter/material.dart';
 import '../logic/transfer_candidates.dart';
 import '../tools/color_parse.dart';
+import 'transfer_info.dart';
+import 'fa_rank_info.dart';
 
 class StrengthTransfers extends StatefulWidget {
   const StrengthTransfers({super.key, required this.teams, required this.year});
@@ -54,13 +56,8 @@ class _StrengthTransfersState extends State<StrengthTransfers> {
             selected: _sort == sort,
             onSelected: (_) => setState(() => _sort = sort)),
       ])),
-      const Padding(padding: EdgeInsets.all(8), child: Text(
-        '注目度（登録情報に基づく目安）：★★★ 入団・移籍決定、FA宣言・ポスティング容認／★★ 移籍報道あり／★ 権利保有・行使未確認',
-        style: TextStyle(fontSize: 11, color: Colors.black54))),
       Expanded(
-          child: rows.isEmpty
-              ? const Center(child: Text('この年度の移籍・入団情報はありません。'))
-              : LayoutBuilder(builder: (context, constraints) {
+          child: LayoutBuilder(builder: (context, constraints) {
                   final width = math.max(760.0, constraints.maxWidth);
                   return SingleChildScrollView(
                       controller: _horizontal,
@@ -105,6 +102,13 @@ class _StrengthTransfersState extends State<StrengthTransfers> {
                                 child: ListView(
                                     key: const ValueKey('transfer-grid'),
                                     children: [
+                                  Align(alignment: Alignment.centerLeft, child: SizedBox(
+                                    width: constraints.maxWidth, child: const Padding(padding: EdgeInsets.all(8), child: Text(
+        '注目度（登録情報に基づく目安）：★★★ 入団・移籍決定、FA宣言・ポスティング容認／★★ 移籍報道あり／★ 権利保有・行使未確認',
+        style: TextStyle(fontSize: 11, color: Colors.black54))))),
+                                  if (rows.isEmpty) const Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: Text('この年度の移籍・入団情報はありません。')),
                                   for (final row in rows)
                                     PinnedHorizontalRow(
                                         controller: _horizontal,
@@ -141,8 +145,13 @@ class _StrengthTransfersState extends State<StrengthTransfers> {
                                                   playerWidth)),
                                           cell(Tooltip(message: '${row['attention_reason']}', child: Text(List.filled(row['attention'] as int, '★').join(), style: const TextStyle(color: Color(0xFFB77900), fontWeight: FontWeight.bold))), attentionWidth),
                                           cell(
-                                              Text((row['labels'] as List)
-                                                  .join('・')),
+                                              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                Text((row['labels'] as List).join('・')),
+                                                if (row['fa_rank'] is Map) ...[
+                                                  const SizedBox(height: 4),
+                                                  FaRankBadge(rank: Map<String, dynamic>.from(row['fa_rank'] as Map)),
+                                                ],
+                                              ]),
                                               150),
                                           cell(
                                               Column(
@@ -150,14 +159,16 @@ class _StrengthTransfersState extends State<StrengthTransfers> {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                        '${row['status']} · ${row['contract']}',
+                                                        '${row['status']}',
                                                         style: const TextStyle(
                                                             fontSize: 12)),
                                                     const SizedBox(height: 4),
-                                                    Text('${row['detail']}'),
+                                                    TransferInfo(row: row, teams: widget.teams),
                                                   ]),
                                               width - pinnedWidth - attentionWidth - 150),
                                         ]),
+                                  Align(alignment: Alignment.centerLeft, child: SizedBox(
+                                    width: constraints.maxWidth, child: FaRankLegend(year: widget.year))),
                                 ])),
                           ])));
                 })),

@@ -124,5 +124,29 @@
     "move_method": "新外国人",
     "previous_team_name": "ツインズ",
     "source_team_verified": true
+  },
+  {
+    "team": "巨人",
+    "name": "甲斐拓也",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-10-30",
+    "status_source": "https://www.rakuteneagles.jp/news/detail/202601211807.html",
+    "source_team_verified": true,
+    "departure_type": "transfer",
+    "departure_reason": "金銭トレード",
+    "move_method": "金銭トレード",
+    "destination_team_name": "楽天"
+  },
+  {
+    "team": "楽天",
+    "name": "甲斐拓也",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-10-30",
+    "status_source": "https://www.rakuteneagles.jp/news/detail/202601211807.html",
+    "source_team_verified": true,
+    "move_method": "金銭トレード",
+    "previous_team_name": "巨人"
   }
 ]

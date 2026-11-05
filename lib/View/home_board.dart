@@ -1,5 +1,6 @@
+import 'home_transfer_board.dart';
+import 'home_salary_changes.dart';
 import 'videos_board.dart';
-import 'today_event_map.dart';
 import '../logic/game_visibility.dart';
 import '../logic/auth_session.dart';
 import '../config/org_config.dart';
@@ -250,7 +251,8 @@ class _HomeBoardState extends State<HomeBoard> {
         Align(alignment: Alignment.centerRight, child: TextButton(
           onPressed: () => _openCalendar(calendarYear), child: const Text('1ヶ月分の日程を見る'))),
       ]),
-      const TodayEventMap(key: ValueKey('home-today-event-map')),
+      _section('移籍・FA・契約更改・残留情報（12球団）', [HomeTransferBoard(year: calendarYear)]),
+      _section('契約更改・移籍の昇給・減俸ランキング', [HomeSalaryChanges(year: calendarYear, today: today)]),
       if (widget.gameInformation != null)
         _section('試合情報', [widget.gameInformation!]),
       _section('順位・ゲーム差', [HomeStandingsBoard(year: calendarYear)]),

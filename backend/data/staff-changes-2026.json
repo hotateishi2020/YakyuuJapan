@@ -1,0 +1,782 @@
+[
+  {
+    "team": "広島",
+    "date": "2026-11-03",
+    "season": 2026,
+    "name": "一岡竜司",
+    "status": "就任",
+    "previous_role": "",
+    "role": "投手育成コーチ兼アナリスト",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "広島",
+    "date": "2026-11-03",
+    "season": 2026,
+    "name": "松本高明",
+    "status": "就任",
+    "previous_role": "",
+    "role": "内野守備走塁コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "福原忍",
+    "status": "就任",
+    "previous_role": "",
+    "role": "巡回投手コーディネーター",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "矢野謙次",
+    "status": "就任",
+    "previous_role": "",
+    "role": "一軍打撃チーフコーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-26",
+    "season": 2026,
+    "name": "平田勝男",
+    "status": "配置転換",
+    "previous_role": "ファーム監督",
+    "role": "一軍ヘッドコーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-26",
+    "season": 2026,
+    "name": "和田豊",
+    "status": "配置転換",
+    "previous_role": "一軍ヘッドコーチ",
+    "role": "ファーム監督",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "平野佳寿",
+    "status": "就任",
+    "previous_role": "",
+    "role": "二軍監督",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "小松聖",
+    "status": "就任",
+    "previous_role": "",
+    "role": "二軍投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "西野真弘",
+    "status": "就任",
+    "previous_role": "",
+    "role": "二軍打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "近藤大亮",
+    "status": "就任",
+    "previous_role": "",
+    "role": "育成コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "香月一也",
+    "status": "就任",
+    "previous_role": "",
+    "role": "育成コーチ補佐",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "上野響平",
+    "status": "就任",
+    "previous_role": "",
+    "role": "育成コーチ補佐",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "日本ハム",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "宮西尚生",
+    "status": "就任",
+    "previous_role": "現役投手",
+    "role": "一軍投手コーチ（選手兼任）",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "日本ハム",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "清水雅治",
+    "status": "退任",
+    "previous_role": "ファーム総合コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "DeNA",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "川島慶三",
+    "status": "就任",
+    "previous_role": "",
+    "role": "コーチ（担当未定）",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "鶴岡慎也",
+    "status": "就任",
+    "previous_role": "",
+    "role": "バッテリーコーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "大塚明",
+    "status": "就任",
+    "previous_role": "",
+    "role": "ヘッドコーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "小笠原道大",
+    "status": "就任",
+    "previous_role": "",
+    "role": "打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "赤堀元之",
+    "status": "就任",
+    "previous_role": "",
+    "role": "投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "増井浩俊",
+    "status": "就任",
+    "previous_role": "",
+    "role": "投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "辛島航",
+    "status": "就任",
+    "previous_role": "",
+    "role": "投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "玉木朋孝",
+    "status": "就任",
+    "previous_role": "",
+    "role": "内野守備走塁コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "波留敏夫",
+    "status": "就任",
+    "previous_role": "",
+    "role": "外野守備走塁コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "真喜志康永",
+    "status": "退任",
+    "previous_role": "育成総合コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "西武",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "白崎浩之",
+    "status": "就任",
+    "previous_role": "",
+    "role": "一軍打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "西武",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "岡田雅利",
+    "status": "配置転換",
+    "previous_role": "三軍野手コーチ",
+    "role": "一軍バッテリーコーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "西武",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "中田祥多",
+    "status": "配置転換",
+    "previous_role": "一軍バッテリーコーチ",
+    "role": "三軍野手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "北村拓己",
+    "status": "就任",
+    "previous_role": "",
+    "role": "二軍打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "古城茂幸",
+    "status": "就任",
+    "previous_role": "",
+    "role": "二軍内野守備コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-23",
+    "season": 2026,
+    "name": "松井秀喜",
+    "status": "就任",
+    "previous_role": "",
+    "role": "監督",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-19",
+    "season": 2026,
+    "name": "實松一成",
+    "status": "退任",
+    "previous_role": "バッテリーコーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "中日",
+    "date": "2026-10-15",
+    "season": 2026,
+    "name": "工藤公康",
+    "status": "就任",
+    "previous_role": "",
+    "role": "監督",
+    "source_url": "https://www.dragons.jp/news/2026/26101501.php"
+  },
+  {
+    "team": "ロッテ",
+    "date": "2026-10-11",
+    "season": 2026,
+    "name": "西岡剛",
+    "status": "退団",
+    "previous_role": "一軍チーフ打撃コーチ兼走塁コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ソフトバンク",
+    "date": "2026-10-06",
+    "season": 2026,
+    "name": "高波文一",
+    "status": "退団",
+    "previous_role": "三軍外野守備走塁コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "塩川達也",
+    "status": "役職変更",
+    "previous_role": "ヘッドコーチ",
+    "role": "野手総合コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "石井貴",
+    "status": "役職変更",
+    "previous_role": "投手コーチ",
+    "role": "育成投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "下妻貴寛",
+    "status": "役職変更",
+    "previous_role": "バッテリーコーチ",
+    "role": "育成捕手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "牧田明久",
+    "status": "役職変更",
+    "previous_role": "外野守備走塁コーチ",
+    "role": "育成野手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-29",
+    "season": 2026,
+    "name": "鷹野史寿",
+    "status": "役職変更",
+    "previous_role": "育成コーチ",
+    "role": "育成打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "日本ハム",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "稲葉篤紀",
+    "status": "配置転換",
+    "previous_role": "ファーム監督",
+    "role": "一軍（詳細役職は後日発表）",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "日本ハム",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "加藤武治",
+    "status": "配置転換",
+    "previous_role": "一軍投手コーチ",
+    "role": "ファーム（詳細役職は後日発表）",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "日本ハム",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "谷内亮太",
+    "status": "配置転換",
+    "previous_role": "一軍内野守備走塁コーチ",
+    "role": "ファーム（詳細役職は後日発表）",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "日本ハム",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "森本稀哲",
+    "status": "配置転換",
+    "previous_role": "一軍外野守備走塁コーチ",
+    "role": "ファーム監督",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "小野寺力",
+    "status": "退団",
+    "previous_role": "投手コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-28",
+    "season": 2026,
+    "name": "塩見貴洋",
+    "status": "退任",
+    "previous_role": "投手コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-27",
+    "season": 2026,
+    "name": "岡崎太一",
+    "status": "就任",
+    "previous_role": "",
+    "role": "ファームバッテリーコーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-26",
+    "season": 2026,
+    "name": "野村克則",
+    "status": "配置転換",
+    "previous_role": "ファームバッテリーコーチ",
+    "role": "一軍作戦統括コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-26",
+    "season": 2026,
+    "name": "坪井智哉",
+    "status": "就任",
+    "previous_role": "",
+    "role": "一軍打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-26",
+    "season": 2026,
+    "name": "筒井和也",
+    "status": "就任",
+    "previous_role": "",
+    "role": "ファーム投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-26",
+    "season": 2026,
+    "name": "的場寛一",
+    "status": "就任",
+    "previous_role": "",
+    "role": "ファーム打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "土橋勝征",
+    "status": "配置転換",
+    "previous_role": "一軍外野守備走塁コーチ",
+    "role": "一軍内野守備走塁コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "川端慎吾",
+    "status": "配置転換",
+    "previous_role": "二軍打撃コーチ",
+    "role": "一軍打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "山崎晃大朗",
+    "status": "配置転換",
+    "previous_role": "二軍外野守備走塁コーチ",
+    "role": "一軍外野守備走塁コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "伊藤智仁",
+    "status": "配置転換",
+    "previous_role": "二軍チーフ投手コーチ",
+    "role": "巡回チーフ投手コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "大松尚逸",
+    "status": "配置転換",
+    "previous_role": "二軍チーフ打撃コーチ",
+    "role": "巡回チーフ打撃コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-25",
+    "season": 2026,
+    "name": "三輪正義",
+    "status": "配置転換",
+    "previous_role": "二軍内野守備走塁コーチ",
+    "role": "二軍外野守備走塁コーチ",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-23",
+    "season": 2026,
+    "name": "藤本敦士",
+    "status": "契約終了",
+    "previous_role": "総合コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-23",
+    "season": 2026,
+    "name": "小谷野栄一",
+    "status": "契約終了",
+    "previous_role": "打撃チーフコーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-23",
+    "season": 2026,
+    "name": "上本博紀",
+    "status": "契約終了",
+    "previous_role": "打撃コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "阪神",
+    "date": "2026-10-23",
+    "season": 2026,
+    "name": "梵英心",
+    "status": "契約終了",
+    "previous_role": "ファーム打撃コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-16",
+    "season": 2026,
+    "name": "鈴木昂平",
+    "status": "契約満了",
+    "previous_role": "育成コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-14",
+    "season": 2026,
+    "name": "李承燁",
+    "status": "退任",
+    "previous_role": "打撃コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-11",
+    "season": 2026,
+    "name": "水本勝巳",
+    "status": "契約満了",
+    "previous_role": "巡回統括コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-11",
+    "season": 2026,
+    "name": "牧野塁",
+    "status": "契約満了",
+    "previous_role": "投手コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-11",
+    "season": 2026,
+    "name": "平井正史",
+    "status": "契約満了",
+    "previous_role": "投手コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-11",
+    "season": 2026,
+    "name": "由田慎太郎",
+    "status": "契約満了",
+    "previous_role": "外野守備・走塁コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-09",
+    "season": 2026,
+    "name": "坪井智哉",
+    "status": "退団",
+    "previous_role": "打撃コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "ヤクルト",
+    "date": "2026-10-09",
+    "season": 2026,
+    "name": "寺内崇幸",
+    "status": "退団",
+    "previous_role": "内野守備走塁コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-06",
+    "season": 2026,
+    "name": "下園辰哉",
+    "status": "退団",
+    "previous_role": "打撃コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "楽天",
+    "date": "2026-10-06",
+    "season": 2026,
+    "name": "森岡良介",
+    "status": "退団",
+    "previous_role": "内野守備走塁コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-04",
+    "season": 2026,
+    "name": "波留敏夫",
+    "status": "契約満了",
+    "previous_role": "ヘッドコーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "オリックス",
+    "date": "2026-10-04",
+    "season": 2026,
+    "name": "川島慶三",
+    "status": "退団",
+    "previous_role": "打撃コーチ",
+    "role": "",
+    "source_url": "https://www.baseballchannel.jp/npb/294013/"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "高橋由伸",
+    "status": "就任",
+    "previous_role": "",
+    "role": "ヘッドコーチ",
+    "source_url": "https://www.nikkansports.com/baseball/news/202610300000170.html"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "清水隆行",
+    "status": "就任",
+    "previous_role": "",
+    "role": "打撃チーフコーチ",
+    "source_url": "https://www.nikkansports.com/baseball/news/202610300000170.html"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "会田有志",
+    "status": "配置転換",
+    "previous_role": "三軍監督",
+    "role": "二軍監督",
+    "source_url": "https://www.nikkansports.com/baseball/news/202610300000170.html"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "高木康成",
+    "status": "就任",
+    "previous_role": "",
+    "role": "三軍監督",
+    "source_url": "https://www.nikkansports.com/baseball/news/202610300000170.html"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "石井琢朗",
+    "status": "配置転換",
+    "previous_role": "二軍監督",
+    "role": "打撃巡回コーチ",
+    "source_url": "https://www.nikkansports.com/baseball/news/202610300000170.html"
+  },
+  {
+    "team": "巨人",
+    "date": "2026-10-30",
+    "season": 2026,
+    "name": "古川祐樹",
+    "status": "就任",
+    "previous_role": "",
+    "role": "二軍投手コーチ",
+    "source_url": "https://www.nikkansports.com/baseball/news/202610300000170.html"
+  }
+]

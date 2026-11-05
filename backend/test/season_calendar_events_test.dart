@@ -1,6 +1,47 @@
 import 'package:test/test.dart';
 import '../app/SeasonCalendarEvents.dart';
 void main() {
+  List<Map<String,dynamic>> camps({String org='npb',int year=2026,List<Map<String,dynamic>> researched=const []}) =>
+    seasonCalendarEvents(org:org,year:year,legacy:[],researched:researched)
+      .where((e)=>e['calendar_code']=='npb_autumn_camp').toList();
+  test('公式発表の秋季日程を12球団分追加し会場別の期間と休養日を保持する', () {
+    final events=camps();
+    expect(events,hasLength(20));
+    expect(events.map((e)=>e['camp_team']).toSet(),{
+      '巨人','阪神','DeNA','広島','ヤクルト','中日','ソフトバンク','日本ハム','オリックス','西武','ロッテ','楽天',
+    });
+    final tigers=events.singleWhere((e)=>e['camp_team']=='阪神');
+    expect(tigers['date_from_temp'],'2026-11-01');
+    expect(tigers['date_to'],'2026-11-18');
+    expect(tigers['detail'],contains('休養日：11月5日・9日・13日'));
+    final fighters=events.where((e)=>e['camp_team']=='日本ハム').toList();
+    expect(fighters,hasLength(3));
+    expect(fighters.singleWhere((e)=>'${e['venue']}'.contains('名護'))['date_to'],'2026-11-02');
+    expect(fighters.singleWhere((e)=>'${e['venue']}'.contains('国頭'))['date_from_temp'],'2026-11-04');
+    final lions=events.where((e)=>e['camp_team']=='西武').toList();
+    expect(lions,hasLength(3));
+    expect(lions.singleWhere((e)=>e['venue']=='志太スタジアム')['date_from_temp'],'2026-11-04');
+    expect(events.every((e)=>'${e['source_url']}'.startsWith('https://')),isTrue);
+    expect(camps(org:'mlb'),isEmpty);
+    expect(camps(year:2027),isEmpty);
+  });
+  test('楽天は公開日のみ単日登録し未発表のキャンプ終了日を推定しない', () {
+    final events=camps().where((e)=>e['camp_team']=='楽天').toList();
+    expect(events.map((e)=>e['date_from_temp']),['2026-10-31','2026-11-01','2026-11-03']);
+    expect(events.every((e)=>e['date_from_temp']==e['date_to']),isTrue);
+    expect(events.every((e)=>'${e['title_event']}'.contains('公開日')),isTrue);
+  });
+  test('再読み出しで重複せず、調査済み会場の日程変更を優先する', () {
+    final original=camps();
+    expect(camps(researched:original),original);
+    final changed=<String,dynamic>{'title_event':'中日 高知秋季キャンプ','calendar_code':'npb_autumn_camp',
+      'venue':'春野球場','date_from_temp':'2026-11-02','date_to':'2026-11-15'};
+    final events=camps(researched:[changed]);
+    expect(events.where((e)=>'${e['venue']}'.contains('春野')),[changed]);
+    expect(events.where((e)=>e['venue']=='ナゴヤ球場'),hasLength(1));
+    final ticket={...changed,'calendar_kind':'ticket','title_event':'中日 秋季キャンプ観覧チケット受付'};
+    expect(camps(researched:[ticket]).where((e)=>'${e['venue']}'.contains('春野')),hasLength(2));
+  });
   final japan = {'title_event': '日本シリーズ', 'event_category': 'NPB',
     'date_from_temp': DateTime.utc(2026,10,24), 'date_to': DateTime.utc(2026,11,1)};
   test('従来の期間を復元し年度・組織で絞る', () {

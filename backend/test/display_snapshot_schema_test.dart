@@ -28,6 +28,7 @@ class _ExistingSchemaConnection implements Connection {
 }
 
 class _GamesConnection implements Connection {
+  bool covered = true;
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName != #execute) {
@@ -39,7 +40,7 @@ class _GamesConnection implements Connection {
     if (sql.contains('to_regclass')) {
       values = [[true]];
     } else if (sql.contains("code = 'span'")) {
-      values = [[{'from': '2026-10-01', 'to': '2026-10-31'}]];
+      values = covered ? [[{'from': '2026-10-01', 'to': '2026-10-31'}]] : [];
     } else if (sql.contains('SELECT code, payload')) {
       expect(invocation.namedArguments[#parameters],
           [2026, '2026-10-10', '2026-10-23']);
@@ -82,6 +83,15 @@ void main() {
     expect(result.board.single['show'], true);
     expect(result.from, '2026-10-10');
     expect(result.to, '2026-10-23');
+    expect(result.pending,false);
+  });
+
+  test('未作成の試合期間は準備中を返し画面要求内でDDLや集計をしない', () async {
+    final conn = _GamesConnection()..covered=false;
+    final result=await DisplaySnapshot.games(conn,2026,from:'2026-10-10',to:'2026-10-23');
+    expect(result.pending,true);
+    // FakeConnection rejects every operation except saved-view SELECTs.
+    expect(result.games,hasLength(2));
   });
 
 

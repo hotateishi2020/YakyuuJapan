@@ -1,3 +1,4 @@
+import '../widgets/prepared_page_notice.dart';
 import '../config/org_config.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -85,6 +86,7 @@ class JapaneseMlbBoard extends StatefulWidget {
 class _JapaneseMlbBoardState extends State<JapaneseMlbBoard> {
   List<Map<String, dynamic>>? players;
   bool failed = false;
+  String? pendingMessage;
   int request = 0;
   @override
   void initState() {
@@ -103,11 +105,16 @@ class _JapaneseMlbBoardState extends State<JapaneseMlbBoard> {
     setState(() {
       players = null;
       failed = false;
+      pendingMessage = null;
     });
     try {
       final response = await http.get(Env.api('/mlb-japanese-stats?year=${widget.year}')).timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) throw const FormatException();
       final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is Map && data['pending'] == true) {
+        if (mounted && token == request) setState(() => pendingMessage = '${data['message'] ?? '表示データを準備中です'}');
+        return;
+      }
       if (data is! Map || data['players'] is! List) throw const FormatException();
       if (mounted && token == request) setState(() => players = listMapFromJson(data['players']));
     } catch (_) {
@@ -117,6 +124,7 @@ class _JapaneseMlbBoardState extends State<JapaneseMlbBoard> {
 
   @override
   Widget build(BuildContext context) {
+    if (pendingMessage != null) return PreparedPageNotice(onRetry: load, message: pendingMessage);
     if (failed) {
       return Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [

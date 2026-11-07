@@ -88,6 +88,10 @@ class _HomeBoardState extends State<HomeBoard> {
       if (response.statusCode != 200) throw const FormatException();
       return Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
       }, refresh: refresh, maxAge: const Duration(seconds:45));
+      if (data['pending'] == true) {
+        if (mounted && request == _request) setState(() => _error = '${data['message'] ?? '表示データを準備中です'}');
+        return;
+      }
       if (mounted && request == _request) {
         setState(() => _data = data);
         if (AuthSession.instance.showSpecialMedia && listMapFromJson(data['heroes']).any((h) => h['character_image'] == null)) {

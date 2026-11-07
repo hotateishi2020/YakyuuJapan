@@ -1395,6 +1395,10 @@ class _PredictionPageState extends State<PredictionPage> with WidgetsBindingObse
       if (requestToken != AuthSession.instance.token) return;
       final decoded = jsonDecode(res.body);
       final map = (AuthSession.instance.isLoggedIn ? decoded : publicPredictionData(decoded)) as Map<String, dynamic>;
+      if (map['pending'] == true) {
+        _maybeSetPartError(target, background, '${map['message'] ?? '表示データを準備中です'}');
+        return;
+      }
       if (part == _LoadPart.games && map['unchanged'] == true && (_partLoadedForYear(target, part) || (_orgCache[target]?.games.isNotEmpty ?? false))) {
         _loadedPartYears['${target.name}|${part.name}'] = year;
         _ensureCache(target).readyParts.add(part);

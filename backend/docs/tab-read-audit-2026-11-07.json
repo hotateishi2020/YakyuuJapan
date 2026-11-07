@@ -1,0 +1,241 @@
+{
+  "date": "2026-11-07",
+  "scope": "server data read, excluding HTTP transfer, browser JSON decode and painting",
+  "reads": [
+    {
+      "screen": "home",
+      "source_read_ms": 7441,
+      "prepared_read_ms": 13,
+      "bytes": 2294,
+      "prepared": true
+    },
+    {
+      "screen": "npb:strength",
+      "source_read_ms": 24368,
+      "prepared_read_ms": 37,
+      "bytes": 4205616,
+      "prepared": true
+    },
+    {
+      "screen": "npb:regular_history",
+      "source_read_ms": 4671,
+      "prepared_read_ms": 325,
+      "bytes": 30379373,
+      "prepared": true
+    },
+    {
+      "screen": "npb:catalog_stadiums",
+      "source_read_ms": 5270,
+      "prepared_read_ms": 1,
+      "bytes": 120030,
+      "prepared": true
+    },
+    {
+      "screen": "npb:catalog_uniforms",
+      "source_read_ms": 4712,
+      "prepared_read_ms": 31,
+      "bytes": 3702454,
+      "prepared": true
+    },
+    {
+      "screen": "npb:catalog_hall",
+      "source_read_ms": 1423,
+      "prepared_read_ms": 1,
+      "bytes": 48201,
+      "prepared": true
+    },
+    {
+      "screen": "npb:injuries",
+      "source_read_ms": 1937,
+      "prepared_read_ms": 0,
+      "bytes": 14,
+      "prepared": true
+    },
+    {
+      "screen": "npb:schedule",
+      "source_read_ms": 1557,
+      "prepared_read_ms": 19,
+      "bytes": 502977,
+      "prepared": true
+    },
+    {
+      "screen": "npb:record_titles",
+      "source_read_ms": 1667,
+      "prepared_read_ms": 3,
+      "bytes": 123006,
+      "prepared": true
+    },
+    {
+      "screen": "npb:timeline",
+      "source_read_ms": 1452,
+      "prepared_read_ms": 6,
+      "bytes": 449605,
+      "prepared": true
+    },
+    {
+      "screen": "npb:players",
+      "source_read_ms": 13807,
+      "prepared_read_ms": 36,
+      "bytes": 4155554,
+      "prepared": true
+    },
+    {
+      "screen": "npb:standings",
+      "source_read_ms": 1311,
+      "prepared_read_ms": 0,
+      "bytes": 54777,
+      "prepared": true
+    },
+    {
+      "screen": "npb:club",
+      "source_read_ms": 11,
+      "prepared_read_ms": null,
+      "bytes": 339142,
+      "prepared": false
+    },
+    {
+      "screen": "mlb:strength",
+      "source_read_ms": 2794,
+      "prepared_read_ms": 82,
+      "bytes": 8629977,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:regular_history",
+      "source_read_ms": 1660,
+      "prepared_read_ms": 248,
+      "bytes": 20505256,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:catalog_stadiums",
+      "source_read_ms": 1829,
+      "prepared_read_ms": 1,
+      "bytes": 39975,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:catalog_uniforms",
+      "source_read_ms": 2660,
+      "prepared_read_ms": 54,
+      "bytes": 5351466,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:catalog_hall",
+      "source_read_ms": 433,
+      "prepared_read_ms": 1,
+      "bytes": 57311,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:injuries",
+      "source_read_ms": 721,
+      "prepared_read_ms": 0,
+      "bytes": 14,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:schedule",
+      "source_read_ms": 669,
+      "prepared_read_ms": 20,
+      "bytes": 1529974,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:record_titles",
+      "source_read_ms": 584,
+      "prepared_read_ms": 1,
+      "bytes": 54714,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:timeline",
+      "source_read_ms": 667,
+      "prepared_read_ms": 8,
+      "bytes": 934439,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:players",
+      "source_read_ms": 12792,
+      "prepared_read_ms": 57,
+      "bytes": 7165470,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:standings",
+      "source_read_ms": 383,
+      "prepared_read_ms": 1,
+      "bytes": 54777,
+      "prepared": true
+    },
+    {
+      "screen": "mlb:club",
+      "source_read_ms": 1,
+      "prepared_read_ms": null,
+      "bytes": 936,
+      "prepared": false
+    },
+    {
+      "screen": "mlb:japanese",
+      "source_read_ms": 3676,
+      "prepared_read_ms": 0,
+      "bytes": 11863,
+      "prepared": true
+    },
+    {
+      "screen": "npb:draft",
+      "source_read_ms": 710,
+      "prepared_read_ms": null,
+      "bytes": 12,
+      "prepared": false
+    },
+    {
+      "screen": "npb:active_draft",
+      "source_read_ms": 680,
+      "prepared_read_ms": null,
+      "bytes": 12,
+      "prepared": false
+    },
+    {
+      "screen": "npb:allstar",
+      "source_read_ms": 40,
+      "prepared_read_ms": null,
+      "bytes": 1370891,
+      "prepared": false
+    }
+  ],
+  "new_source_example": {
+    "tab": "npb:today_map",
+    "prepared_ms": 1,
+    "bytes": 139417,
+    "pending": false
+  },
+  "api_parts_after_ms": {
+    "npb": {
+      "info": 24,
+      "standings": 4,
+      "players": 99,
+      "games": 40,
+      "last_games": 10
+    },
+    "mlb": {
+      "info": 0,
+      "standings": 2,
+      "players": 121,
+      "games": 55,
+      "last_games": 13
+    }
+  },
+  "compression": {
+    "raw_bytes": 30379373,
+    "gzip_bytes": 2597638,
+    "reduction_percent": 91.4
+  },
+  "baseline_navigation_tests": {
+    "failures_before": 21,
+    "failures_after": 21,
+    "new_failures": 0
+  }
+}

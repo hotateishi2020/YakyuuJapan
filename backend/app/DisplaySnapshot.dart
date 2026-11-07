@@ -13,11 +13,25 @@ import 'PlayerDisplay.dart';
 import 'PostseasonForm.dart';
 import 'PredictionSnapshot.dart';
 import 'Value.dart';
+import 'GameBench.dart';
+import 'GameStory.dart';
 
 /// 初期表示用の集計結果。スクレイピング登録のあとで埋め、画面はここだけ読む。
 class DisplaySnapshot {
   static bool _ensured = false;
   static Future<void> _tail = Future<void>.value();
+  static final _requestedGames = <(int,String,String)>{};
+  static bool get hasRequestedGames => _requestedGames.isNotEmpty;
+  static void requestGames(int year, String from, String to) => _requestedGames.add((year,from,to));
+  static Future<bool> refreshRequestedGames(Connection conn) async {
+    if (_requestedGames.isEmpty) return false;
+    final key = _requestedGames.first;
+    _requestedGames.remove(key);
+    try {
+      await refreshGames(conn,key.$1,from:key.$2,to:key.$3);
+    } catch (_) { _requestedGames.add(key); rethrow; }
+    return true;
+  }
 
   static Future<T> _queue<T>(Future<T> Function() body) {
     final run = _tail.then((_) => body());
@@ -172,6 +186,8 @@ class DisplaySnapshot {
       for (final game in games) _asInt(game['id_game']): Map<String, dynamic>.from(game),
     }.values.toList();
     await attachPostseasonForm(conn, forms, year);
+    await GameBench.attach(conn, forms);
+    await attachGameStory(conn, forms, year);
     final formRows = [for (final game in forms) {
       'id_game': game['id_game'], 'date_game': game['date_game'],
       'postseason_form': game['postseason_form'] ?? [],
@@ -179,6 +195,10 @@ class DisplaySnapshot {
       'golden_glove_stats_version': game['golden_glove_stats_version'],
       'season_player_stats': game['season_player_stats'] ?? [],
       'season_stats_version': game['season_stats_version'],
+      'prepared_game_version': 1,
+      'bench_players': game['bench_players'] ?? [],
+      'story_streak_home': game['story_streak_home'],
+      'story_streak_away': game['story_streak_away'],
       if (game.containsKey('postseason_homers_before')) 'postseason_homers_before': game['postseason_homers_before'],
     }];
     final dates = <int, String>{
@@ -236,9 +256,8 @@ class DisplaySnapshot {
     await ensure(conn);
     final window = (from != null && to != null) ? (from: from, to: to) : await sourceWindow(conn, year);
     final spans = await _spans(conn, year);
-    if (!spansCover(spans, window.from, window.to)) {
-      await refreshGames(conn, year, from: window.from, to: window.to);
-    }
+    final pending = !spansCover(spans, window.from, window.to);
+    if (pending) requestGames(year, window.from, window.to);
     // 同じスナップショットの読み取りをまとめ、遠隔DBとの5往復を避ける。
     final rows = await conn.execute(
       """
@@ -265,6 +284,7 @@ class DisplaySnapshot {
       board: grouped['board'] ?? [],
       from: window.from,
       to: window.to,
+      pending: pending,
     );
   }
 
@@ -439,6 +459,7 @@ class DisplayGames {
   final List<Map<String, dynamic>> board;
   final String from;
   final String to;
+  final bool pending;
 
   const DisplayGames({
     required this.games,
@@ -449,6 +470,7 @@ class DisplayGames {
     required this.board,
     required this.from,
     required this.to,
+    this.pending = false,
   });
 }
 

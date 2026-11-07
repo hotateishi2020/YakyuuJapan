@@ -1,3 +1,8 @@
+import 'app/GameBench.dart';
+import 'app/GamePageSlice.dart';
+import 'app/PreparedPageCompression.dart';
+import 'app/GameStory.dart';
+import 'app/PostseasonForm.dart';
 import 'app/TransferResearch.dart';
 import 'app/GameReplay.dart';
 import 'app/GameSeasonStats.dart';
@@ -5,7 +10,6 @@ import 'app/HighSchoolSchedule.dart';
 import 'app/GameVisibility.dart';
 import 'app/GameStatsLoad.dart';
 import 'app/AdminLogQuery.dart';
-import 'app/InjuryList.dart';
 import 'app/HomeDashboard.dart';
 import 'app/VisitorSummary.dart';
 import 'app/RequestMetrics.dart';
@@ -18,8 +22,6 @@ import 'app/PlayerArtSchedule.dart';
 import 'app/NpbResearch.dart';
 import 'app/NpbResearchEvents.dart';
 import 'app/AllStarHistory.dart';
-import 'app/JapaneseMlbStats.dart';
-import 'app/BaseballCatalog.dart';
 import 'app/ErrorSnapshot.dart';
 import 'app/GameScheduleWatch.dart';
 import 'dart:convert';
@@ -45,16 +47,12 @@ import 'app/PlayerDisplay.dart';
 import 'app/FieldingErrors.dart';
 import 'app/TeamStrength.dart';
 import 'app/RosterMoves.dart';
-import 'app/AdditionalRecords.dart';
 import 'app/VideoFeed.dart';
 import 'app/GameHighlightVideos.dart';
 import 'app/GameBroadcasts.dart';
-import 'app/GameBench.dart';
-import 'app/GameStory.dart';
 import 'app/VideoChannels.dart';
 import 'app/ClubData.dart';
 import 'app/PlayerDetailSnapshot.dart';
-import 'app/PostseasonForm.dart';
 import 'package:koko_shared/postseason_homers.dart';
 import 'app/PlayerMetricSchedule.dart';
 import 'app/GamesReadGate.dart';
@@ -81,7 +79,7 @@ Future<Map<String, dynamic>> readHomeDashboard({bool refresh = false}) async {
   final now = DateTime.now().toUtc().add(const Duration(hours: 9));
   final today = _ymdOf(now);
   return HomeDashboardCache.read(today,
-      () => Postgres.withConnection((conn) => readHomeSummary(conn, today), urgent: true));
+      () => PageSnapshot.read(null, kind: 'home', org: OrgKind.npb, year: now.year));
 }
 
 /// /predictions 用の短TTLキャッシュ（同一プロセス内・団体別）
@@ -125,7 +123,8 @@ Future<Response?> _unchangedGamesResponse(
   if (_predictionsPartCacheBody[cacheKey] == null) return null;
   String revision;
   try {
-    revision = await Postgres.withConnection(
+    revision = await PageSnapshot.localStore?.revision(_gamePageKind(year,from,to),org.code,year) ??
+      await PageSnapshot.localStore?.revision('games',org.code,year) ?? await Postgres.withConnection(
       (conn) => GamesReadGate.revision(
         conn,
         leagueIds: org.leagueIds,
@@ -189,53 +188,28 @@ Future<Map<String, dynamic>> _buildPredictionsPartInfo(OrgKind org) async {
       'predict_team': const <Map<String, dynamic>>[],
     };
   }
-  final results = await Postgres.mapParallel([
-    (conn) => Postgres.execute(conn, AppSql.selectEventsDetails()),
-    (conn) => Postgres.execute(conn, AppSql.selectNotification()),
-  ]);
-  return {
-    'org': org.code,
-    'part': 'info',
-    'events': Postgres.toJson(results[0]),
-    'notification': Postgres.toJson(results[1]),
-    'predict_team': const <Map<String, dynamic>>[],
-  };
+  return PageSnapshot.read(null,kind:'info',org:org,year:DateTimeTool.getThisYear());
 }
 
 Future<Map<String, dynamic>> _buildPredictionsPartStandings(OrgKind org, int year) async {
-  final results = await Postgres.mapParallel([
-    (conn) => PredictionSnapshot.teams(conn, year, org.leagueIds),
-    (conn) => DisplaySnapshot.teams(conn, year),
-  ]);
-  final leagueIds = org.leagueIds;
-  return {
-    'org': org.code,
-    'year': year,
-    'part': 'standings',
-    'predict_team': results[0],
-    'stats_team': _filterByLeagues(results[1], leagueIds),
-  };
+  final data=await PageSnapshot.read(null,kind:'team_stats',org:org,year:year);
+  if (data['pending']==true) return {...data,'part':'standings'};
+  final live=await PageSnapshot.read(null,kind:'live_predictions',org:org,year:year);
+  if (live['pending']==true) return {...live,'part':'standings'};
+  final picks=live['predict_team'];
+  return {'org':org.code,'year':year,'part':'standings','predict_team':picks,'stats_team':data['stats_team']};
 }
 
 Future<Map<String, dynamic>> _buildPredictionsPartPlayers(OrgKind org, int year) async {
-  final watch = Stopwatch()..start();
-  var acquiredMs = 0;
-  final result = await Postgres.withConnection(
-    (conn) {
-      acquiredMs = watch.elapsedMilliseconds;
-      return DisplaySnapshot.playerPart(conn, year, org.leagueIds);
-    },
-    urgent: true,
-  );
-  print('個人成績読取 ${org.code}/$year: 接続 ${acquiredMs}ms, '
-      '取得 ${watch.elapsedMilliseconds - acquiredMs}ms, ${result.stats.length}件');
-  return {
-    'org': org.code,
-    'year': year,
-    'part': 'players',
-    'predict_player': result.predictions,
-    'stats_player': result.stats,
-  };
+  final data = await PageSnapshot.read(null, kind: 'player_stats', org: org, year: year);
+  if (data['pending'] == true) return {...data, 'part': 'players'};
+  final live=await PageSnapshot.read(null,kind:'live_predictions',org:org,year:year);
+  if (live['pending']==true) return {...live,'part':'players'};
+  final picks=(live['predict_player'] as List? ?? []).whereType<Map>().map((r)=>Map<String,dynamic>.from(r)).toList();
+  final stats = (data['stats_player'] as List? ?? []).whereType<Map>().map((r) => Map<String,dynamic>.from(r)).toList();
+  final display = buildPlayerDisplay(stats, picks.where((p) => _asInt(p['id_user']) != 0).toList());
+  return {'org': org.code, 'year': year, 'part': 'players',
+    'predict_player': picks, 'stats_player': display.stats, 'updated_at': data['updated_at']};
 }
 
 String? _queryYmd(String? raw) {
@@ -280,26 +254,88 @@ void _attachGameVideos(List<Map<String, dynamic>> games) {
   }
 }
 
-Future<void> _attachSavedForms(DisplayGames snap, List<Map<String, dynamic>> games, int year) async {
-  await Postgres.withConnection((conn) async {
-    await GameBench.attach(conn, games);
-    await attachGameStory(conn, games, year);
-  });
+/// Called only by the background game-page assembler. Compatibility with older
+/// producers is resolved here, never inside the HTTP page reader.
+Future<bool> _attachSavedForms(DisplayGames snap, List<Map<String, dynamic>> games, int year) async {
+  if (snap.pending) {
+    DisplaySnapshot.requestGames(year,snap.from,snap.to);
+    return false;
+  }
   final saved = {for (final row in snap.forms) _asInt(row['id_game']): row};
   final missing = <Map<String, dynamic>>[];
+  final missingExtras = <Map<String,dynamic>>[];
   for (final game in games) {
     final row = saved[_asInt(game['id_game'])];
-    if (row == null || row['golden_glove_stats_version'] != 1 || row['season_stats_version'] != gameSeasonStatsVersion || !row.containsKey('season_player_stats') || (npbPostseasonCodes.contains('${game['code_game']}'.toUpperCase()) && !row.containsKey('postseason_homers_before'))) { missing.add(game); continue; }
-    game['postseason_form'] = row['postseason_form'];
-    game['player_hands'] = row['player_hands'];
-    game['season_player_stats'] = row['season_player_stats'];
-    if (row.containsKey('postseason_homers_before')) game['postseason_homers_before'] = row['postseason_homers_before'];
+    if (row == null || row['golden_glove_stats_version'] != 1 || row['season_stats_version'] != gameSeasonStatsVersion || !row.containsKey('season_player_stats') || (npbPostseasonCodes.contains('${game['code_game']}'.toUpperCase()) && !row.containsKey('postseason_homers_before'))) {
+      missing.add(game);
+    } else {
+      for (final key in ['postseason_form','player_hands','season_player_stats','postseason_homers_before']) {
+        if (row.containsKey(key)) game[key]=row[key];
+      }
+    }
+    if (row?['prepared_game_version'] == 1) {
+      for (final key in ['bench_players','story_streak_home','story_streak_away']) { game[key]=row![key]; }
+    } else {
+      missingExtras.add(game);
+    }
   }
-  // Compatibility with snapshots produced before form precomputation.
-  if (missing.isNotEmpty) await Postgres.withConnection((conn) => attachPostseasonForm(conn, missing, year));
+  if (missing.isNotEmpty || missingExtras.isNotEmpty) {
+    await Postgres.withConnection((conn) async {
+      if (missing.isNotEmpty) await attachPostseasonForm(conn,missing,year);
+      if (missingExtras.isNotEmpty) {
+        await GameBench.attach(conn,missingExtras);
+        await attachGameStory(conn,missingExtras,year);
+      }
+    });
+  }
+  return true;
 }
 
-Future<Map<String, dynamic>> _buildPredictionsPartGames(
+void configurePageViews() {
+  PredictionSnapshot.onPublished=(conn,years) async {
+    for (final year in years) {
+      for (final org in [OrgKind.npb,OrgKind.mlb]) {
+        try { await PageSnapshot.refresh(conn,kind:'live_predictions',org:org,year:year,waitForLock:true); }
+        catch (_) { PageSnapshot.request('live_predictions',org,year); rethrow; }
+      }
+    }
+  };
+  PageSnapshot.buildExtra = (kind,org,year) {
+    if (kind == 'games') return _assemblePredictionsPartGames(org,year);
+    final match=RegExp(r'^games_(\d{8})_(\d{8})$').firstMatch(kind);
+    if (match == null) throw ArgumentError.value(kind);
+    String day(String s) => '${s.substring(0,4)}-${s.substring(4,6)}-${s.substring(6,8)}';
+    return _assemblePredictionsPartGames(org,year,from:day(match[1]!),to:day(match[2]!));
+  };
+}
+
+String _gamePageKind(int year, String? from, String? to) {
+  final current=_currentYearGamesWindow(year);
+  return from != null && to != null && !(from==current?.from && to==current?.to)
+      ? 'games_${from.replaceAll('-','')}_${to.replaceAll('-','')}' : 'games';
+}
+
+Future<Map<String,dynamic>> _buildPredictionsPartGames(OrgKind org,int year,{String? from,String? to}) async {
+  configurePageViews();
+  final kind=_gamePageKind(year,from,to);
+  if (kind!='games') {
+    final saved=await PageSnapshot.localStore?.read(kind,org.code,year,null);
+    if (saved!=null) return saved;
+    final broad=await PageSnapshot.read(null,kind:'games',org:org,year:year);
+    final sliced=sliceGamePage(broad,from!,to!);
+    if (sliced!=null) return sliced;
+  }
+  final data=await PageSnapshot.read(null,kind:kind,org:org,year:year);
+  final window=_currentYearGamesWindow(year);
+  if (kind=='games' && window!=null && data['pending']!=true &&
+      (data['from']!=window.from || data['to']!=window.to)) {
+    PageSnapshot.request(kind,org,year);
+    return {'org':org.code,'year':year,'part':'games','pending':true,'message':'試合の表示データを準備中です。少し待って再読み込みしてください。'};
+  }
+  return data;
+}
+
+Future<Map<String, dynamic>> _assemblePredictionsPartGames(
   OrgKind org,
   int year, {
   String? from,
@@ -361,7 +397,10 @@ Future<Map<String, dynamic>> _buildPredictionsPartGames(
     plateFeats,
     maxInningByGame(playRows),
   ));
-  await _attachSavedForms(snap, games, year);
+  if (!await _attachSavedForms(snap, games, year)) {
+    return {'org': org.code, 'year': year, 'part': 'games', 'pending': true,
+      'message': '試合の表示データを準備中です。少し待って再読み込みしてください。'};
+  }
   _fillMissingLineScores(games, playRows);
   final lineups = battingLineupsOf(
     playRows,
@@ -393,7 +432,7 @@ Future<Map<String, dynamic>> _buildPredictionsPartGames(
   };
 }
 
-Future<Map<String, dynamic>> _buildPredictionsPart(
+Future<Map<String, dynamic>> readPredictionPart(
   String part,
   OrgKind org,
   int year, {
@@ -1114,6 +1153,7 @@ Future<void> _warmSchemaInBackground() async {
 
 void main() async {
   try {
+    configurePageViews();
     final app = Router();
     final videoFeed = VideoFeedService();
     await videoFeed.start(snapshotPath: Platform.environment['VIDEO_CACHE_PATH'] ?? '.dart_tool/video-feed-v2.json');
@@ -1128,7 +1168,7 @@ void main() async {
       return tryCatchAPIReadonly(request, 'HOME', 'READ', () async {
         final data = await readHomeDashboard(refresh: request.url.queryParameters['fresh'] == '1');
         if (request.url.queryParameters['section'] == 'images') {
-          final ids = (data['heroes'] as List).map((h) => int.tryParse('${h['id_player']}')).whereType<int>().toSet();
+          final ids = (data['heroes'] as List? ?? []).map((h) => int.tryParse('${h['id_player']}')).whereType<int>().toSet();
           final images = await Postgres.withConnection((conn) async {
             final result = <String,dynamic>{};
             for (final id in ids) {
@@ -1211,26 +1251,7 @@ void main() async {
       const headers = {'content-type':'application/json; charset=utf-8'};
       try {
         final now = DateTime.now().toUtc().add(const Duration(hours: 9));
-        final date = now.toIso8601String().substring(0,10);
-        final data = await Postgres.withConnection((conn) async {
-          final games = (await conn.execute(r"""SELECT g.id AS id_game,
-            g.datetime_start::date::text AS date_game,to_char(g.datetime_start,'HH24:MI') AS time_game,
-            g.state,h.name_short AS name_team_home,a.name_short AS name_team_away,
-            COALESCE(NULLIF(s.name_full,''),s.name_short) AS name_stadium,
-            s.latitude,s.longitude,g.id_stadium,g.code_game,
-            h.id_league AS id_league_home,a.id_league AS id_league_away
-            FROM t_game g JOIN m_team h ON h.id=g.id_team_home JOIN m_team a ON a.id=g.id_team_away
-            LEFT JOIN m_stadium s ON s.id=g.id_stadium
-            WHERE g.datetime_start::date=$1::date AND NOT COALESCE(g.flg_delete,false)""",parameters:[date])).map((r)=>r.toColumnMap()).toList();
-          final events = <dynamic>[];
-          for (final org in [OrgKind.npb, OrgKind.mlb]) {
-            final schedule = await PageSnapshot.read(conn,kind:'schedule',org:org,year:now.year);
-            events.addAll(schedule['events'] as List? ?? []);
-          }
-          return {'date':date,'games':games,'events':events,
-            'venues': [...(catalogFile('stadium-catalog')['stadiums'] as List? ?? []),
-              ...(catalogFile('event-venues')['venues'] as List? ?? [])]};
-        });
+        final data = await PageSnapshot.read(null, kind: 'today_map', org: OrgKind.npb, year: now.year);
         return Response.ok(jsonEncode(data),headers:headers);
       } catch (e,st) {
         _printRequestError(request,e,st);
@@ -1244,7 +1265,7 @@ void main() async {
         final org=OrgKind.parse(request.url.queryParameters['org']);
         final year=int.tryParse(request.url.queryParameters['year']??'')??DateTimeTool.getThisYear();
         if(year<(org==OrgKind.mlb?1876:1936)||year>DateTimeTool.getThisYear()+1)throw const FormatException('指定年度の日程は対象外です');
-        final data=await Postgres.withConnection((conn)=>PageSnapshot.read(conn,kind:'schedule',org:org,year:year),urgent:true);
+        final data=await PageSnapshot.read(null,kind:'schedule',org:org,year:year);
         return Response.ok(jsonEncode(data),headers:headers);
       } on FormatException catch(e){return Response.badRequest(body:jsonEncode({'error':e.message}),headers:headers);
       } catch(error,stack) {
@@ -1296,7 +1317,7 @@ void main() async {
       try {
         final org = OrgKind.parse(request.url.queryParameters['org']);
         final year = _seasonYear(request, org);
-        final data = await Postgres.withConnection((conn) => BaseballCatalog.read(conn, org: org, year: year, section: section!));
+        final data = await PageSnapshot.read(null, kind: 'catalog_$section', org: org, year: year);
         return Response.ok(jsonEncode(data), headers: headers);
       } catch (error, stack) {
         _printRequestError(request, error, stack);
@@ -1308,7 +1329,7 @@ void main() async {
       const headers = {'content-type': 'application/json; charset=utf-8'};
       try {
         final year = _seasonYear(request, OrgKind.mlb);
-        final data = await Postgres.withConnection((conn) => readJapaneseMlbStats(conn, year), urgent: true);
+        final data = await PageSnapshot.read(null, kind: 'japanese', org: OrgKind.mlb, year: year);
         return Response.ok(jsonEncode(data), headers: headers);
       } on FormatException catch (error) {
         return Response.badRequest(body: jsonEncode({'error': error.message}), headers: headers);
@@ -1348,8 +1369,8 @@ void main() async {
       try {
         final org = OrgKind.parse(request.url.queryParameters['org']);
         final year = _seasonYear(request, org);
-        final rows = await Postgres.withConnection((conn) => readRegularHistory(conn, org, year), urgent: true);
-        return Response.ok(jsonEncode({'regular_history': rows}), headers: headers);
+        final data = await PageSnapshot.read(null, kind: 'regular_history', org: org, year: year);
+        return Response.ok(jsonEncode(data), headers: headers);
       } on FormatException catch (error) {
         return Response.badRequest(body: jsonEncode({'error': error.message}), headers: headers);
       } catch (error, stack) {
@@ -1363,7 +1384,7 @@ void main() async {
       try {
         final org = OrgKind.parse(request.url.queryParameters['org']);
         final year = _seasonYear(request, org);
-        final data = await Postgres.withConnection((conn) => PageSnapshot.read(conn, kind: 'records', org: org, year: year, section: request.url.queryParameters['section']), urgent: true);
+        final data = await PageSnapshot.read(null, kind: 'records', org: org, year: year, section: request.url.queryParameters['section']);
         return Response.ok(jsonEncode(data), headers: headers);
       } on FormatException catch (error) {
         return Response.badRequest(body: jsonEncode({'error': error.message}), headers: headers);
@@ -1376,8 +1397,8 @@ void main() async {
     app.get('/injuries', (Request request) async {
       return tryCatchAPIReadonly(request, 'INJURIES', 'READ', () async {
         final org = OrgKind.parse(request.url.queryParameters['org']);
-        final rows = await Postgres.withConnection((conn) => InjuryList.read(conn, leagueIds: org.leagueIds));
-        return Response.ok(jsonEncode({'players': rows}), headers: {'content-type': 'application/json; charset=utf-8'});
+        final data = await PageSnapshot.read(null, kind:'injuries',org:org,year:DateTimeTool.getThisYear());
+        return Response.ok(jsonEncode(data), headers: {'content-type': 'application/json; charset=utf-8'});
       });
     });
 
@@ -1386,10 +1407,7 @@ void main() async {
       try {
         final org = OrgKind.parse(request.url.queryParameters['org']);
         final year = _seasonYear(request, org);
-        final data = await Postgres.withConnection(
-          (conn) => TeamStrength.read(conn, org: org.code, year: year),
-          urgent: true,
-        );
+        final data = await PageSnapshot.read(null, kind: 'strength', org: org, year: year);
         return Response.ok(jsonEncode(data), headers: headers);
       } on FormatException catch (error) {
         return Response.badRequest(body: jsonEncode({'error': error.message}), headers: headers);
@@ -2265,7 +2283,7 @@ void main() async {
         if (inflight != null) {
           build = inflight;
         } else {
-          build = _buildPredictionsPart(part, org, year, from: window.from, to: window.to).then(jsonEncode);
+          build = readPredictionPart(part, org, year, from: window.from, to: window.to).then(jsonEncode);
           _partBuildInflight[cacheKey] = build;
         }
         final String body;
@@ -2274,7 +2292,7 @@ void main() async {
         } finally {
           if (identical(_partBuildInflight[cacheKey], build)) _partBuildInflight.remove(cacheKey);
         }
-        if (cacheGeneration == _predictionsCacheGeneration) {
+        if (cacheGeneration == _predictionsCacheGeneration && !body.contains('"pending":true')) {
           _predictionsPartCacheBody[cacheKey] = body;
           _predictionsPartCacheAt[cacheKey] = DateTime.now();
         }
@@ -2317,79 +2335,17 @@ void main() async {
 
         final currentYear = selectedYear;
         final cacheGeneration = _predictionsCacheGeneration;
-        final results = await Postgres.mapParallel([
-          (conn) => PredictionSnapshot.teams(conn, currentYear, org.leagueIds),
-          (conn) => DisplaySnapshot.playerPart(conn, currentYear, org.leagueIds),
-          (conn) => DisplaySnapshot.teams(conn, currentYear),
-          (conn) => DisplaySnapshot.games(conn, currentYear),
-          (conn) => Postgres.execute(conn, AppSql.selectEventsDetails()),
-          (conn) => Postgres.execute(conn, AppSql.selectNotification()),
+        final parts = await Future.wait([
+          for (final part in ['info','standings','players','games']) readPredictionPart(part,org,currentYear),
         ]);
-        final players = results[1] as PlayerDisplay;
-        final snap = results[3] as DisplayGames;
-        final playRows = snap.plays;
-        final gameRows = snap.games;
-        final battingLines = _battingLinesOf(snap.batting);
-        final playLabels = playLabelsByPlayer(playRows);
-        for (final entry in battingLines.entries) {
-          final filled = playsFilledFromLine(
-            playLabels[entry.key] ?? '',
-            homers: _asInt(entry.value['int_homerun']),
-          );
-          final numbered = playsWithHomerNumbers(filled, '${entry.value['txt_homerun_total'] ?? ''}');
-          if (numbered.isNotEmpty) playLabels[entry.key] = numbered;
+        final payload = <String,dynamic>{for (final part in parts) ...part, 'org':org.code,'year':currentYear};
+        payload.remove('part');
+        if (parts.any((part) => part['pending']==true)) {
+          payload['pending']=true;
+          payload['message']='表示データを準備中です。少し待って再読み込みしてください。';
         }
-        final plateFeats = <String, String>{};
-        for (final entry in plateFeatMarksByPlayer(playRows).entries) {
-          final text = _plateFeatConfirmed(entry.value, battingLines[entry.key]);
-          if (text.isNotEmpty) plateFeats[entry.key] = text;
-        }
-        final games = _dedupeSameDayMatchups(_collapseGames(
-          gameRows,
-          playLabels,
-          cycleMarksByPlayer(playRows),
-          hitCountsByPlayer(playRows),
-          plateFeats,
-          maxInningByGame(playRows),
-        ));
-        await _attachSavedForms(snap, games, currentYear);
-        _fillMissingLineScores(games, playRows);
-        final lineups = battingLineupsOf(
-          playRows,
-          plays: playLabels,
-          pitchers: pitcherKeysOf(gameRows),
-          rbi: {for (final entry in battingLines.entries) entry.key: _asInt(entry.value['int_rbi'])},
-          errors: {for (final entry in battingLines.entries) entry.key: _asInt(entry.value['int_error'])},
-          starters: _lineupStartersOf(battingLines),
-        );
-        final fieldingErrors = fieldingErrorsByGame(snap.batting);
-        for (final game in games) {
-          game['lineup'] = lineups[_asInt(game['id_game'])] ?? const <Map<String, dynamic>>[];
-    game['batting_summary'] = [for (final line in battingLines.values) if (_asInt(line['id_game']) == _asInt(game['id_game'])) {for (final key in ['id_team', 'name_full', 'int_batting', 'int_hit1', 'int_homerun', 'int_steal_base']) key: line[key]}];
-          game['fielding_errors'] = fieldingErrors[_asInt(game['id_game'])] ?? const <Map<String, dynamic>>[];
-          _useAnnouncedLineup(game);
-        }
-        _attachLiveBatters(games, playRows);
-  _attachGameVideos(games);
-        // print(games);
-        final leagueIds = org.leagueIds;
-        final filteredGames = _filterByLeagues(games, leagueIds, keys: const ['id_league_home', 'id_league_away']);
-        final postseason = _postseasonForOrg(snap.postseason, org);
-        final payload = <String, dynamic>{
-          'org': org.code,
-          'year': currentYear,
-          'predict_team': results[0],
-          'predict_player': players.predictions,
-          'stats_team': _filterByLeagues(results[2] as List<Map<String, dynamic>>, leagueIds),
-          'stats_player': players.stats,
-          'games': filteredGames,
-          'events': org.code == 'npb' ? Postgres.toJson(results[4] as Result) : const <Map<String, dynamic>>[],
-          'notification': org.code == 'npb' ? Postgres.toJson(results[5] as Result) : const <Map<String, dynamic>>[],
-          'postseason_games': _dedupeSameDayMatchups(postseason),
-          'show_postseason_board': postseason.isNotEmpty || _showPostseasonBoard(snap.board),
-        };
         final body = jsonEncode(payload);
-        if (cacheGeneration == _predictionsCacheGeneration) {
+        if (cacheGeneration == _predictionsCacheGeneration && payload['pending'] != true) {
           _predictionsCacheBody[cacheKey] = body;
           _predictionsCacheAt[cacheKey] = DateTime.now();
         }
@@ -2450,12 +2406,12 @@ void main() async {
           .add(staticWithSpa) // ← 次に静的（+ SPA fallback）
           .handler;
 
-      handler = const Pipeline().addMiddleware(logRequests()).addMiddleware(RequestMetrics.middleware()).addMiddleware(corsHeaders()).addHandler(handler);
+      handler = const Pipeline().addMiddleware(logRequests()).addMiddleware(corsHeaders()).addHandler(handler);
 
       stdout.writeln('🗂 Serving static from: ${publicDir.path}');
     } else {
       // 静的なし（dev表示）
-      handler = const Pipeline().addMiddleware(logRequests()).addMiddleware(RequestMetrics.middleware()).addMiddleware(corsHeaders()).addHandler((req) {
+      handler = const Pipeline().addMiddleware(logRequests()).addMiddleware(corsHeaders()).addHandler((req) {
         if (req.url.path.isEmpty) {
           return Response.ok('Backend API (dev). Try /predictions', headers: {'content-type': 'text/plain; charset=utf-8'});
         }
@@ -2465,6 +2421,8 @@ void main() async {
 
     handler = gameVisibility((request) async => !Auth.hasSessionToken(request) ? null : await Postgres.withConnection(
       (conn) => Auth.readOnlyUserIdOf(conn, request), urgent: true))(handler);
+    handler = preparedPageCompression()(handler);
+    handler = RequestMetrics.middleware()(handler);
 
     final port = int.tryParse(Platform.environment['PORT'] ?? '') ?? 8080;
     await Postgres.withConnection(PageSnapshot.ensure);

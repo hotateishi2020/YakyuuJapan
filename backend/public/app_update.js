@@ -1,5 +1,5 @@
 (() => {
-  const current = '550e359d93716201e7980ee645bfaa6f54f961660d57ed4de0867dd748ced3b5';
+  const current = '7542c56be60c2d8eee35b03463f3c824455b7da6ef20b0865cf95e4b219a7331';
   // Replaced only by tool/build_web.sh; IDE builds use reload-on-save.
   if (current.startsWith('__APP_')) return;
   let checking = false;

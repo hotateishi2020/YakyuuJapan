@@ -38,6 +38,8 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
   final _horizontal = ScrollController();
   List<Map<String, dynamic>> _teams = [];
   bool _loading = true;
+  bool _showManagers = true;
+  bool _showCoaches = false;
   String? _error;
   int _request = 0;
   Timer? _refreshTimer;
@@ -146,13 +148,21 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
 
   @override
   Widget build(BuildContext context) {
-    final rows = transferCandidates(_teams, widget.year, includeContractUpdates: true).where((r) => r['reported'] == true || (r['attention'] as int? ?? 0) >= 3).toList();
+    final rows = transferCandidates(_teams, widget.year, includeContractUpdates: true).where((r) => r['reported'] == true || r['negotiating'] == true || (r['attention'] as int? ?? 0) >= 3).toList();
     return PlayerDetailScope(org: 'npb', year: widget.year,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text('${widget.year}年・所属球団別の移籍・FA・契約更改・残留情報・監督／コーチ人事', style: const TextStyle(fontSize: 12, color: Colors.black54))),
           IconButton(tooltip: '移籍・契約情報を再読み込み', onPressed: _loading ? null : () => _load(refresh: true), icon: const Icon(Icons.refresh)),
         ]),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 8, children: [
+          FilterChip(key: const ValueKey('home-transfer-show-managers'),
+            label: const Text('監督'), selected: _showManagers,
+            onSelected: (value) => setState(() => _showManagers = value)),
+          FilterChip(key: const ValueKey('home-transfer-show-coaches'),
+            label: const Text('コーチ'), selected: _showCoaches,
+            onSelected: (value) => setState(() => _showCoaches = value)),
+        ])),
         if (_loading) const BaseballLoading(compact: true),
         if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12))),
         LayoutBuilder(builder: (context, constraints) {
@@ -168,8 +178,15 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
                   final team = _team(club.$1, club.$2);
                   final color = parseColorNameOrNull('${team?['color_back'] ?? ''}') ?? club.$3;
                   final cards = team == null ? <Map<String, dynamic>>[] : rows.where((r) => '${r['team']['id_team']}' == '${team['id_team']}').toList();
-                  final staff = listMapFromJson(team?['staff_changes']).where((change) =>
-                    int.tryParse('${change['season']}') == widget.year).toList();
+                  final staff = listMapFromJson(team?['staff_changes']).where((change) {
+                    if (int.tryParse('${change['season']}') != widget.year) return false;
+                    final role = '${change['role'] ?? ''}';
+                    final manager = (role.isNotEmpty ? role : '${change['previous_role'] ?? ''}').contains('監督');
+                    return manager ? _showManagers : _showCoaches;
+                  }).toList();
+                  bool managerAppointment(Map<String, dynamic> change) =>
+                    '${change['role'] ?? ''}'.contains('監督') &&
+                    ['就任', '配置転換', '役職変更'].contains(change['status']);
                   return Container(key: ValueKey('home-transfer-team-${club.$1}'), width: columnWidth,
                     decoration: BoxDecoration(color: color.withValues(alpha: .035), border: Border.all(color: Colors.black12, width: .5)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -178,7 +195,8 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
                           color: color.computeLuminance() > .45 ? Colors.black : Colors.white))),
                       Padding(padding: const EdgeInsets.all(6), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         for (final row in cards) _playerCard(row, color),
-                        for (final change in staff) _staffCard(change, color),
+                        for (final change in staff.where(managerAppointment)) _staffCard(change, color),
+                        for (final change in staff.where((change) => !managerAppointment(change))) _staffCard(change, color),
                         if (cards.isEmpty && staff.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(_loading ? '取得中' : _error != null ? '未取得' : '登録情報なし',
                             textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54))),

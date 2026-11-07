@@ -1,3 +1,4 @@
+import '../widgets/prepared_page_notice.dart';
 import '../widgets/special_media.dart';
 import 'pinned_horizontal_row.dart';
 import 'player_detail_dialog.dart';
@@ -60,7 +61,9 @@ class _CatalogDataState extends State<CatalogData> {
         ]))
       : data == null
           ? const Center(child: BaseballLoading())
-          : widget.builder(data!);
+          : data!['pending'] == true
+              ? PreparedPageNotice(onRetry: load, message: data!['message'] as String?)
+              : widget.builder(data!);
 }
 
 Widget catalogLogo(Map<String, dynamic> team) {

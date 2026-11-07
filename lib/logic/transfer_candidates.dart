@@ -193,6 +193,13 @@ List<Map<String, dynamic>> transferCandidates(
       };
       final reportLabel = reports.map((r) => '${r['state_label'] ?? ''}'.replaceAll('・移籍先未定', ''))
           .where((s) => s.isNotEmpty && s != '動画内の考察').lastOrNull;
+      final nextSalaryKnown = [
+        ...listMapFromJson(player['salary_history']),
+        ...listMapFromJson(contract?['salary_history']),
+      ].any((salary) => usageInt(salary['year']) == year + 1 &&
+        salary['projected'] != true && usageInt(salary['amount']) > 0);
+      final negotiating = end == year && !nextSalaryKnown && !faDeclared &&
+          status != 'ポスティング容認';
       result.add({
         'player': player,
         'team': team,
@@ -200,6 +207,7 @@ List<Map<String, dynamic>> transferCandidates(
         if (eligibility.any((label) => label.contains('FA')))
           'fa_rank': candidateFaRank(player, team, year),
         'reported': reports.isNotEmpty,
+        'negotiating': negotiating,
         'reports': reports,
         'attention': status == 'ポスティング容認' || faDeclared
             ? 3 : reports.isNotEmpty ? 2 : 1,
@@ -212,7 +220,7 @@ List<Map<String, dynamic>> transferCandidates(
                 : '$end年まで',
         'status': status == 'ポスティング容認' ? 'ポスティング容認・契約成立未確認'
             : faDeclared ? 'FA宣言'
-            : reports.isNotEmpty ? reportLabel ?? '' : '権利保有・行使未確認',
+            : reportLabel ?? (negotiating ? '交渉中' : reports.isNotEmpty ? '' : '権利保有・行使未確認'),
         'detail': status == 'ポスティング容認' ? '球団の公式発表により容認を確認。移籍先との契約成立は別途確認します。' : reports.isNotEmpty
             ? reports
                 .map((e) => e['detail'] ?? '移籍の可能性に関する報道。')

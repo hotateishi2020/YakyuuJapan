@@ -33,9 +33,19 @@ class _RefreshConnection implements Connection {
 }
 
 void main() {
+  setUp(() { PredictionSnapshot.onPublished=null; });
+  tearDown(() { PredictionSnapshot.onPublished=null; });
   test('定期登録は当年度だけを置換し、グループと予想を同じコミットで公開する', () async {
     final conn = _RefreshConnection();
+    var afterCommit=false;
+    Set<int>? mirroredYears;
+    PredictionSnapshot.onPublished=(connection,years) async {
+      afterCommit=conn.calls.last.sql=='COMMIT';
+      mirroredYears=years;
+    };
     await PredictionSnapshot.refresh(conn);
+    expect(afterCommit,true);
+    expect(mirroredYears,{2026});
     final writes = conn.calls.where((call) => call.sql.startsWith('DELETE FROM v_predict_')).toList();
     expect(writes.where((call) => call.sql.contains('WHERE int_year = \$1')).map((call) => call.params), [[2026], [2026]]);
     expect(writes.singleWhere((call) => call.sql.contains('v_predict_group')).sql, contains('int_year IN (2026)'));
@@ -62,7 +72,10 @@ void main() {
 
   test('登録に失敗した場合は途中結果を公開せずrollbackする', () async {
     final conn = _RefreshConnection()..failPublish = true;
+    var mirrored=false;
+    PredictionSnapshot.onPublished=(_,__) async {mirrored=true;};
     await expectLater(PredictionSnapshot.refresh(conn), throwsStateError);
+    expect(mirrored,false);
     expect(conn.calls.last.sql, 'ROLLBACK');
     expect(conn.calls.any((call) => call.sql == 'COMMIT'), isFalse);
   });

@@ -1,3 +1,4 @@
+import '../widgets/prepared_page_notice.dart';
 import '../widgets/navigation_picker.dart';
 import '../widgets/collapsible_menu.dart';
 import 'player_detail_dialog.dart';
@@ -411,6 +412,7 @@ class RegularHistoryLoader extends StatefulWidget {
 class _RegularHistoryLoaderState extends State<RegularHistoryLoader> {
   List<Map<String, dynamic>>? rows;
   bool failed = false;
+  String? pendingMessage;
   int request = 0;
   @override
   void initState() {
@@ -429,11 +431,16 @@ class _RegularHistoryLoaderState extends State<RegularHistoryLoader> {
     setState(() {
       rows = null;
       failed = false;
+      pendingMessage = null;
     });
     try {
       final response = await http.get(Env.api('/regular-history?org=${widget.org}&year=${widget.year}')).timeout(const Duration(seconds: 30));
       if (response.statusCode != 200) throw const FormatException();
       final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is Map && data['pending'] == true) {
+        if (mounted && token == request) setState(() => pendingMessage = '${data['message'] ?? '表示データを準備中です'}');
+        return;
+      }
       if (data['regular_history'] is! List) throw const FormatException();
       if (mounted && token == request) {
         setState(() => rows = listMapFromJson(data['regular_history']));
@@ -445,6 +452,7 @@ class _RegularHistoryLoaderState extends State<RegularHistoryLoader> {
 
   @override
   Widget build(BuildContext context) {
+    if (pendingMessage != null) return PreparedPageNotice(onRetry: load, message: pendingMessage);
     if (failed) {
       return Center(child: TextButton(onPressed: load, child: const Text('レギュラー情報を再読み込み')));
     }

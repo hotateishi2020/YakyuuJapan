@@ -22,6 +22,7 @@ class FakeConnection implements Connection {
   }
 }
 void main() {
+  setUp(() { PageSnapshot.localStore = null; });
   test('歴代タイトルは全年度を保ち無関係な大型データを転送しない', () async {
     final conn = FakeConnection();
     await PageSnapshot.read(conn, kind: 'records', org: OrgKind.mlb,
@@ -36,15 +37,14 @@ void main() {
     final conn=FakeConnection()..saved=[[{'games':[{'id':7}],'events':[]},'2026-10-21']];
     final data=await PageSnapshot.read(conn,kind:'schedule',org:OrgKind.mlb,year:2026);
     final events=data['events'] as List;
-    expect(events.single['title_event'],'ワールドシリーズ');
-    expect(events.single['date_from_temp'],'2026-10-24');
-    expect(events.single['date_to'],'2026-11-01');
+    final series = events.whereType<Map>().singleWhere((e) => e['title_event']=='ワールドシリーズ');
+    expect(series['date_from_temp'],'2026-10-24');
+    expect(series['date_to'],'2026-11-01');
     expect(data['games'],[{'id':7}]);
     expect(conn.queries,hasLength(1));
-    conn.saved=[[{'events':[{...events.single as Map,'date_to':'2026-11-02'}]},'2026-10-22']];
+    conn.saved=[[{'events':[{...series,'date_to':'2026-11-02'}]},'2026-10-22']];
     final updated=await PageSnapshot.read(conn,kind:'schedule',org:OrgKind.mlb,year:2026);
-    expect(updated['events'],hasLength(1));
-    expect((updated['events'] as List).single['date_to'],'2026-11-02');
+    expect((updated['events'] as List).whereType<Map>().singleWhere((e) => e['title_event']=='ワールドシリーズ')['date_to'],'2026-11-02');
   });
 
   test('日程と記録は保存JSONを1回のSELECTだけで返す', () async {

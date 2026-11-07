@@ -33,6 +33,29 @@ List<Map<String, dynamic>> teams() => [{
 }];
 
 void main() {
+  testWidgets('今年で契約終了の移籍候補はHOMEに交渉中として表示する', (tester) async {
+    Map<String, dynamic> player(String key, int end) => {
+      'name': key, 'player_key': key, 'contract_end_year': end,
+      'fa_rights_year': 2026, 'fa_rights_type': 'domestic',
+    };
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(
+      child: HomeTransferBoard(year: 2026, providedTeams: [{
+        'id_team': 2, 'id_league': 1, 'name_team': '阪神', 'roster': [
+          player('交渉選手', 2026), player('複数年選手', 2027),
+          {...player('来季契約済み', 2026), 'salary_history': [
+            {'year': 2027, 'amount': 30000000, 'currency': 'JPY'}]},
+          {...player('引退選手', 2026), 'retirement_confirmed': true, 'retirement_year': 2026},
+        ],
+      }])))));
+    await tester.pumpAndSettle();
+    expect(find.text('交渉選手'), findsOneWidget);
+    expect(find.text('交渉中'), findsOneWidget);
+    for (final name in ['複数年選手', '来季契約済み', '引退選手']) {
+      expect(find.text(name), findsNothing);
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('更改・残留年俸はお札色ラベル、増減は緑・赤で表示する', (tester) async {
     for (final state in ['renewed', 'retained']) {
     for (final previous in [10000000, 35000000]) {
@@ -75,14 +98,19 @@ void main() {
       child: HomeTransferBoard(year: 2026, providedTeams: [{
         'id_team': 2, 'id_league': 1, 'name_team': '阪神', 'roster': [],
         'staff_changes': [
-          {'season': 2026, 'name': '新監督', 'role': '監督', 'status': '就任'},
           {'season': 2026, 'name': '退任コーチ', 'previous_role': '投手コーチ', 'status': '退任'},
           {'season': 2026, 'name': '異動コーチ', 'role': '一軍ヘッドコーチ', 'status': '配置転換'},
+          {'season': 2026, 'name': '新監督', 'role': '監督', 'status': '就任'},
           {'season': 2025, 'name': '前年度コーチ', 'role': '打撃コーチ', 'status': '就任'},
         ],
       }])))));
     await tester.pumpAndSettle();
     final team = find.byKey(const ValueKey('home-transfer-team-阪神'));
+    expect(find.text('新監督'), findsOneWidget);
+    expect(find.text('退任コーチ'), findsNothing);
+    expect(find.text('異動コーチ'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home-transfer-show-coaches')));
+    await tester.pumpAndSettle();
     for (final name in ['新監督', '退任コーチ', '異動コーチ']) {
       expect(find.descendant(of: team, matching: find.text(name)), findsOneWidget);
     }
@@ -90,7 +118,19 @@ void main() {
     expect(find.text('前年度コーチ'), findsNothing);
     expect(find.text('投手コーチ'), findsOneWidget);
     expect(find.text('一軍ヘッドコーチ'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('新監督')).dy,
+      lessThan(tester.getTopLeft(find.text('退任コーチ')).dy));
+    expect(tester.getTopLeft(find.text('退任コーチ')).dy,
+      lessThan(tester.getTopLeft(find.text('異動コーチ')).dy));
     expect(find.byType(PlayerNameLink), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home-transfer-show-managers')));
+    await tester.pumpAndSettle();
+    expect(find.text('新監督'), findsNothing);
+    expect(find.text('退任コーチ'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('home-transfer-show-coaches')));
+    await tester.pumpAndSettle();
+    expect(find.text('退任コーチ'), findsNothing);
+    expect(find.descendant(of: team, matching: find.text('登録情報なし')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

@@ -20,7 +20,7 @@ class HomeDashboardCache {
     _pending = future;
     try {
       final result = await future;
-      if (generation == _generation) {
+      if (generation == _generation && result['pending'] != true) {
         _value = result;
         _expires = DateTime.now().add(const Duration(seconds: 45));
       }

@@ -113,6 +113,10 @@ class _TeamStrengthBoardState extends State<TeamStrengthBoard> {
       final data = jsonDecode(utf8.decode(response.bodyBytes));
       if (data is! Map) throw const FormatException('戦力情報を取得できませんでした');
       if (!mounted || request != _request) return;
+      if (data['pending'] == true) {
+        setState(() => _error = '${data['message'] ?? '表示データを準備中です'}');
+        return;
+      }
       setState(() {
         _teams = withForeignArrivalLabels(listMapFromJson(data['teams']), widget.year, npb: widget.org.kind == OrgKind.npb);
         if (!_teams.any((team) => _int(team['id_team']) == _selectedTeam)) {

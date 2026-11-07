@@ -17,6 +17,7 @@ import 'PredictGroup.dart';
 
 /// 予想の表示結果を登録する。画面の読出しはこのテーブルの SELECT だけ。
 class PredictionSnapshot {
+  static Future<void> Function(Connection,Set<int>)? onPublished;
   static bool _ready = false;
   static const _lockKey = 1640749321;
 
@@ -73,6 +74,7 @@ class PredictionSnapshot {
     var aggregateMs = 0;
     var playerReadMs = 0;
     var publishMs = 0;
+    final publishedYears=<int>{};
     await ensureSchema(conn);
     await PredictGroup.ensureSchema(conn);
     await Postgres.transactionCommit(conn, () async {
@@ -121,6 +123,7 @@ class PredictionSnapshot {
             conn, 'v_predict_team', year, {'prediction': teamRows});
         await _replaceYear(conn, 'v_predict_stats', year,
             {'stats': display.stats, 'prediction': display.predictions});
+        publishedYears.add(year);
         publishMs += watch.elapsedMilliseconds - publishStart;
       }
       // グループの削除や年度変更も同じコミットで反映する。
@@ -141,6 +144,13 @@ class PredictionSnapshot {
       publishMs += watch.elapsedMilliseconds - groupPublishStart;
       print('予想スナップショット登録: ${targetYears.length}年度、${groupRows.length}グループ年度');
     });
+    if (publishedYears.isNotEmpty && onPublished!=null) {
+      try { await onPublished!(conn,publishedYears); }
+      catch(e,st) {
+        print('予想の表示用ビュー同期: $e');
+        unawaited(ScheduledLog.record('prediction_page_view',error:e,stack:st));
+      }
+    }
     print('予想スナップショット登録時間: ${watch.elapsedMilliseconds}ms '
         '(グループ集計 ${aggregateMs}ms, 予想読取 ${playerReadMs}ms, 登録 ${publishMs}ms)');
   }
@@ -213,6 +223,20 @@ class PredictionSnapshot {
     retainQualifiedRisp(stats);
     addMissingRequestedMetrics(stats);
     return PlayerDisplay(stats: stats, predictions: picks);
+  }
+
+  /// One consistent read of already published predictions, without rankings or
+  /// membership aggregation. Used by background/page-save publication only.
+  static Future<Map<String,dynamic>> livePayload(Connection conn,int year,List<int> leagues) async {
+    final rows=await conn.execute('''SELECT jsonb_build_object(
+      'predict_team',COALESCE((SELECT jsonb_agg(payload ORDER BY row_no) FROM v_predict_team
+        WHERE int_year=\$1 AND id_league=ANY(\$2::int[])),'[]'::jsonb),
+      'predict_player',COALESCE((SELECT jsonb_agg(CASE WHEN p.merged_into_player_id IS NOT NULL
+        THEN s.payload || jsonb_build_object('id_player',p.merged_into_player_id) ELSE s.payload END ORDER BY s.row_no)
+        FROM v_predict_stats s LEFT JOIN m_player p ON p.id=(s.payload->>'id_player')::int
+        WHERE s.int_year=\$1 AND s.id_league=ANY(\$2::int[]) AND s.kind='prediction'),'[]'::jsonb))''',
+      parameters:[year,leagues]);
+    return _decode(rows.single[0]);
   }
 
   static String get _groupSelect => '''

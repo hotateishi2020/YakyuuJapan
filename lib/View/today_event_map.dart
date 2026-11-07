@@ -44,6 +44,10 @@ class _TodayEventMapState extends State<TodayEventMap> with AutomaticKeepAliveCl
         if (response.statusCode!=200) throw const FormatException();
         return Map<String,dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
       }, refresh: refresh);
+      if (data['pending'] == true) {
+        if (mounted) setState(() { loading = false; error = '${data['message'] ?? '表示データを準備中です'}'; });
+        return;
+      }
       final nextEntries = todayMapEntries(data);
       final refit = date != '${data['date']}' ||
           (points.isEmpty && nextEntries.any((e) => e['located'] == true));

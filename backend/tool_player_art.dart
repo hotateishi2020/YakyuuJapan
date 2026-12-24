@@ -1,17 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'app/PlayerArt.dart';
-import 'app/PlayerArtSchedule.dart';
 import 'tools/Postgres.dart';
 
 Future<void> main(List<String> args) async {
   try {
     if (args.isEmpty) {
-      throw ArgumentError('Use sync | run | register <research.json> <image.png>');
+      throw ArgumentError('Use register-reviewed | register-official <metadata.json> <image.png> | register <research.json> <image.png>');
     }
-    if (args.first == 'run') {
-      print(jsonEncode(await PlayerArtSchedule.run()));
-    } else if (args.first == 'register-reviewed') {
+    if (args.first == 'register-reviewed') {
       final manifest = jsonDecode(await File('data/player-art-initial-manifest.json').readAsString()) as List;
       var count = 0;
       await Postgres.withConnection((c) async {
@@ -34,10 +31,6 @@ Future<void> main(List<String> args) async {
         await PlayerArt.registerOfficial(c, r, await File(args[2]).readAsBytes());
       });
       print('registered official ${r['source_player_id']}');
-    } else if (args.first == 'baseline') {
-      print(await Postgres.withConnection((c) => PlayerArt.sync(c, baselineOnly: true)));
-    } else if (args.first == 'sync') {
-      print(await Postgres.withConnection((c) => PlayerArt.sync(c)));
     } else if (args.first == 'register' && args.length == 3) {
       final record = Map<String, dynamic>.from(jsonDecode(await File(args[1]).readAsString()));
       await Postgres.withConnection((c) async {

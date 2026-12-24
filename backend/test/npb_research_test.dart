@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -158,35 +157,6 @@ void main() {
     await expectLater(NpbResearch.source(client, 'https://npb.jp/news/'),
         throwsFormatException);
     expect(requests, 1);
-    client.close();
-  });
-  test('API uses search and schema; incomplete output is rejected', () async {
-    final client = MockClient((request) async {
-      final body = jsonDecode(request.body);
-      expect(request.url.toString(), 'https://api.openai.com/v1/responses');
-      expect(body['store'], false);
-      expect(body['tool_choice'], 'required');
-      expect(body['text']['format']['strict'], true);
-      final codes = body['text']['format']['schema']['properties']['calendar_events']['items']['properties']['code']['enum'];
-      for (final code in ['npb_autumn_camp', 'npb_joint_tryout', 'npb_contract_renewal',
-          'npb_active_draft', 'npb_joining_conference', 'npb_independent_training',
-          'npb_rookie_training', 'npb_spring_camp', 'npb_preseason', 'npb_opening', 'npb_fan_festival', 'npb_intrasquad_game']) {
-        expect(codes, contains(code));
-        expect(body['instructions'], contains(code));
-      }
-      expect(body['tools'][0]['filters']['allowed_domains'], contains('jpbpa.net'));
-      return http.Response(
-          jsonEncode({'status': 'incomplete', 'output': []}), 200);
-    });
-    await expectLater(
-        NpbResearch.query(client,
-            key: 'test-key',
-            model: 'test-model',
-            day: '2026-10-20',
-            since: '2026-10-19',
-            topics: ['transfer'],
-            calendar: {}),
-        throwsStateError);
     client.close();
   });
 }

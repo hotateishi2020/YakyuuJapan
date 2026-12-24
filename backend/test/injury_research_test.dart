@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'package:test/test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import '../app/InjuryResearch.dart';
-import '../app/NpbResearchPolicy.dart';
 
 void main() {
   final event = <String,dynamic>{'team':'阪神','name':'対象選手','injury':'右肩痛',
@@ -28,32 +26,5 @@ void main() {
     await expectLater(InjuryResearch.source(client,'https://hanshintigers.jp/a'),throwsFormatException);
     expect(calls,1);
     client.close();
-  });
-  test('APIは検索とJSON形式を要求し12球団調査の完了を確認する', () async {
-    var complete=true;
-    final client=MockClient((r) async {
-      final request=jsonDecode(r.body) as Map;
-      expect(r.url.path,'/v1/responses');
-      expect(request['model'],'configured-model');
-      expect(request['tool_choice'],'required');
-      expect(request['tools'][0]['filters']['allowed_domains'],isNot(contains('my-favorite-giants.net')));
-      expect(request['text']['format']['strict'],true);
-      return http.Response(jsonEncode({'status':'completed','output':[
-        {'type':'web_search_call','status':'completed'},
-        {'type':'message','content':[{'type':'output_text','text':jsonEncode({'reviewed_teams':complete?researchTeams:['阪神'],'players':[event]})}]},
-      ]}),200,headers:{'content-type':'application/json; charset=utf-8'});
-    });
-    Future<List<Map<String,dynamic>>> query()=>InjuryResearch.query(client,key:'test',model:'configured-model',day:'2026-10-23',current:[]);
-    expect(await query(),hasLength(1));
-    complete=false;
-    await expectLater(query(),throwsFormatException);
-    client.close();
-  });
-  test('API失敗や未完了応答では空一覧として処理しない', () async {
-    for(final response in [http.Response('',500),http.Response('{"status":"incomplete","output":[]}',200)]) {
-      final client=MockClient((_) async=>response);
-      await expectLater(InjuryResearch.query(client,key:'test',model:'configured-model',day:'2026-10-23',current:[]),throwsA(anyOf(isA<StateError>(), isA<FormatException>())));
-      client.close();
-    }
   });
 }

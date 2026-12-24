@@ -5,4 +5,4 @@ Disallow: /fetch
 Disallow: /predictions
 Disallow: /refresh
 
-Sitemap: https://yakyuujapan.onrender.com/sitemap.xml
+Sitemap: https://yakyuujapan.com/sitemap.xml

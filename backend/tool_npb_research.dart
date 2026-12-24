@@ -22,11 +22,8 @@ Future<void> main(List<String> args) async {
             researchJst(now).toIso8601String().replaceFirst('Z', '+09:00'),
         'calendar': calendar,
         'due_topics': researchDue(now, calendar),
-        'enabled': Platform.environment['NPB_RESEARCH_ENABLED'] == 'true',
-        'key_configured':
-            (Platform.environment['OPENAI_API_KEY'] ?? '').isNotEmpty,
-        'model_configured':
-            (Platform.environment['OPENAI_RESEARCH_MODEL'] ?? '').isNotEmpty,
+        'enabled': false,
+        'reason': 'automatic_research_removed',
       }));
     } finally {
       client.close();
@@ -37,11 +34,9 @@ Future<void> main(List<String> args) async {
       await CalendarResearch.ensure(c);
     });
     print('NPB research tables initialized. No API request made.');
-  } else if (mode == '--run') {
-    print(jsonEncode(await NpbResearch.run()));
   } else {
     stderr.writeln(
-        'Usage: dart run tool_npb_research.dart [--plan|--init|--run]');
+        'Usage: dart run tool_npb_research.dart [--plan|--init]');
     exitCode = 64;
   }
   // PostgreSQL retains pooled sockets; the one-shot CLI must release its process.

@@ -40,6 +40,7 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
   bool _loading = true;
   bool _showManagers = true;
   bool _showCoaches = false;
+  bool _showDevelopmentRecontracts = false;
   String? _error;
   int _request = 0;
   Timer? _refreshTimer;
@@ -90,6 +91,21 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
   Map<String, dynamic>? _team(String name, int league) {
     return _teams.where((t) => int.tryParse('${t['id_league']}') == league &&
       ['name_team', 'name_team_full', 'name_short'].any((key) => '${t[key] ?? ''}'.contains(name))).firstOrNull;
+  }
+
+  bool _developmentRecontract(Map<String, dynamic> row) {
+    final player = row['player'] as Map;
+    final renewal = ['契約更改', '残留決定'].contains(row['status']);
+    if (!renewal && row['status'] != '入団決定') return false;
+    final descriptions = [row['detail'], ...row['labels'] as List,
+      if (row['status'] == '入団決定' ||
+          int.tryParse('${player['move_method_year']}') == widget.year)
+        player['move_method'],
+    ].map((value) => '${value ?? ''}'.replaceAll(RegExp(r'[\s　]'), ''));
+    return descriptions.any((text) =>
+      RegExp(r'育成.{0,20}再契約|再契約.{0,20}育成').hasMatch(text) ||
+      renewal && RegExp(r'育成(?:選手)?契約|育成選手として').hasMatch(text)) ||
+      renewal && player['registration'] == '育成';
   }
 
   Widget _playerCard(Map<String, dynamic> row, Color color) {
@@ -148,20 +164,28 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
 
   @override
   Widget build(BuildContext context) {
-    final rows = transferCandidates(_teams, widget.year, includeContractUpdates: true).where((r) => r['reported'] == true || r['negotiating'] == true || (r['attention'] as int? ?? 0) >= 3).toList();
+    final rows = transferCandidates(_teams, widget.year, includeContractUpdates: true)
+        .where((r) => r['reported'] == true || r['negotiating'] == true || (r['attention'] as int? ?? 0) >= 3)
+        .where((r) => _showDevelopmentRecontracts || !_developmentRecontract(r)).toList();
     return PlayerDetailScope(org: 'npb', year: widget.year,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text('${widget.year}年・所属球団別の移籍・FA・契約更改・残留情報・監督／コーチ人事', style: const TextStyle(fontSize: 12, color: Colors.black54))),
           IconButton(tooltip: '移籍・契約情報を再読み込み', onPressed: _loading ? null : () => _load(refresh: true), icon: const Icon(Icons.refresh)),
         ]),
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 8, children: [
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           FilterChip(key: const ValueKey('home-transfer-show-managers'),
             label: const Text('監督'), selected: _showManagers,
             onSelected: (value) => setState(() => _showManagers = value)),
           FilterChip(key: const ValueKey('home-transfer-show-coaches'),
             label: const Text('コーチ'), selected: _showCoaches,
             onSelected: (value) => setState(() => _showCoaches = value)),
+          SizedBox(width: 190, child: CheckboxListTile(
+            key: const ValueKey('home-transfer-show-development-recontracts'),
+            title: const Text('育成再契約を表示', style: TextStyle(fontSize: 13)),
+            value: _showDevelopmentRecontracts, dense: true,
+            contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading,
+            onChanged: (value) => setState(() => _showDevelopmentRecontracts = value ?? false))),
         ])),
         if (_loading) const BaseballLoading(compact: true),
         if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12))),

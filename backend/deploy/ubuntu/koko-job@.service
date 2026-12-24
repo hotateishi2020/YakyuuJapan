@@ -1,0 +1,21 @@
+[Unit]
+Description=YakyuuJapan scheduled API job (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+Environment=CRON_JOB=%i
+EnvironmentFile=/etc/koko/scheduler.env
+ExecStart=/bin/bash /usr/local/lib/koko-scheduler/cron_ping.sh
+# Bound both a 30-minute request and a final retry started near the retry limit.
+TimeoutStartSec=65min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=koko-job-%i

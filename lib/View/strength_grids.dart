@@ -1,3 +1,4 @@
+import '../widgets/lazy_pinned_table.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import '../logic/roster_transfer_status.dart';
@@ -119,6 +120,9 @@ class _StrengthRegularGridState extends State<StrengthRegularGrid> {
         final transpose = hideTeam && compact;
         final columnWidth = widget.columnWidth ?? _commonColumnWidth(constraints.maxWidth, hideTeam);
         final teamWidth = compact ? 30.0 : columnWidth;
+        if (!hideTeam) {
+          return _lazyRegularGrid(columnWidth,teamWidth,compact);
+        }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _syncHeader();
         });
@@ -252,6 +256,45 @@ class _StrengthRegularGridState extends State<StrengthRegularGrid> {
           ],
         );
       });
+
+  Widget _lazyRegularGrid(double width,double teamWidth,bool compact) {
+    final slots=_slots.toList();
+    final note=_battingOrder
+      ? '打順別のスタメン数・起用率。各打順の最多スタメン数の70%以上の選手も表示します。重複選手は起用率の高い打順を優先し、追加の選手は薄い背景で表示します。'
+      : '先発エースは左右別の先発投球回最多、リリーフエースは守護神を除く左右別のホールド最多（同数は救援投球回）、守護神はセーブ最多。WHIPはシーズン通算。守備位置別のスタメン数・起用率。各位置の最多スタメン数の70%以上の選手も表示します。重複選手は起用率の高い位置を優先し、追加の選手は薄い背景で表示します。途中出場は既存レギュラーを除外し、各項目の最多起用者とその70%以上を表示。両打ちは左右の候補とし重複表示しません。代守は出場時の守備位置で分類します。';
+    return Column(children:[
+      if(widget.battingOrder==null)
+        if(NavigationPickerScope.enabled(context)) NavigationPicker(level:3,
+          labels:const {0:'守備位置別',1:'打順別',2:'代打・代走・代守'},
+          value:_bench ? 2 : _battingOrder ? 1 : 0,
+          onChanged:(v)=>setState(() {_selectedBattingOrder=v==1;_selectedBench=v==2;}),color:Colors.blueGrey,foreground:Colors.white)
+        else Wrap(spacing:8,children:[for(final mode in [0,1,2]) ChoiceChip(
+          label:Text(['守備位置別','打順別','代打・代走・代守'][mode]),
+          selected:mode==(_bench ? 2 : _battingOrder ? 1 : 0),
+          onSelected:(_)=>setState(() {_selectedBattingOrder=mode==1;_selectedBench=mode==2;}))]),
+      Expanded(child:LazyPinnedTable(horizontal:_horizontal,vertical:_vertical,
+        horizontalKey:const ValueKey('regular-horizontal-scroll'),verticalKey:const ValueKey('regular-vertical-scroll'),
+        pinnedWidth:teamWidth,contentWidth:slots.length*width,headerHeight:44,rowHeight:84,
+        pinnedHeader:_fixedCell(widget.teamHeader,Colors.grey.shade200,Colors.black87,height:44,width:teamWidth),
+        header:Row(children:[for(final slot in slots) _fixedCell(
+          (_battingOrder ? '$slot番' : pitcherAceSlots[slot] ?? usagePositions[slot] ?? benchRegularSlots[slot])!,
+          _positionColor(slot),['1B','2B','3B','SS'].contains(slot) ? Colors.black87 : Colors.white,height:44,width:width)]),
+        rowCount:widget.teams.length,
+        pinnedBuilder:(context,index) { final team=widget.teams[index]; return _fixedCell('${team['name_team']}',
+          parseColorNameOrNull('${team['color_back']}') ?? Colors.blueGrey,
+          parseColorNameOrNull('${team['color_font']}') ?? Colors.white,height:84,width:teamWidth,vertical:compact); },
+        rowBuilder:(context,index)=>Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          for(final cell in _row(widget.teams[index]).children.indexed)
+            SizedBox(width:width,child:DecoratedBox(decoration:BoxDecoration(border:Border(
+              right:BorderSide(color:Colors.grey.shade600),bottom:BorderSide(color:Colors.grey.shade600),
+              left:cell.$1==0 ? BorderSide(color:Colors.grey.shade600) : BorderSide.none,
+              top:index==0 ? BorderSide(color:Colors.grey.shade600) : BorderSide.none,
+            )),child:cell.$2)),
+        ]),
+        footer:Padding(padding:const EdgeInsets.all(8),child:Text(note,style:const TextStyle(fontSize:12))),
+      )),
+    ]);
+  }
 
   Widget _fixedCell(String label, Color background, Color foreground,
           {required double height, required double width, bool vertical = false}) =>

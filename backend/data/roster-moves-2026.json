@@ -14,15 +14,18 @@
     "date_birth": "1998-02-23",
     "throws": "右",
     "bats": "左",
-    "status_as_of": "2026-09-23",
-    "status_source": "https://www.nikkansports.com/baseball/news/202609230000864.html",
-    "previous_team_name": "ロサンゼルス・ドジャース",
+    "status_as_of": "2026-11-29",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "previous_team_name": "支配下契約",
     "previous_team": {
       "name": "ロサンゼルス・ドジャース",
       "label": "LAD",
       "color_back": "#005A9C",
       "color_font": "#FFFFFF"
-    }
+    },
+    "source_team_verified": true,
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人"
   },
   {
     "team": "阪神",
@@ -187,7 +190,7 @@
     "position_group": "投手",
     "status_as_of": "2026-09-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(ロッテ)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100345/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -199,7 +202,7 @@
     "position_group": "投手",
     "status_as_of": "2026-09-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→支配下契約(オリックス)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1200062/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -235,7 +238,7 @@
     "position_group": "投手",
     "status_as_of": "2026-09-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(楽天)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600072/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -295,9 +298,9 @@
     "position_group": "内野手",
     "status_as_of": "2026-09-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→引退→楽天アカデミーコーチ",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700037/top",
-    "departure_type": "released",
+    "departure_type": "retired",
     "source_team_verified": true
   },
   {
@@ -319,7 +322,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-05",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(ヤクルト)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1750087/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -331,7 +334,7 @@
     "position_group": "捕手",
     "status_as_of": "2026-10-05",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(日本ハム)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600138/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -571,7 +574,7 @@
     "position_group": "内野手",
     "status_as_of": "2026-09-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(ヤクルト)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1850874/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -607,7 +610,7 @@
     "position_group": "内野手",
     "status_as_of": "2026-10-01",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→支配下契約(ロッテ)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800072/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -726,7 +729,7 @@
     "position_group": "投手",
     "status_as_of": "2026-09-02",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "引退",
+    "departure_reason": "引退→ヤクルト球団アドバイザー",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/12113/top",
     "departure_type": "retired",
     "source_team_verified": true
@@ -738,7 +741,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-06",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→支配下契約(楽天)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600064/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -750,7 +753,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-06",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(日本ハム)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103731/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -786,7 +789,7 @@
     "position_group": "内野手",
     "status_as_of": "2026-07-03",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "引退",
+    "departure_reason": "引退→ソフトバンクスキルコーチ",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/800081/top",
     "departure_type": "retired",
     "source_team_verified": true
@@ -933,7 +936,7 @@
     "position_group": "捕手",
     "status_as_of": "2026-10-05",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(ヤクルト)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107609/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -1025,7 +1028,7 @@
     "position_group": "投手",
     "status_as_of": "2026-09-28",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(オリックス)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600142/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -1085,9 +1088,9 @@
     "position_group": "外野手",
     "status_as_of": "2026-09-28",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→引退→楽天アカデミーコーチ",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100183/top",
-    "departure_type": "released",
+    "departure_type": "retired",
     "source_team_verified": true
   },
   {
@@ -1147,7 +1150,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-07",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(DeNA)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106795/top",
     "departure_type": "released",
     "source_team_verified": true
@@ -1498,12 +1501,15 @@
     "name": "松浦 慶斗",
     "player_key": "npb:33135155",
     "position_group": "投手",
-    "status_as_of": "2025-12-16",
-    "status_source": "https://npb.jp/announcement/2025/pn_traded.html",
+    "status_as_of": "2026-12-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
     "move_method": "現役ドラフト",
     "team": "巨人",
     "kind": "arrival",
-    "previous_team_name": "日本ハム"
+    "previous_team_name": "→育成再契約",
+    "source_team_verified": true,
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2050261/top"
   },
   {
     "name": "知野 直人",
@@ -1738,12 +1744,15 @@
     "name": "秋広 優人",
     "player_key": "npb:71175153",
     "position_group": "内野手",
-    "status_as_of": "2025-05-12",
-    "status_source": "https://npb.jp/announcement/2025/pn_traded.html",
+    "status_as_of": "2026-12-06",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
     "move_method": "トレード",
     "team": "ソフトバンク",
     "kind": "arrival",
-    "previous_team_name": "巨人"
+    "previous_team_name": "→育成再契約",
+    "source_team_verified": true,
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000009/top"
   },
   {
     "name": "山野辺 翔",
@@ -2073,7 +2082,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2083,7 +2092,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2093,7 +2102,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2103,7 +2112,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2113,7 +2122,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2123,7 +2132,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2133,7 +2142,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2143,7 +2152,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2153,7 +2162,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2163,7 +2172,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2173,7 +2182,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2183,7 +2192,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2193,7 +2202,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2203,7 +2212,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2213,7 +2222,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2223,7 +2232,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2233,7 +2242,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2243,7 +2252,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2253,7 +2262,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2263,7 +2272,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2273,7 +2282,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2283,7 +2292,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2293,7 +2302,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2303,7 +2312,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2313,7 +2322,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2323,7 +2332,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2333,7 +2342,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2343,7 +2352,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2353,7 +2362,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2363,7 +2372,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2373,7 +2382,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2383,7 +2392,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2393,7 +2402,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2403,7 +2412,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2413,7 +2422,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2423,7 +2432,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2433,7 +2442,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2443,7 +2452,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2453,7 +2462,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2463,7 +2472,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2473,7 +2482,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2483,7 +2492,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2493,7 +2502,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2503,7 +2512,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2513,7 +2522,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2523,7 +2532,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2533,7 +2542,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2543,7 +2552,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2553,7 +2562,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2563,7 +2572,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2573,7 +2582,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2583,7 +2592,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2593,7 +2602,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2603,7 +2612,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2613,7 +2622,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2623,7 +2632,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2633,7 +2642,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2643,7 +2652,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2653,7 +2662,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2663,7 +2672,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2673,7 +2682,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2683,7 +2692,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2693,7 +2702,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2703,7 +2712,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2713,7 +2722,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2723,7 +2732,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2733,7 +2742,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2743,7 +2752,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2753,7 +2762,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2763,7 +2772,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2773,7 +2782,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2783,7 +2792,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2793,7 +2802,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2803,7 +2812,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2813,7 +2822,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2823,7 +2832,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2833,7 +2842,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2843,7 +2852,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2853,7 +2862,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2863,7 +2872,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2873,7 +2882,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2883,7 +2892,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2893,7 +2902,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2903,7 +2912,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2913,7 +2922,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2923,7 +2932,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2933,7 +2942,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2943,7 +2952,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2953,7 +2962,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2963,7 +2972,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2973,7 +2982,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2983,7 +2992,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -2993,7 +3002,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3003,7 +3012,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3013,7 +3022,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3023,7 +3032,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3033,7 +3042,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3043,7 +3052,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3053,7 +3062,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3063,7 +3072,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3073,7 +3082,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3083,7 +3092,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3093,7 +3102,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3103,7 +3112,7 @@
     "kind": "status",
     "move_status": "海外FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3150,7 +3159,7 @@
     "position_group": "捕手",
     "status_as_of": "2026-10-19",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(楽天)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900075/top",
     "departure_type": "released"
   },
@@ -3186,9 +3195,9 @@
     "position_group": "捕手",
     "status_as_of": "2026-10-20",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→引退→DeNA二軍野手育成コーチ補佐",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/800075/top",
-    "departure_type": "released"
+    "departure_type": "retired"
   },
   {
     "team": "オリックス",
@@ -3197,7 +3206,7 @@
     "kind": "status",
     "move_status": "国内FA権保有",
     "status_year": 2026,
-    "status_as_of": "2026-11-05",
+    "status_as_of": "2026-12-24",
     "status_source": "https://npb.jp/announcement/2026/fa_qualified.html"
   },
   {
@@ -3359,9 +3368,9 @@
     "position_group": "内野手",
     "status_as_of": "2026-10-25",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→引退→巨人三軍内野守備走塁コーチ",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700049/top",
-    "departure_type": "released"
+    "departure_type": "retired"
   },
   {
     "source_team_verified": true,
@@ -3539,7 +3548,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-26",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→支配下契約(ヤクルト)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108558/top",
     "departure_type": "released"
   },
@@ -3563,9 +3572,9 @@
     "position_group": "投手",
     "status_as_of": "2026-10-26",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→引退→ソフトバンク一軍チーム広報",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800054/top",
-    "departure_type": "released"
+    "departure_type": "retired"
   },
   {
     "source_team_verified": true,
@@ -3671,7 +3680,7 @@
     "position_group": "捕手",
     "status_as_of": "2026-10-26",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(巨人)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000110/top",
     "departure_type": "released"
   },
@@ -3803,7 +3812,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-26",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(ソフトバンク)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000102/top",
     "departure_type": "released"
   },
@@ -3815,7 +3824,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-26",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(阪神)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105503/top",
     "departure_type": "released"
   },
@@ -3995,7 +4004,7 @@
     "position_group": "外野手",
     "status_as_of": "2026-10-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(中日)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000117/top",
     "departure_type": "released"
   },
@@ -4055,7 +4064,7 @@
     "position_group": "内野手",
     "status_as_of": "2026-10-29",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(オリックス)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000125/top",
     "departure_type": "released"
   },
@@ -4648,7 +4657,7 @@
     "position_group": "投手",
     "status_as_of": "2026-10-30",
     "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
-    "departure_reason": "自由契約",
+    "departure_reason": "自由契約→育成契約(阪神)",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800096/top",
     "departure_type": "released"
   },
@@ -5191,5 +5200,3016 @@
     "departure_reason": "自由契約",
     "profile_source": "https://baseball.yahoo.co.jp/npb/player/2122223/top",
     "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "東浜 巨",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "無償トレード(ソフトバンク)",
+    "move_method": "トレード",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1200106/top",
+    "previous_team_name": "ソフトバンク",
+    "player_key": "npb:01005137"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "東浜 巨",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "トレード",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1200106/top",
+    "departure_type": "transfer",
+    "player_key": "npb:01005137",
+    "move_method": "トレード",
+    "destination_team_name": "広島"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "エリック・パルジーニョ",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "育成契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": ""
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "ジョニー・ヒメネス",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "育成契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": ""
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "ネルフリ・パヤノ",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "育成契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": ""
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "マット・ウォルナー",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "山村 崇嘉",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(西武)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000069/top",
+    "previous_team_name": "西武",
+    "player_key": "npb:83385153"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "津田 淳哉",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112141/top",
+    "departure_type": "transfer",
+    "player_key": "npb:11415159",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "西武"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "ブラッドリー・ブレイロック",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "福田 俊",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(日本ハム)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800096/top",
+    "previous_team_name": "日本ハム →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "糸川 亮太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(西武)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105503/top",
+    "previous_team_name": "西武 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "ガルシア",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108292/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "小島 和哉",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-11",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(ロッテ)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800052/top",
+    "previous_team_name": "ロッテ",
+    "player_key": "npb:11515138"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "中川 勇斗",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100253/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "佐藤 輝明",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-01",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "退団→ポスティング(MLB・カブス)",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000051/top",
+    "departure_type": "departure"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "中川 圭太",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(オリックス)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800104/top",
+    "previous_team_name": "オリックス",
+    "player_key": "npb:51255138"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "上林 誠知",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(中日)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300079/top",
+    "previous_team_name": "中日",
+    "player_key": "npb:91395139"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "小川 一平",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-20",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900049/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "西 純矢",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-20",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900044/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "モレッタ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108105/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "ラグズデール",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-12",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117460/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "阪神",
+    "name": "ディベイニー",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-09",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117293/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "大貫 晋一",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800045/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "オースティン・コックス",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "昨シーズン途中退団→育成再契約",
+    "previous_team_name": "昨シーズン途中退団→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "ネルソン・ベラスケス",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-14",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "カルロス・ヘルナンデス",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-13",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "橋本 達弥",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105007/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "廣畑 敦也",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(ロッテ)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103779/top",
+    "previous_team_name": "ロッテ",
+    "player_key": "npb:41645155"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "関根 大気",
+    "kind": "departure",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300038/top",
+    "departure_type": "transfer",
+    "player_key": "npb:31935139",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "ヤクルト"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "ルイーズ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1860235/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "マルセリーノ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105891/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "戸柱 恭孝",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1500064/top",
+    "departure_type": "transfer",
+    "player_key": "npb:41245132",
+    "move_method": "FA移籍",
+    "destination_team_name": "オリックス"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "宗 佑磨",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(オリックス)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1400196/top",
+    "previous_team_name": "オリックス",
+    "player_key": "npb:11815130"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "益子 京右",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800047/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "東妻 純平",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900033/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "菊地 吏玖",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ロッテ)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106795/top",
+    "previous_team_name": "ロッテ →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "清水 麻成",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106428/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "森下 瑠大",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100260/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "上甲 凌大",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105406/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "ビド",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-13",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2101360/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "ヒュンメル",
+    "kind": "departure",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-13",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2101034/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "DeNA",
+    "name": "嶺井 博希",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-13",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "無償トレード(ソフトバンク)",
+    "move_method": "トレード",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300093/top",
+    "previous_team_name": "ソフトバンク",
+    "player_key": "npb:71475139"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "宇都宮 葵星",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107764/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "千葉 隆広",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112123/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "花田 侑樹",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2050382/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "石田 充冴",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117689/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "京本 眞",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100478/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "村山 源",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112151/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "小森 航大郎",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(楽天)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103614/top",
+    "previous_team_name": "楽天",
+    "player_key": "npb:51955155"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "園田 純規",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112163/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "田村 朋輝",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107867/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "亀田 啓太",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1550940/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "川原田 純平",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000111/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "相澤 白虎",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107881/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "泉 圭輔",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800111/top",
+    "departure_type": "transfer",
+    "player_key": "npb:01105138",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "広島"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "鈴木 大和",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-08",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1650818/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "知念 大成",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-08",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103888/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "三塚 琉生",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-08",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104612/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "木下 幹也",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-08",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000015/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "中田 歩夢",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-08",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107864/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "北浦 竜次",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700029/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "萩尾 匡也",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105013/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "浅野 翔吾",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2102410/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "ウィットリー",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→支配下契約(ソフトバンク)",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117509/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "ハワード",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1961886/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "マタ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2122496/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "ルシアーノ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1960444/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "バルドナード",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1561778/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "牧原 巧汰",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ソフトバンク)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000110/top",
+    "previous_team_name": "ソフトバンク →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "巨人",
+    "name": "勝又 琉偉",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ロッテ)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107863/top",
+    "previous_team_name": "ロッテ →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "佐藤 一磨",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(オリックス)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900092/top",
+    "previous_team_name": "オリックス",
+    "player_key": "npb:51055151"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "仲地 礼亜",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107860/top",
+    "departure_type": "transfer",
+    "player_key": "npb:41245157",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "オリックス"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "ボスラー",
+    "kind": "departure",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1961300/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "サム・マクウィリアムズ",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-29",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "上林 誠知",
+    "kind": "departure",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300079/top",
+    "departure_type": "transfer",
+    "player_key": "npb:91395139",
+    "move_method": "FA移籍",
+    "destination_team_name": "阪神"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "マラー",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100961/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "緒方 理貢",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-20",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ソフトバンク)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000117/top",
+    "previous_team_name": "ソフトバンク →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "松木平 優太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000050/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "福田 幸之介",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104208/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "有馬 惠叶",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2116498/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "牧野 憲伸",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107086/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "梅津 晃大",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800060/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "森山 暁生",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2102616/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "中日",
+    "name": "山浅 龍之介",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104399/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "ヤンキエル・フェルナンデス",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "ラミレス",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-14",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2113271/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "泉 圭輔",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(巨人)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800111/top",
+    "previous_team_name": "巨人",
+    "player_key": "npb:01105138"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "益田 武尚",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105565/top",
+    "departure_type": "transfer",
+    "player_key": "npb:91895157",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "楽天"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "森下 暢仁",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-14",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900052/top",
+    "departure_type": "transfer",
+    "player_key": "npb:53155151",
+    "move_method": "FA移籍",
+    "destination_team_name": "ソフトバンク"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "太田 光",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-18",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(楽天)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800118/top",
+    "previous_team_name": "楽天",
+    "player_key": "npb:71375138"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "坂倉 将吾",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-17",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600124/top",
+    "departure_type": "transfer",
+    "player_key": "npb:11915134",
+    "move_method": "FA移籍",
+    "destination_team_name": "ロッテ"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "ハーン",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-27",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "退団",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1960397/top",
+    "departure_type": "departure"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "ファビアン",
+    "kind": "departure",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-27",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "退団",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2114882/top",
+    "departure_type": "departure"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "杉原 望来",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-25",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104180/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "河野 佳",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-24",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→支配下再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1851151/top",
+    "previous_team_name": "→支配下再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "辻 大雅",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106037/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "広島",
+    "name": "イーストン・マギー",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "関根 大気",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(DeNA)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300038/top",
+    "previous_team_name": "DeNA",
+    "player_key": "npb:31935139"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "橋本 星哉",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105063/top",
+    "departure_type": "transfer",
+    "player_key": "npb:11615157",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "ロッテ"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "ジャレッド・シュースター",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "ギャレット・アクトン",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-05",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "ニック・ガルシア",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-05",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "ランデン・ブラッサ",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-05",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "キハダ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1961046/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "リランソ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2122334/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "山田 龍聖",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-30",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(巨人)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1750087/top",
+    "previous_team_name": "巨人 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "岩井 俊介",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ソフトバンク)→支配下契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108558/top",
+    "previous_team_name": "ソフトバンク →支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "村上 喬一朗",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(オリックス)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107609/top",
+    "previous_team_name": "オリックス →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "津田 啓史",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(中日)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1850874/top",
+    "previous_team_name": "中日 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "竹山 日向",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103343/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "翔聖",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112327/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "坂本 拓己",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107848/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "遠藤 成",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900047/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "髙野 颯太",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112148/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ヤクルト",
+    "name": "ウォルターズ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-16",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108291/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "長水 啓眞",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112249/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "内野 海斗",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107741/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "飛田 悠成",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107780/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "ウィットリー",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(巨人)→支配下契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117509/top",
+    "previous_team_name": "巨人 →支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "川瀬 堅斗",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(オリックス)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000102/top",
+    "previous_team_name": "オリックス →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "上川畑 大悟",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(日本ハム)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1251037/top",
+    "previous_team_name": "日本ハム",
+    "player_key": "npb:01505155"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "大竹 風雅",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103847/top",
+    "departure_type": "transfer",
+    "player_key": "npb:21325155",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "日本ハム"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "森下 暢仁",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-14",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(広島)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900052/top",
+    "previous_team_name": "広島",
+    "player_key": "npb:53155151"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "安德 駿",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-06",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2110134/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "相良 雅斗",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-06",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2121610/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "木村 大成",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-06",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100009/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "ホセ・パチェコ",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-29",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "育成契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": ""
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "村田 賢一",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1950091/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "井﨑 燦志郎",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103821/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "山崎 琢磨",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103199/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "盛島 稜大",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104879/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "藤野 恵音",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103687/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "佐倉 侠史朗",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104976/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "中澤 恒貴",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106340/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "山下 恭吾",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100447/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "西尾 歩真",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107684/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "大泉 周也",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107184/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "甲斐 生海",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107661/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "ラトリッジ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-17",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117128/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "スチュワート・ジュニア",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-17",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900010/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "ヘルナンデス",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-17",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1961052/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "ロドリゲス",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-17",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106058/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "ダウンズ",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-17",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2101257/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ソフトバンク",
+    "name": "嶺井 博希",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-13",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "トレード",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300093/top",
+    "departure_type": "transfer",
+    "player_key": "npb:71475139",
+    "move_method": "トレード",
+    "destination_team_name": "DeNA"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "清宮 虎多朗",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-12",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800125/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "大竹 風雅",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(ソフトバンク)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103847/top",
+    "previous_team_name": "ソフトバンク",
+    "player_key": "npb:21325155"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "上川畑 大悟",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1251037/top",
+    "departure_type": "transfer",
+    "player_key": "npb:01505155",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "ソフトバンク"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "長谷川 威展",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ソフトバンク)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103731/top",
+    "previous_team_name": "ソフトバンク →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "伊藤 大海",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-03",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "退団→ポスティング(MLB・カブス)",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000079/top",
+    "departure_type": "departure"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "タナー・レイニー",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "安西 叶翔",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107882/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "根本 悠楓",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000083/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "郡 拓也",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(巨人)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600138/top",
+    "previous_team_name": "巨人 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "日渡 騰輝",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107776/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "濵田 泰希",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104184/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "日本ハム",
+    "name": "星野 ひので",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112153/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "河野 聡太",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-13",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107703/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "入江 大樹",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-12",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(楽天)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000125/top",
+    "previous_team_name": "楽天 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "カイル・ニコラス",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-11",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "レアンドロ・ピネダ",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-11",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "育成契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": ""
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "東 晃平",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700118/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "藤川 敦也",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2119005/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "仲地 礼亜",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(中日)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107860/top",
+    "previous_team_name": "中日",
+    "player_key": "npb:41245157"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "佐藤 一磨",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900092/top",
+    "departure_type": "transfer",
+    "player_key": "npb:51055151",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "中日"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "頓宮 裕真",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-08",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800099/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "小木田 敦也",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1450639/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "宇田川 優希",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000104/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "前 佑囲斗",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900090/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "シンクレア",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(西武)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112181/top",
+    "previous_team_name": "西武 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "大里 昂生",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-07",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1750207/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "曽谷 龍平",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-04",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1750595/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "元 謙太",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-04",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000097/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "河内 康介",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112002/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "ジェリー",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108148/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "シーモア",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117200/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "横山 楓",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-01",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103793/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "中川 圭太",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800104/top",
+    "departure_type": "transfer",
+    "player_key": "npb:51255138",
+    "move_method": "FA移籍",
+    "destination_team_name": "阪神"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "酒居 知史",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-27",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(楽天)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600142/top",
+    "previous_team_name": "楽天 →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "藤浪 晋太郎",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-23",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(DeNA)→支配下契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1200062/top",
+    "previous_team_name": "DeNA →支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "戸柱 恭孝",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-09",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(DeNA)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1500064/top",
+    "previous_team_name": "DeNA",
+    "player_key": "npb:41245132"
+  },
+  {
+    "source_team_verified": true,
+    "team": "オリックス",
+    "name": "宗 佑磨",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1400196/top",
+    "departure_type": "transfer",
+    "player_key": "npb:11815130",
+    "move_method": "FA移籍",
+    "destination_team_name": "DeNA"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "ソト",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-11",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ロッテ)→支配下契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700020/top",
+    "previous_team_name": "ロッテ →支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "益田 武尚",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(広島)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105565/top",
+    "previous_team_name": "広島",
+    "player_key": "npb:91895157"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "小森 航大郎",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103614/top",
+    "departure_type": "transfer",
+    "player_key": "npb:51955155",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "巨人"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "太田 光",
+    "kind": "departure",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-18",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800118/top",
+    "departure_type": "transfer",
+    "player_key": "npb:71375138",
+    "move_method": "FA移籍",
+    "destination_team_name": "広島"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "渡辺 翔太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-01",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105140/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "石原 彪",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-24",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600099/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "堀岡 隼人",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-22",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(DeNA)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600072/top",
+    "previous_team_name": "DeNA →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "ラウディー・テレーズ",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "大江 竜聖",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(ソフトバンク)→支配下契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600064/top",
+    "previous_team_name": "ソフトバンク →支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "德山 一翔",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2108444/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "古賀 康誠",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100392/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "林 優樹",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1850300/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "水上 桂",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900118/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "梅林 優貴",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(日本ハム)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900075/top",
+    "previous_team_name": "日本ハム →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "大栄 利哉",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2113318/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "楽天",
+    "name": "金子 京介",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2102018/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "川下 将勲",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112124/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "谷口 朝陽",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107714/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "金子 功児",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103645/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "オリバー",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-10",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "退団",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2122490/top",
+    "departure_type": "departure"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "津田 淳哉",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(阪神)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112141/top",
+    "previous_team_name": "阪神",
+    "player_key": "npb:11415159"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "山村 崇嘉",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000069/top",
+    "departure_type": "transfer",
+    "player_key": "npb:83385153",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "阪神"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "中村 祐太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-01",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1300061/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "ルー・ヘルミグ",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-30",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "育成契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": ""
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "野村 大樹",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-30",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800108/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "平良 海馬",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-25",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "退団→ポスティング(MLB・ブルージェイズ)",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700124/top",
+    "departure_type": "departure"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "上間 永遠",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1900067/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "青山 美夏人",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2106286/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "宮澤 太成",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2109986/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "三浦 大輝",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107876/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "木瀬 翔太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112154/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "高橋 礼",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700130/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "野田 海人",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104975/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "牧野 翔矢",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800084/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "古賀 輝希",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117860/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "古川 雄大",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2107854/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "林 冠臣",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117398/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "ワイナンス",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2117319/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "西武",
+    "name": "E.ラミレス",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1961294/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "橋本 星哉",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト(ヤクルト)",
+    "move_method": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2105063/top",
+    "previous_team_name": "ヤクルト",
+    "player_key": "npb:11615157"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "廣畑 敦也",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-16",
+    "status_source": "https://npb.jp/announcement/2026/pn_traded.html",
+    "departure_reason": "現役ドラフト",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103779/top",
+    "departure_type": "transfer",
+    "player_key": "npb:41645155",
+    "move_method": "現役ドラフト",
+    "destination_team_name": "DeNA"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "クリス・パダック",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-12-05",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "支配下契約(新外国人)",
+    "move_method": "新外国人",
+    "previous_team_name": "支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "小園 海斗",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-04",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(広島)→支配下契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800072/top",
+    "previous_team_name": "広島 →支配下契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "カスティーヨ",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1760440/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "小島 和哉",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-11",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1800052/top",
+    "departure_type": "transfer",
+    "player_key": "npb:11515138",
+    "move_method": "FA移籍",
+    "destination_team_name": "阪神"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "ロング",
+    "kind": "departure",
+    "position_group": "投手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2101204/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "ソト",
+    "kind": "departure",
+    "position_group": "内野手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→支配下契約(楽天)",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700020/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "ポランコ",
+    "kind": "departure",
+    "position_group": "外野手",
+    "status_as_of": "2026-12-02",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1460080/top",
+    "departure_type": "released"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "坂倉 将吾",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-12-17",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "departure_reason": "FA(広島)",
+    "move_method": "FA移籍",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1600124/top",
+    "previous_team_name": "広島",
+    "player_key": "npb:11915134"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "早坂 響",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-20",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2111996/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "秋山 正雲",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-20",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103479/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "小園 健太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約(DeNA)→育成契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2100345/top",
+    "previous_team_name": "DeNA →"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "武内 涼太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-19",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2104237/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "森 遼大朗",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/1700099/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "中村 亮太",
+    "kind": "arrival",
+    "position_group": "投手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2000120/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "富山 紘之進",
+    "kind": "arrival",
+    "position_group": "捕手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112166/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "金田 優太",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2103463/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "松石 信八",
+    "kind": "arrival",
+    "position_group": "内野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112139/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "source_team_verified": true,
+    "team": "ロッテ",
+    "name": "藤田 和樹",
+    "kind": "arrival",
+    "position_group": "外野手",
+    "status_as_of": "2026-11-18",
+    "status_source": "https://baseball.yahoo.co.jp/npb/transfer",
+    "departure_reason": "自由契約→育成再契約",
+    "profile_source": "https://baseball.yahoo.co.jp/npb/player/2112164/top",
+    "previous_team_name": "→育成再契約"
+  },
+  {
+    "name": "床田 寛樹",
+    "player_key": "npb:11415134",
+    "position_group": "投手",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "status_as_of": "2026-12-10",
+    "team": "広島",
+    "kind": "status",
+    "move_status": "FA残留",
+    "status_year": 2026
+  },
+  {
+    "name": "髙橋 光成",
+    "player_key": "npb:71075130",
+    "position_group": "投手",
+    "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+    "status_as_of": "2026-12-24",
+    "team": "西武",
+    "kind": "status",
+    "move_status": "FA宣言（移籍先未定）",
+    "status_year": 2026
   }
 ]

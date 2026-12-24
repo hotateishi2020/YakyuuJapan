@@ -1,0 +1,14 @@
+[Unit]
+Description=YakyuuJapan games-mlb schedule
+
+[Timer]
+OnCalendar=*-*-* 04..15:01/3:00 UTC
+OnCalendar=*-*-* 00..03:00/3:00 UTC
+OnCalendar=*-*-* 16..23:00/3:00 UTC
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=false
+Unit=koko-job@games-mlb.service
+
+[Install]
+WantedBy=timers.target

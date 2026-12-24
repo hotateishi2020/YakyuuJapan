@@ -1,42 +1,8 @@
-import 'dart:convert';
-import 'dart:io';
-import 'InjuryResearch.dart';
-import 'NpbResearchPolicy.dart';
-import 'package:http/http.dart' as http;
 import 'package:postgres/postgres.dart';
 
 /// 12球団の故障者リスト。復帰予定は「不明」「今期絶望」「全治N週間」などに揃える。
-/// 球団発表と報道をChatGPT APIで調査する。
+/// 登録済みの故障者情報を読み込む。外部AIによる自動調査は行わない。
 class InjuryList {
-  static bool _busy = false;
-  static const excludedHost = 'my-favorite-giants.net';
-
-  static const _teamNeedles = <String, List<String>>{
-    '巨人': ['ジャイアンツ', '巨人'],
-    '読売': ['ジャイアンツ', '巨人'],
-    '阪神': ['阪神'],
-    '中日': ['中日'],
-    '広島': ['広島', 'カープ'],
-    'ヤクルト': ['ヤクルト'],
-    'DeNA': ['DeNA', 'ベイスターズ'],
-    '横浜': ['DeNA', 'ベイスターズ', '横浜'],
-    'オリックス': ['オリックス'],
-    'ロッテ': ['ロッテ', 'マリーンズ'],
-    '楽天': ['楽天', 'イーグルス'],
-    'ソフトバンク': ['ソフトバンク', 'ホークス'],
-    '日本ハム': ['日本ハム', 'ファイターズ'],
-    '西武': ['西武', 'ライオンズ'],
-  };
-
-  static List<String> _needlesFor(String team) {
-    final hits = <String>[];
-    for (final entry in _teamNeedles.entries) {
-      if (team.contains(entry.key)) hits.addAll(entry.value);
-    }
-    if (hits.isNotEmpty) return hits.toSet().toList();
-    return [team];
-  }
-
   static Future<void> ensureSchema(Connection conn) async {
     final rows = await conn.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='m_player'");
     final existing = rows.map((r) => '${r[0]}').toSet();
@@ -107,65 +73,4 @@ class InjuryList {
     });
   }
 
-  static Future<int> sync(Connection conn) async {
-    if (_busy) return 0;
-    _busy = true;
-    final client = http.Client();
-    var locked = false;
-    try {
-      final removed = await removeExcludedSource(conn);
-      if (removed > 0) print('旧サイト由来の怪我人情報を除去: $removed件');
-      final key = Platform.environment['OPENAI_API_KEY'] ?? '';
-      final model = Platform.environment['OPENAI_INJURY_MODEL'] ?? Platform.environment['OPENAI_RESEARCH_MODEL'] ?? '';
-      if (key.isEmpty || model.isEmpty) {
-        print('怪我人API調査保留: OPENAI_API_KEY と OPENAI_INJURY_MODEL（またはOPENAI_RESEARCH_MODEL）が未設定');
-        return 0;
-      }
-      locked = (await conn.execute('SELECT pg_try_advisory_lock(78264319)')).first[0] == true;
-      if (!locked) return 0;
-      await conn.execute('CREATE TABLE IF NOT EXISTS t_injury_research_run (run_day date PRIMARY KEY, checked_at timestamptz NOT NULL DEFAULT NOW())');
-      final now = researchJst(DateTime.now().toUtc());
-      final day = researchDate(now);
-      if ((await conn.execute('SELECT 1 FROM t_injury_research_run WHERE run_day=\$1::date', parameters: [day])).isNotEmpty) return 0;
-      final current = await read(conn, leagueIds: [1,2]);
-      final events = await InjuryResearch.query(client, key: key, model: model, day: day,
-        current: [for(final p in current) {'team':p['name_team'],'name':p['name_player']}]);
-      final accepted = <Map<String, dynamic>>[];
-      final pages = <String, String>{};
-      for (final event in events) {
-        final url = '${event['source_url']}';
-        if (!injurySource(url)) throw const FormatException('調査結果に対象外サイト');
-        pages[url] ??= await InjuryResearch.source(client, url);
-        if (!InjuryResearch.validate(event, pages[url]!, now)) throw const FormatException('怪我人情報の根拠を確認できません');
-        accepted.add(event);
-      }
-      final roster = await conn.execute("SELECT p.id,p.name_full AS name,t.name_short AS team FROM m_player p JOIN m_team t ON t.id=p.id_team WHERE t.id_league IN (1,2) AND NOT COALESCE(p.flg_delete,false)");
-      var updated = 0;
-      await conn.runTx((tx) async {
-        for (final event in accepted) {
-          final matches = roster.where((r) => compactName('${r[1]}') == compactName('${event['name']}') &&
-            _needlesFor('${event['team']}').any((n) => '${r[2]}'.contains(n))).toList();
-          if (matches.isEmpty) continue;
-          final injured = event['status'] == 'injured';
-          final period = periodLabel('${event['return_at'] ?? '不明'}');
-          for (final row in matches) {
-            final old = await tx.execute("SELECT payload->>'source_as_of' FROM t_player_injury_details WHERE id_player=\$1 FOR UPDATE", parameters: [row[0]]);
-            if (old.isNotEmpty && '${old.first[0] ?? ''}'.compareTo('${event['source_as_of']}') > 0) continue;
-            await tx.execute("UPDATE m_player SET flg_injury=\$2,txt_injury=\$3,updat=NOW() WHERE id=\$1", parameters: [row[0], injured, injured ? period : '']);
-            await tx.execute('INSERT INTO t_player_injury_details(id_player,payload) VALUES (\$1,\$2::jsonb) ON CONFLICT(id_player) DO UPDATE SET payload=EXCLUDED.payload', parameters: [row[0],jsonEncode({
-              ...event, 'return_at': period, 'provider': 'openai_research',
-              'checked_at': DateTime.now().toUtc().toIso8601String(),
-            })]);
-            updated++;
-          }
-        }
-        await tx.execute('INSERT INTO t_injury_research_run(run_day) VALUES (\$1::date) ON CONFLICT DO NOTHING',parameters:[day]);
-      });
-      return updated;
-    } finally {
-      if (locked) await conn.execute('SELECT pg_advisory_unlock(78264319)');
-      client.close();
-      _busy = false;
-    }
-  }
 }

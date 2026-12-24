@@ -1,4 +1,4 @@
-# Render Cron Job 用。Dart サーバーは起動せず、既存 Web サービスへ curl するだけ。
+# 任意のホスト向けAPIジョブ。PING_BASE_URLを指定し、既存サーバーへcurlする。
 FROM debian:stable-slim
 
 RUN apt-get update \

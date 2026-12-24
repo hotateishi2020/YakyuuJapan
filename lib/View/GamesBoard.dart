@@ -1411,11 +1411,7 @@ class _BothLeagueGameDayState extends State<BothLeagueGameDay> {
       leagueBlocks.add(leagueBlock('交流戦', const Color(0xFF37474F), 0, leftover));
     }
 
-    final content = ListView(
-      shrinkWrap: widget.embedded,
-      primary: !widget.embedded,
-      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
-      children: [
+    final children = <Widget>[
         ...widget.leading,
         header,
         const SizedBox(height: 4),
@@ -1432,9 +1428,13 @@ class _BothLeagueGameDayState extends State<BothLeagueGameDay> {
         else
           ...leagueBlocks,
         ...widget.trailing,
-      ],
-    );
-    return widget.embedded ? content : Column(children: [Expanded(child: content)]);
+      ];
+    // HOME owns vertical scrolling. A shrink-wrapped inner viewport performs
+    // extra layout and keeps an unnecessary scroll position for the same rows.
+    if (widget.embedded) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    }
+    return Column(children: [Expanded(child: ListView(children: children))]);
   }
 }
 

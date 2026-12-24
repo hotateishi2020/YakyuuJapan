@@ -10,7 +10,7 @@ import 'FetchURL.dart';
 import 'OutboundMail.dart';
 import 'Postseason.dart';
 
-/// `/fetchGamesNPB` と `/fetchGamesMLB`。Render の Cron がこの URL を呼ぶと試合を取得する。
+/// `/fetchGamesNPB` と `/fetchGamesMLB`。Ubuntu の定期ジョブから試合を取得する。
 class GamesFetch {
   static Future<Response> npb(Connection conn) async {
     final watch = Stopwatch()..start();

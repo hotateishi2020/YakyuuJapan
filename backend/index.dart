@@ -3,7 +3,6 @@ import 'app/GamePageSlice.dart';
 import 'app/PreparedPageCompression.dart';
 import 'app/GameStory.dart';
 import 'app/PostseasonForm.dart';
-import 'app/TransferResearch.dart';
 import 'app/GameReplay.dart';
 import 'app/GameSeasonStats.dart';
 import 'app/HighSchoolSchedule.dart';
@@ -18,8 +17,6 @@ import 'app/HomeRunVideoSearch.dart';
 import 'app/AdminNews.dart';
 import 'app/AdminBilling.dart';
 import 'app/PlayerArt.dart';
-import 'app/PlayerArtSchedule.dart';
-import 'app/NpbResearch.dart';
 import 'app/NpbResearchEvents.dart';
 import 'app/AllStarHistory.dart';
 import 'app/ErrorSnapshot.dart';
@@ -62,7 +59,7 @@ import 'app/ScheduledLog.dart';
 import 'app/GamesFetch.dart';
 import 'app/FetchMLB.dart';
 import 'app/Lineup.dart';
-import 'app/OutboundMail.dart';
+import 'app/program_error_notification.dart';
 import 'app/OrgLeague.dart';
 import 'app/PlayLabel.dart';
 import 'app/Value.dart';
@@ -1978,7 +1975,12 @@ void main() async {
     app.get('/admin/logs', (Request request) async {
       return tryCatchAPI(request, 'ADMIN', 'LOGS', (conn) async {
         final adminId = await Auth.adminUserId(conn, request);
-        if (adminId == null) return Response(403, body: 'forbidden');
+        if (adminId == null) {
+          final authenticated = await Auth.userIdOf(conn, request) != null;
+          return Response(authenticated ? 403 : 401,
+            body: authenticated ? 'forbidden' : 'unauthorized',
+            headers: {'cache-control': 'no-store'});
+        }
         final visitorNow = DateTime.now().toUtc();
         final visitorRows = await conn.execute(
           "SELECT crtby, crtat, txt_detail FROM t_system_log WHERE category = 'CLIENT' AND code = 'ACTION' AND COALESCE(crtby, 0) NOT IN (1, 2) AND crtat >= \$1",
@@ -2442,9 +2444,6 @@ void main() async {
     TeamStrength.start();
     RosterMoves.start();
     HighSchoolSchedule.start();
-    NpbResearch.start();
-    TransferResearch.start();
-    PlayerArtSchedule.start();
     PlayerMetricSchedule.start(onUpdated: _clearPredictionsCache);
     PlayerDetailSnapshot.start();
     PageSnapshot.start();
@@ -2485,8 +2484,8 @@ void _printRequestError(Request request, Object e, StackTrace st) {
   stderr.writeln('🔥 ${request.requestedUri.path} ERROR: $e\n$st');
 }
 
-void _notifyProgramError(Object e) {
-  unawaited(sendProgramErrorMail(e).catchError((_) {}));
+void _notifyProgramError(Object e, {String? apiPath}) {
+  unawaited(notifyProgramError(e, apiPath: apiPath));
 }
 
 Future<int> _saveErrorLog(
@@ -2644,7 +2643,7 @@ Future<Response> tryCatchAPIReadonly(
       durationMs: DateTime.now().difference(started).inMilliseconds,
       requestId: requestId,
     );
-    _notifyProgramError(e);
+    _notifyProgramError(e, apiPath: request.requestedUri.path);
     response = Response.internalServerError(body: 'データベースエラー: $e');
   } finally {
     if (!_skipAccessLog(request.requestedUri.path, readonly: true)) {
@@ -2705,7 +2704,7 @@ Future<Response> tryCatchAPI(Request request, String categorySystem, String code
       durationMs: DateTime.now().difference(started).inMilliseconds,
       requestId: requestId,
     );
-    _notifyProgramError(e);
+    _notifyProgramError(e, apiPath: request.requestedUri.path);
     response = Response.internalServerError(body: 'データベースエラー: $e');
   } finally {
     if (!_skipAccessLog(request.requestedUri.path, readonly: false)) {

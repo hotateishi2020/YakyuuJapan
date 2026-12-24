@@ -1,3 +1,4 @@
+import 'pinned_horizontal_row.dart';
 import '../widgets/navigation_picker.dart';
 import '../widgets/draft_labels.dart';
 import '../widgets/special_media.dart';
@@ -282,28 +283,10 @@ class _DraftHistoryBoardState extends State<DraftHistoryBoard> {
                       width: yearWidth,
                       background: Colors.black,
                       foreground: Colors.white);
-                  Widget pinnedRow(List<Widget> cells, Widget year) =>
-                      AnimatedBuilder(
-                        animation: _horizontal,
-                        builder: (context, _) => Stack(children: [
-                          Table(
-                            columnWidths: const {0: FixedColumnWidth(yearWidth)},
-                            defaultColumnWidth: FixedColumnWidth(cellWidth),
-                            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-                            children: [TableRow(children: [
-                              const SizedBox.shrink(),
-                              ...cells,
-                            ])],
-                          ),
-                          Positioned(
-                              left: _horizontal.hasClients
-                                  ? _horizontal.offset
-                                  : 0,
-                              top: 0,
-                              bottom: 0,
-                              child: year),
-                        ]),
-                      );
+                  Widget pinnedRow(List<Widget> cells, Widget year) => PinnedHorizontalRow(
+                    controller:_horizontal, pinnedWidth:yearWidth,
+                    children:[year,...cells],
+                  );
                   return SingleChildScrollView(
                     controller: _horizontal,
                     scrollDirection: Axis.horizontal,

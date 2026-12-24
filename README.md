@@ -41,9 +41,11 @@ dart run tool_sql2.dart
 
 【サーバーでの定期実行処理】
 
-ping.yml【github actionsでの定期実行処理】
+Ubuntuのユーザーcronへ移行。[設定・起動・確認手順](backend/docs/ubuntu-scheduler.md)
 
-render.yaml【Renderのcronjobでの定期実行処理】
+`backend/deploy/ubuntu/install-user-cron.sh` で試合情報・チーム成績・選手成績の6種類（7行）を登録。
+管理者権限を使える場合はsystemdタイマーの代替設定も利用可能。
+GitHub Actionsは手動実行だけを残し、Renderの旧Cron Jobは切替時に停止する。
 
 【本番環境URL】
 

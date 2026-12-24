@@ -3041,9 +3041,9 @@ class FetchURL {
 
   static Future<Response> fetchStatsPlayerNPB(Connection conn) async {
     try {
-      await InjuryList.sync(conn);
+      await InjuryList.removeExcludedSource(conn);
     } catch (_) {
-      print('怪我人API調査失敗: 登録済み情報を保持して成績更新を継続します');
+      print('旧出典の怪我人情報の整理失敗: 登録済み情報を保持して成績更新を継続します');
     }
     await RegisteredPosition.syncNpb(conn);
     final response = await fetchStatsPlayerForLeagues(conn, const [1, 2]);

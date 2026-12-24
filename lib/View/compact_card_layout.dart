@@ -67,7 +67,29 @@ class RenderCompactCards extends RenderBox
   @override
   Size computeDryLayout(BoxConstraints constraints) => _arrange(constraints, dry: true);
   @override
-  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+  void paint(PaintingContext context, Offset offset) {
+    var clip=context.canvas.getLocalClipBounds().shift(-offset);
+    // Composited ClipRectLayers do not alter the recording canvas's clip.
+    // Intersect ancestor viewports in this render object's coordinates too.
+    RenderObject? ancestor=parent;
+    while(ancestor!=null) {
+      if(ancestor is RenderAbstractViewport) {
+        final transform=getTransformTo(ancestor);
+        if(transform.invert()!=0) clip=clip.intersect(MatrixUtils.transformRect(transform,ancestor.paintBounds));
+      }
+      ancestor=ancestor.parent;
+    }
+    var child=firstChild;
+    while(child!=null) {
+      final data=child.parentData! as _CardParentData;
+      final position=offset+data.offset;
+      // Include card shadows so they do not pop at the viewport boundary.
+      if(clip.overlaps(child.paintBounds.shift(data.offset).inflate(24))) {
+        context.paintChild(child,position);
+      }
+      child=data.nextSibling;
+    }
+  }
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);

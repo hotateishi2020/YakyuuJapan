@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:test/test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -147,29 +146,6 @@ void main() {
     expect((teams.single['roster'] as List).single['move_status'],'FA宣言（移籍先未定）');
     TransferNews.apply(teams,[declared,{...declared,'state':'retained','date':'2026-11-01'}],2026);
     expect((teams.single['roster'] as List).single['move_status'],'FA残留');
-  });
-  test('APIにはWeb検索とJSONスキーマを要求し検索なしの応答を受理しない', () async {
-    final client=MockClient((r)async{
-      final request=jsonDecode(r.body) as Map;
-      expect(request['store'],isFalse);expect(request['tool_choice'],'required');expect(request['text']['format']['strict'],isTrue);
-      final fields=request['text']['format']['schema']['properties']['events']['items']['properties'];
-      expect(fields['state']['enum'],containsAll(['retained','renewed']));
-      expect(fields['type']['enum'],contains('contract'));
-      expect(request['instructions'],contains('FA資格や移籍の噂がない選手も対象'));
-      return http.Response(jsonEncode({'status':'completed','output':[
-        {'type':'message','content':[{'type':'output_text','text':'{"events":[]}'}]},
-      ]}),200);
-    });
-    await expectLater(TransferResearch.query(client,key:'test',model:'gpt-5-mini',now:DateTime.utc(2026,10,30),known:[]),throwsStateError);
-    client.close();
-  });
-  test('検索結果が空なら新情報なしとし、既存台帳を削除しない', () async {
-    final client=MockClient((r)async=>http.Response(jsonEncode({'status':'completed','id':'test-response','output':[
-      {'type':'web_search_call','status':'completed'},
-      {'type':'message','content':[{'type':'output_text','text':'{"events":[]}'}]},
-    ]}),200));
-    final result=await TransferResearch.query(client,key:'test',model:'gpt-5-mini',now:DateTime.utc(2026,10,30),known:[]);
-    expect(result['events'],isEmpty);expect(result['response_id'],'test-response');client.close();
   });
   test('指定動画の候補は名前とタイムスタンプ付きで登録する', () {
     final seeds=TransferNews.seeds(2026);

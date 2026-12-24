@@ -72,25 +72,44 @@ class _AdminLogsPageState extends State<AdminLogsPage> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _logs = const [];
+  late (String?, int?, bool?) _authScope;
+  (String?, int?, bool?) get _currentAuthScope =>
+      (AuthSession.instance.token, AuthSession.instance.user?.id, AuthSession.instance.user?.admin);
 
   @override
   void initState() {
     super.initState();
     _showAccess = readBrowserCookie('koko_logs_show_access') != 'false';
+    _authScope = _currentAuthScope;
+    AuthSession.instance.addListener(_authChanged);
     _load();
   }
 
   @override
   void dispose() {
+    AuthSession.instance.removeListener(_authChanged);
     _query.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  void _authChanged() {
+    if (!mounted || _authScope == _currentAuthScope) return;
+    _authScope = _currentAuthScope;
+    _query.clear();
+    _load(clearResults: true);
+  }
+
+  Future<void> _load({bool clearResults = false}) async {
     final request = ++_request;
     setState(() {
       _loading = true;
       _error = null;
+      if (clearResults) {
+        _logs = const [];
+        _visitors = {};
+        _categories = [];
+        _category = '';
+      }
     });
     try {
       final token = AuthSession.instance.token;
@@ -101,6 +120,13 @@ class _AdminLogsPageState extends State<AdminLogsPage> {
         },
       ).timeout(const Duration(seconds: 20));
       if (!mounted || request != _request) return;
+      if (res.statusCode == 401) {
+        setState(() {
+          _loading = false;
+          _error = 'ログイン情報を確認できません。再ログインしてください';
+        });
+        return;
+      }
       if (res.statusCode == 403) {
         setState(() {
           _loading = false;
@@ -363,7 +389,10 @@ class _AdminLogsPageState extends State<AdminLogsPage> {
             Expanded(
               child: _loading
                   ? const Center(child: BaseballLoading())
-                  : _visibleLogs.isEmpty
+                  : _error != null
+                      ? Center(child: TextButton.icon(onPressed: _load,
+                          icon: const Icon(Icons.refresh), label: const Text('再読み込み')))
+                      : _visibleLogs.isEmpty
                       ? const Center(child: Text('ログはありません'))
                       : LayoutBuilder(
                           builder: (context, constraints) {

@@ -11,17 +11,12 @@ Future<void> main(List<String> args) async {
   try {
     if (mode == '--plan') {
       print(jsonEncode({
-        'enabled': Platform.environment['TRANSFER_RESEARCH_ENABLED'] != 'false',
-        'api_key_configured': (Platform.environment['OPENAI_API_KEY'] ?? '').isNotEmpty,
-        'model': Platform.environment['OPENAI_TRANSFER_MODEL'] ?? Platform.environment['OPENAI_RESEARCH_MODEL'] ?? 'gpt-5-mini',
-        'interval_hours': transferResearchInterval.inHours,
-        'current_slot_utc': transferResearchSlot(DateTime.now()).toIso8601String(),
+        'enabled': false,
+        'reason': 'automatic_research_removed',
       }));
     } else if (mode == '--init') {
       await Postgres.withConnection(TransferResearch.ensure);
-      print('Transfer research tables initialized. No OpenAI request made.');
-    } else if (mode == '--run') {
-      print(jsonEncode(await TransferResearch.run()));
+      print('Transfer ledger tables initialized.');
     } else if (mode == '--verify-salaries') {
       final year = args.length > 1 ? int.parse(args[1]) : DateTime.now().year;
       final payload = await Postgres.withConnection((c) => c.execute(
@@ -74,10 +69,10 @@ Future<void> main(List<String> args) async {
         for (final team in teams) {
           await tx.execute("UPDATE t_team_strength SET payload=\$1::jsonb,updated_at=now() WHERE code_org='npb' AND int_year=\$2 AND id_team=\$3", parameters: [jsonEncode(team), year, team['id_team']]);
         }
-        print('Updated ${teams.length} team snapshots for $year. No OpenAI request made.');
+        print('Updated ${teams.length} team snapshots for $year. No external API request made.');
       }));
     } else {
-      throw const FormatException('Usage: tool_transfer_research.dart --plan|--init|--run|--apply|--verify|--verify-salaries [year]');
+      throw const FormatException('Usage: tool_transfer_research.dart --plan|--init|--apply|--verify|--verify-salaries [year]');
     }
   } catch (e) { stderr.writeln(e); exitCode = 1; }
   await stdout.flush(); await stderr.flush(); exit(exitCode);

@@ -1,4 +1,5 @@
 import 'home_transfer_board.dart';
+import '../widgets/home_scroll_section.dart';
 import 'home_salary_changes.dart';
 import 'videos_board.dart';
 import '../logic/game_visibility.dart';
@@ -197,9 +198,9 @@ class _HomeBoardState extends State<HomeBoard> {
     final heroes = listMapFromJson(data['heroes']);
     final birthdays = listMapFromJson(data['birthdays']);
     final todayGames = games.where((g) => g['date_game'] == data['today'] && '${g['state']}'.contains('試合終了')).toList();
-    return ListView(key: const ValueKey('home-scroll'), padding: const EdgeInsets.all(12), children: [
+    final sections = <Widget>[
       if (widget.news != null) ...[widget.news!, const SizedBox(height: 12)],
-      if (widget.predictionScores != null)
+      if (AuthSession.instance.isLoggedIn && widget.predictionScores != null)
         _section('予想対決のスコア', [widget.predictionScores!]),
       Align(alignment: Alignment.centerRight,
         child: IconButton(tooltip: '再読み込み', onPressed: _loading ? null : () => _load(refresh:true), icon: const Icon(Icons.refresh))),
@@ -275,6 +276,13 @@ class _HomeBoardState extends State<HomeBoard> {
           VideosBoard(key: ValueKey('home-videos-${org.kind.name}'),
             org: org.kind, color: org.tabColor, embedded: true),
         ]),
-    ]);
+    ];
+    return ListView(key: const ValueKey('home-scroll'),
+      addRepaintBoundaries: false,
+      padding: const EdgeInsets.all(12), children: [
+        for (final section in sections.indexed)
+          HomeScrollSection(key: ValueKey('home-retained-${section.$2.key ?? section.$1}'),
+            child: section.$2),
+      ]);
   }
 }

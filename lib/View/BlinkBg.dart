@@ -31,7 +31,7 @@ class BlinkBg extends StatefulWidget {
 
 class _BlinkBgState extends State<BlinkBg> with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
-  late final Animation<double> _t;
+  late final CurvedAnimation _t;
 
   @override
   void initState() {
@@ -41,37 +41,56 @@ class _BlinkBgState extends State<BlinkBg> with SingleTickerProviderStateMixin {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ctrl.stop();
+      _ctrl.value=1;
+    } else if (!_ctrl.isAnimating) {
+      _ctrl.repeat(reverse:true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(BlinkBg oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.duration!=widget.duration) _ctrl.duration=widget.duration;
+  }
+
+  @override
   void dispose() {
+    _t.dispose();
     _ctrl.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _t,
-      builder: (context, child) {
-        final span = (widget.fillMax - widget.fillMin).clamp(0.0, 1.0);
-        final double backgroundAlpha = (widget.fillMin + span * _t.value).clamp(0.0, 1.0);
-        final double borderAlpha = (widget.fillMin + (1 - widget.fillMin) * _t.value).clamp(0.0, 1.0);
-        return Stack(children: [
-          Positioned.fill(child: Container(decoration: widget.base)),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: widget.color.withValues(alpha: backgroundAlpha),
-                borderRadius: BorderRadius.circular(widget.radius),
-                border: Border.all(
-                  color: widget.borderColor.withValues(alpha: borderAlpha),
-                  width: widget.borderWidth,
-                ),
-              ),
-            ),
-          ),
-          child!,
-        ]);
-      },
-      child: widget.child,
-    );
+  Widget build(BuildContext context) => RepaintBoundary(
+    child:DecoratedBox(decoration:widget.base,
+      child:CustomPaint(painter:_BlinkPaint(widget,_t),
+        child:Align(alignment:AlignmentDirectional.topStart,widthFactor:1,heightFactor:1,
+          child:RepaintBoundary(child:widget.child)))));
+}
+
+/// Repaint only: blinking never rebuilds or relays out the surrounding table.
+class _BlinkPaint extends CustomPainter {
+  _BlinkPaint(this.config,this.animation):super(repaint:animation);
+  final BlinkBg config;
+  final Animation<double> animation;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final span=(config.fillMax-config.fillMin).clamp(0.0,1.0);
+    final alpha=(config.fillMin+span*animation.value).clamp(0.0,1.0);
+    final borderAlpha=(config.fillMin+(1-config.fillMin)*animation.value).clamp(0.0,1.0);
+    final rect=Offset.zero & size;
+    canvas.drawRRect(RRect.fromRectAndRadius(rect,Radius.circular(config.radius)),
+      Paint()..color=config.color.withValues(alpha:alpha));
+    if(config.borderWidth>0) {
+      final inset=config.borderWidth/2;
+      canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(inset),Radius.circular((config.radius-inset).clamp(0.0,double.infinity))),
+        Paint()..color=config.borderColor.withValues(alpha:borderAlpha)..style=PaintingStyle.stroke..strokeWidth=config.borderWidth);
+    }
   }
+  @override
+  bool shouldRepaint(_BlinkPaint old)=>old.config!=config || old.animation!=animation;
 }

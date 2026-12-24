@@ -1,3 +1,5 @@
+import '../widgets/lazy_pinned_table.dart';
+import 'dart:math' as math;
 import '../tools/tab_preferences.dart';
 import '../widgets/app_section_tabs.dart';
 import '../widgets/collapsible_menu.dart';
@@ -108,6 +110,11 @@ class _TournamentHistory extends StatefulWidget {
 }
 
 class _TournamentHistoryState extends State<_TournamentHistory> {
+  final _horizontal=ScrollController(),_vertical=ScrollController();
+  final _rowHeights=<Map<String,dynamic>,double>{};
+  (TextScaler,TextDirection)? _measurementStyle;
+  @override
+  void dispose() { _horizontal.dispose(); _vertical.dispose(); super.dispose(); }
   String? selectedRegion;
   String season = 'すべて';
   @override
@@ -139,6 +146,30 @@ class _TournamentHistoryState extends State<_TournamentHistory> {
       '8': 'ベスト8',
       '16': 'ベスト16'
     };
+    const sideWidth=160.0;
+    const placeWidth=166.0;
+    const yearStyle=TextStyle(inherit:false,fontSize:14,height:1.2,color:Colors.black87);
+    String yearLabel(Map<String,dynamic> r) => '${r['year']}年 ${r['season']}\n${r['district_name'] ?? r['region']}';
+    String schools(Map<String,dynamic> r,String place) => ((r['places'] as Map)[place] as List? ?? []).isEmpty
+      ? '—' : ((r['places'] as Map)[place] as List).join('\n');
+    TextStyle schoolStyle(String place)=>TextStyle(inherit:false,fontSize:12,height:1.2,color:Colors.black87,
+      fontWeight:place=='1' ? FontWeight.bold : FontWeight.normal);
+    double textHeight(String text,TextStyle style,double width) {
+      final painter=TextPainter(text:TextSpan(text:text,style:style),textDirection:Directionality.of(context),
+        textScaler:MediaQuery.textScalerOf(context))..layout(maxWidth:width-16);
+      final height=painter.height;
+      painter.dispose();
+      return height;
+    }
+    final style=(MediaQuery.textScalerOf(context),Directionality.of(context));
+    if(_measurementStyle!=style) { _rowHeights.clear(); _measurementStyle=style; }
+    final heights=[for(final r in rows) _rowHeights.putIfAbsent(r,()=>math.max(42.0,16+[
+      textHeight(yearLabel(r),yearStyle,sideWidth),
+      for(final place in places.keys) textHeight(schools(r,place),schoolStyle(place),placeWidth),
+    ].reduce(math.max)).ceilToDouble())];
+    Widget cell(Widget child,double width) => Container(width:width,alignment:Alignment.centerLeft,
+      padding:const EdgeInsets.symmetric(horizontal:8,vertical:8),
+      decoration:BoxDecoration(border:Border(bottom:BorderSide(color:Colors.grey.shade300,width:.5))),child:child);
     return Column(children: [
       Row(children: [
         if (widget.scope != 'national' &&
@@ -167,50 +198,21 @@ class _TournamentHistoryState extends State<_TournamentHistory> {
       Expanded(
           child: rows.isEmpty
               ? const Center(child: Text('この条件の大会結果は未収録です。'))
-              : SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        horizontalMargin: 8,
-                        columnSpacing: 12,
-                        headingRowHeight: 36,
-                        dataRowMinHeight: 42,
-                        dataRowMaxHeight: 180,
-                        columns: [
-                          const DataColumn(label: Text('年度・大会')),
-                          for (final p in places.values)
-                            DataColumn(label: Text(p))
-                        ],
-                        rows: [
-                          for (final r in rows)
-                            DataRow(cells: [
-                              DataCell(Tooltip(
-                                  message: '出典：${r['source']}',
-                                  triggerMode: TooltipTriggerMode.tap,
-                                  child: Text(
-                                      '${r['year']}年 ${r['season']}\n${r['district_name'] ?? r['region']}'))),
-                              for (final p in places.keys)
-                                DataCell(SizedBox(
-                                    width: 150,
-                                    child: Text(
-                                        ((r['places'] as Map)[p] as List? ?? [])
-                                                .isEmpty
-                                            ? '—'
-                                            : ((r['places'] as Map)[p] as List)
-                                                .join('\n'),
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: p == '1'
-                                                ? FontWeight.bold
-                                                : FontWeight.normal)))),
-                            ])
-                        ],
-                      )),
-                    Padding(
-          padding: const EdgeInsets.all(6),
-          child: Text('同じ順位の学校は同じセルに表示。— は未収録または該当校なし。\n${widget.coverage}',
-              style: const TextStyle(fontSize: 10))),
-                  ]))),
+              : LazyPinnedTable(horizontal:_horizontal,vertical:_vertical,
+                  horizontalKey:const ValueKey('high-school-history-horizontal'),verticalKey:const ValueKey('high-school-history-vertical'),
+                  pinnedWidth:sideWidth,contentWidth:places.length*placeWidth,headerHeight:36,
+                  pinnedHeader:ColoredBox(color:Colors.white,child:cell(const Text('年度・大会'),sideWidth)),
+                  header:Row(children:[for(final label in places.values) cell(Text(label),placeWidth)]),
+                  rowCount:rows.length,rowExtent:(index)=>heights[index],
+                  pinnedBuilder:(context,index)=>ColoredBox(color:Colors.white,
+                    child:cell(Tooltip(message:'出典：${rows[index]['source']}',triggerMode:TooltipTriggerMode.tap,
+                      child:Text(yearLabel(rows[index]),style:yearStyle)),sideWidth)),
+                  rowBuilder:(context,index)=>Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                    for(final place in places.keys) cell(Text(schools(rows[index],place),style:schoolStyle(place)),placeWidth),
+                  ]),
+                  footer:Padding(padding:const EdgeInsets.all(6),child:Text(
+                    '同じ順位の学校は同じセルに表示。— は未収録または該当校なし。\n${widget.coverage}',style:const TextStyle(fontSize:10))),
+                )),
 
     ]);
   }

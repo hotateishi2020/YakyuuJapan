@@ -5,11 +5,9 @@ import 'package:postgres/postgres.dart';
 import 'StrengthUsage.dart';
 
 class PlayerArt {
-  static String get styleReference => Directory('backend').existsSync()
-      ? 'backend/data/player-art-style/approved-v3.png'
-      : 'data/player-art-style/approved-v3.png';
-  static String get root => Platform.environment['PLAYER_ART_DIR'] ?? (Directory('backend').existsSync() ? 'backend/data/player-art' : 'data/player-art');
-  static String get template => File(Directory('backend').existsSync() ? 'backend/prompts/player-character-v1.md' : 'prompts/player-character-v1.md').readAsStringSync();
+  static bool get _repositoryRoot => File('backend/pubspec.yaml').existsSync();
+  static String get root => Platform.environment['PLAYER_ART_DIR'] ?? (_repositoryRoot ? 'backend/data/player-art' : 'data/player-art');
+  static String get template => File(_repositoryRoot ? 'backend/prompts/player-character-v1.md' : 'prompts/player-character-v1.md').readAsStringSync();
   static String fingerprint(Map<String, dynamic> p) => sha256.convert(utf8.encode(jsonEncode([p['id'], p['name_full'], p['id_team'], '${p['uniform_number'] ?? ''}', p['year_retire'] ?? 0, p['flg_delete'] == true, sha256.convert(utf8.encode(template)).toString()]))).toString();
   static Future<void> ensure(Connection c) async {
     await c.execute('''CREATE TABLE IF NOT EXISTS t_player_art_official (
@@ -58,42 +56,6 @@ class PlayerArt {
   }
 
   static bool active(Map<String, dynamic> p) => p['flg_delete'] != true && (usageInt(p['year_retire']) == 0 || usageInt(p['year_retire']) > DateTime.now().year);
-  static Future<void> enqueue(Connection c, Map<String, dynamic> p) async {
-    if (!active(p) || ('${p['uniform_number'] ?? ''}'.isEmpty && p['source_player_id'] == null)) {
-      return;
-    }
-    await c.execute('''INSERT INTO t_player_art(id_player,fingerprint,context) VALUES(\$1,\$2,\$3::jsonb) ON CONFLICT DO NOTHING''', parameters: [p['id'], fingerprint(p), jsonEncode(p)]);
-  }
-
-  /// First run establishes a baseline; subsequent additions/moves/numbers enqueue work.
-  static Future<int> sync(Connection c, {Set<int> initialIds = const {}, bool baselineOnly = false}) async {
-    await ensure(c);
-    final old = {for (final r in await c.execute('SELECT id_player,fingerprint FROM t_player_art_roster')) r[0]: r[1]};
-    final baseline = old.isEmpty || baselineOnly;
-    var count = 0;
-    final snapshots = <Map<String, dynamic>>[];
-    for (final p in await roster(c)) {
-      final f = fingerprint(p);
-      if (initialIds.contains(p['id']) || (!baseline && old[p['id']] != f)) {
-        await enqueue(c, p);
-        count++;
-      }
-      snapshots.add({'id_player': p['id'], 'fingerprint': f, 'context': p, 'changed': !baseline && old[p['id']] != f});
-    }
-    await c.execute('''INSERT INTO t_player_art_roster(id_player,fingerprint,context)
-      SELECT id_player,fingerprint,context FROM jsonb_to_recordset(\$1::jsonb) AS x(id_player int,fingerprint text,context jsonb)
-      ON CONFLICT(id_player) DO UPDATE SET fingerprint=excluded.fingerprint,context=excluded.context,updated_at=now()
-      WHERE t_player_art_roster.fingerprint<>excluded.fingerprint''', parameters: [jsonEncode(snapshots)]);
-    await c.execute('''UPDATE t_player_art_official a SET context=jsonb_set(a.context,'{stale}',to_jsonb(
-        COALESCE(x.context->>'flg_delete'='true',false)
-        OR x.context->>'id_team'<>a.context->>'id_team'
-        OR (NULLIF(x.context->>'uniform_number','') IS NOT NULL
-          AND x.context->>'uniform_number'<>COALESCE(a.context->>'uniform_number',''))))
-      FROM jsonb_to_recordset(\$1::jsonb) AS x(id_player int,fingerprint text,context jsonb,changed boolean)
-      WHERE x.changed AND x.context->>'source_player_id'=a.source_player_id''', parameters: [jsonEncode(snapshots)]);
-    return count;
-  }
-
   static Future<Map<String, dynamic>?> read(Connection c, int id, {String? sourceId}) async {
     if ((await c.execute("SELECT to_regclass('public.t_player_art') IS NOT NULL")).first[0] != true) {
       return null;
@@ -112,15 +74,13 @@ class PlayerArt {
     return {'url': '/player-art/${row[0]}', 'generated': true, 'updated_at': row[2], 'research': usageMap(row[1] is String ? jsonDecode(row[1] as String) : row[1])};
   }
 
-  static Future<void> register(Connection c, Map<String, dynamic> p, Map<String, dynamic> research, String prompt, List<int> bytes, {String? jobFingerprint}) async {
+  static Future<void> register(Connection c, Map<String, dynamic> p, Map<String, dynamic> research, String prompt, List<int> bytes) async {
     if (bytes.length < 8 || base64Encode(bytes.take(8).toList()) != 'iVBORw0KGgo=') {
       throw const FormatException('PNG required');
     }
     if (usageInt(p['id']) < 0 && p['source_player_id'] != null) {
       final profile = {...p}..remove('id');
       await registerOfficial(c, {'source_player_id': p['source_player_id'], 'profile': profile, 'research': research, 'prompt': prompt}, bytes);
-      final filename = 'npb-${p['source_player_id']}-${sha256.convert(bytes)}.png';
-      await c.execute("UPDATE t_player_art SET status='ready',research=\$3::jsonb,prompt=\$4,filename=\$5,error=NULL,updated_at=now() WHERE id_player=\$1 AND fingerprint=\$2", parameters: [p['id'], jobFingerprint ?? fingerprint(p), jsonEncode(research), prompt, filename]);
       return;
     }
     final f = fingerprint(p), filename = '${p['id']}-$f.png';
@@ -129,9 +89,11 @@ class PlayerArt {
     final temp = File('${dir.path}/$filename.tmp');
     await temp.writeAsBytes(bytes, flush: true);
     await temp.rename('${dir.path}/$filename');
-    await enqueue(c, p);
-    await c.execute('''UPDATE t_player_art SET status='ready',research=\$3::jsonb,prompt=\$4,filename=\$5,error=NULL,updated_at=now()
-      WHERE id_player=\$1 AND fingerprint=\$2''', parameters: [p['id'], f, jsonEncode(research), prompt, filename]);
+    await c.execute('''INSERT INTO t_player_art(id_player,fingerprint,context,status,research,prompt,filename)
+      VALUES(\$1,\$2,\$6::jsonb,'ready',\$3::jsonb,\$4,\$5)
+      ON CONFLICT(id_player,fingerprint) DO UPDATE SET status='ready',context=EXCLUDED.context,
+        research=EXCLUDED.research,prompt=EXCLUDED.prompt,filename=EXCLUDED.filename,error=NULL,updated_at=now()''',
+      parameters: [p['id'], f, jsonEncode(research), prompt, filename, jsonEncode(p)]);
   }
 
   static Future<Map<String, dynamic>?> official(Connection c, Map<String, dynamic> identity) async {

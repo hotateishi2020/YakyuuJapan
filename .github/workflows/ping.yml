@@ -1,52 +1,36 @@
-name: Ping APIs (multi-cron)
+name: Manually run Ubuntu API jobs
 
+# Recurring execution moved to the Ubuntu systemd timers.
 on:
-  schedule:
-    # JST 16:00–24:00 の毎時2分。NPB・MLB のチーム成績だけ。
-    - cron: "2 7-15 * * *"
-    # JST 16:00–24:00 の 30 分間隔。NPB・MLB の選手成績だけ。
-    - cron: "13,43 7-15 * * *"
   workflow_dispatch:
+    inputs:
+      base_url:
+        description: Ubuntu backend URL reachable from GitHub (not a loopback address)
+        required: true
+        type: string
+      job:
+        description: Job to run once
+        required: true
+        type: choice
+        options:
+          - games
+          - games-mlb
+          - stats-team
+          - stats-team-mlb
+          - stats-player
+          - stats-player-mlb
+
+permissions:
+  contents: read
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 65
     steps:
-      - name: Call /fetchStatsTeamNPB
-        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '2 7-15 * * *' }}
-        run: |
-          curl -fsS -H 'X-Koko-Log-Source: scheduler' "https://yakyuujapan.onrender.com/fetchStatsTeamNPB"
-
-      - name: Call /fetchStatsPlayerNPB
-        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '13,43 7-15 * * *' }}
-        run: |
-          curl --silent --show-error \
-            --header 'X-Koko-Log-Source: scheduler' \
-            --fail-with-body \
-            --location \
-            --retry 10 \
-            --retry-delay 10 \
-            --retry-all-errors \
-            --connect-timeout 30 \
-            --max-time 1800 \
-            --write-out "\nHTTP status: %{http_code}\n" \
-            "https://yakyuujapan.onrender.com/fetchStatsPlayerNPB"
-
-      - name: Call /fetchStatsTeamMLB
-        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '2 7-15 * * *' }}
-        run: |
-          curl -fsS -H 'X-Koko-Log-Source: scheduler' "https://yakyuujapan.onrender.com/fetchStatsTeamMLB" || true
-
-      - name: Call /fetchStatsPlayerMLB
-        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '13,43 7-15 * * *' }}
-        run: |
-          curl --silent --show-error \
-            --header 'X-Koko-Log-Source: scheduler' \
-            --fail-with-body \
-            --location \
-            --retry 3 \
-            --retry-delay 10 \
-            --retry-all-errors \
-            --connect-timeout 30 \
-            --max-time 1800 \
-            "https://yakyuujapan.onrender.com/fetchStatsPlayerMLB" || true
+      - uses: actions/checkout@v4
+      - name: Call Ubuntu backend
+        env:
+          PING_BASE_URL: ${{ inputs.base_url }}
+          CRON_JOB: ${{ inputs.job }}
+        run: bash backend/scripts/cron_ping.sh

@@ -48,6 +48,9 @@ class Auth {
                 'flg_notify_news', 'flg_notify_event', 'flg_admin', 'favorite_high_school', 'flg_special', 'date_read_news', 'residence_prefecture')) = 11
       ''');
       if (existing.isNotEmpty && existing.first[0] == true) {
+        // A migrated database may already contain every column but still have
+        // the default FALSE flag for the reserved administrator account.
+        await _ensureInitialAdministrator(conn);
         _schemaReady = true;
         done.complete();
         return;
@@ -74,7 +77,7 @@ class Auth {
       await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_admin BOOLEAN NOT NULL DEFAULT FALSE');
       await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_special BOOLEAN NOT NULL DEFAULT FALSE');
       await conn.execute('UPDATE m_user SET flg_special = (id IN (1, 2)) WHERE flg_special IS DISTINCT FROM (id IN (1, 2))');
-      await conn.execute('UPDATE m_user SET flg_admin = TRUE WHERE id = 1 AND COALESCE(flg_admin, FALSE) = FALSE');
+      await _ensureInitialAdministrator(conn);
       await conn.execute('''
         CREATE TABLE IF NOT EXISTS t_auth_code (
           purpose VARCHAR(20) NOT NULL,
@@ -93,6 +96,10 @@ class Auth {
       rethrow;
     }
   }
+
+  static Future<void> _ensureInitialAdministrator(Connection conn) => conn.execute(
+    'UPDATE m_user SET flg_admin = TRUE WHERE id = 1 AND COALESCE(flg_admin, FALSE) = FALSE',
+  );
 
   static Future<Response> _withAuthDb(Future<Response> Function(Connection conn) fn) async {
     final work = Postgres.withConnection(fn, urgent: true);

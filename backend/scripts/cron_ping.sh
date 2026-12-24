@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# ping.yml と同じ API を Render Cron Job から叩く。
-# 必須環境変数: CRON_JOB
+# Ubuntu の systemd timer から登録用 API を呼ぶ。
+# 必須環境変数: PING_BASE_URL, CRON_JOB
 #   stats-team        → GET /fetchStatsTeamNPB
 #   stats-player      → GET /fetchStatsPlayerNPB（リトライ付き）
 #   games             → GET /fetchGamesNPB
@@ -9,7 +9,7 @@
 #   games-mlb         → GET /fetchGamesMLB
 set -euo pipefail
 
-BASE_URL="${PING_BASE_URL:-https://yakyuujapan.onrender.com}"
+BASE_URL="${PING_BASE_URL:?PING_BASE_URL must point to the Ubuntu backend (for example http://127.0.0.1:8080)}"
 JOB="${CRON_JOB:-}"
 BASE_URL="${BASE_URL%/}"
 
@@ -23,6 +23,7 @@ fi
 call_simple() {
   local path="$1"
   echo "GET ${BASE_URL}${path}"
+  if [[ "${PING_DRY_RUN:-0}" == 1 ]]; then return; fi
   curl -fsS -H 'X-Koko-Log-Source: scheduler' --connect-timeout 30 --max-time 1800 "${BASE_URL}${path}"
   echo
 }
@@ -30,12 +31,14 @@ call_simple() {
 call_player_stats() {
   local path="$1"
   echo "GET ${BASE_URL}${path}"
+  if [[ "${PING_DRY_RUN:-0}" == 1 ]]; then return; fi
   curl --silent --show-error \
     --header 'X-Koko-Log-Source: scheduler' \
     --fail-with-body \
     --location \
     --retry 10 \
     --retry-delay 10 \
+    --retry-max-time 1800 \
     --retry-all-errors \
     --connect-timeout 30 \
     --max-time 1800 \

@@ -1,16 +1,10 @@
-# 移籍・FA・契約更改・残留情報の自動更新
+# 移籍・FA・契約更改・残留情報
 
-サーバー起動時と、その後3時間ごとに `TransferResearch` が OpenAI Responses API のWeb検索で全12球団の移籍・FA・契約更改・残留情報を調査します。FA資格・移籍報道のない選手も契約更新・再契約・複数年契約の検索対象です。同一UTC3時間枠の実行権をPostgreSQLで一度だけ取得するため、再起動・複数インスタンスでもAPIを重複実行しません。失敗した枠の自動連続再試行はせず、次の枠で再調査します。
+2026-12-07、OpenAI APIによる移籍・FA・契約更改・残留情報の自動調査と3時間ごとの実行を削除しました。サーバー起動時も調査せず、以前の環境設定から有効化できません。登録済みの台帳を読み出し・適用する処理は継続します。
 
-バックエンドの環境変数:
+自動調査でしか収集していなかった新規情報は、この機能から追加されません。独立した公式情報取得・名簿更新は継続します。
 
-- `OPENAI_API_KEY`: 既存のOpenAI APIキー。フロントエンドやリポジトリに保存しません。
-- `OPENAI_TRANSFER_MODEL`: 任意。未設定時は `OPENAI_RESEARCH_MODEL`、それもなければ `gpt-5-mini`。
-- `TRANSFER_RESEARCH_ENABLED=false`: このジョブを無効化します。キー未設定時はAPIを呼ばずスキップします。
-
-常時稼働するバックエンドへ上記設定を反映して再起動してください。プロセス停止中はタイマーも停止します。既存のRender試合Cronは終日3分間隔でバックエンドへアクセスします。
-
-初期登録は `backend/data/transfer-news-2026.json`、自動調査結果は `t_transfer_news_event`、実行状況は `t_transfer_news_run` に保存します。検証で保留された情報は表示へ流しません。モデルが返した記事URLへ実際にアクセスし、選手名・日付・引用と状態を照合します。移籍確定は球団・NPBなど公式発表に限定し、FAの検討・意向・宣言、動画の考察を別の状態として表示します。空の調査結果で既存情報は消しません。
+初期登録は `backend/data/transfer-news-2026.json`、過去の調査結果は `t_transfer_news_event`、実行記録は `t_transfer_news_run` に保持します。検証で保留された情報は表示へ流しません。既存情報は削除しません。FAの検討・意向・宣言、動画の考察を別の状態として表示します。
 
 契約更改は `renewed`、残留は `retained` として記事本文から確認します。契約更改の予定・提示・保留・未合意・決裂、残留の意向だけの情報は決定扱いにしません。報道に年俸・契約期間があれば要約へ記載し、推定年俸は「推定」と表示します。不明な金額・期間は補完しません。契約更改の報道だけで既存の年俸履歴や契約期間を上書きしません。
 
@@ -25,7 +19,7 @@ dart run tool_transfer_research.dart --plan
 dart run tool_transfer_research.dart --init
 dart run tool_transfer_research.dart --apply 2026
 dart run tool_transfer_research.dart --verify 2026
-dart run tool_transfer_research.dart --run
+dart run tool_transfer_research.dart --verify-salaries 2026
 ```
 
-`--plan` は設定の有無だけを表示し、秘密値は表示しません。`--init`、`--apply`、`--verify` はOpenAI APIを呼びません。`--run` も通常の3時間枠制限に従います。
+`--plan` は自動調査が無効であることを表示します。`--run` は廃止しました。他のコマンドは既存データだけを扱います。

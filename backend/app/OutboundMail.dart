@@ -1,28 +1,57 @@
+import 'dart:io';
 import 'package:mailer/mailer.dart';
 import 'package:mailer/smtp_server.dart';
 
-const _smtpUser = 'hotateishi2012@yahoo.co.jp';
-const _smtpPassword = '199424';
 const _errorInbox = 'hotateishi2018@gmail.com';
+
+class MailConfigurationException implements Exception {
+  const MailConfigurationException();
+  @override
+  String toString() => 'SMTP_USER / SMTP_PASSWORD または対応する _FILE 設定を確認してください';
+}
+
+SmtpServer outboundSmtpServer({Map<String, String>? environment,
+    String Function(String path)? readSecret}) {
+  final env = environment ?? Platform.environment;
+  String credential(String name) {
+    final value = env[name];
+    if (value != null && value.isNotEmpty) return value;
+    final path = env['${name}_FILE'];
+    if (path == null || path.isEmpty) throw const MailConfigurationException();
+    try {
+      final secret = (readSecret ?? (p) => File(p).readAsStringSync())(path)
+          .replaceFirst(RegExp(r'[\r\n]+$'), '');
+      if (secret.isEmpty) throw const MailConfigurationException();
+      return secret;
+    } on FileSystemException {
+      throw const MailConfigurationException();
+    }
+  }
+  return SmtpServer(
+    'smtp.mail.yahoo.co.jp',
+    port: 465,
+    ssl: true,
+    username: credential('SMTP_USER').trim(),
+    password: credential('SMTP_PASSWORD'),
+  );
+}
+
+/// Connect and authenticate only. No message or recipient is transmitted.
+Future<void> checkOutboundMailConfiguration() => checkCredentials(
+  outboundSmtpServer(), timeout: const Duration(seconds: 20));
 
 Future<void> sendOutboundMail({
   required String to,
   required String subject,
   required String text,
 }) async {
-  final smtpServer = SmtpServer(
-    'smtp.mail.yahoo.co.jp',
-    port: 465,
-    ssl: true,
-    username: _smtpUser,
-    password: _smtpPassword,
-  );
+  final smtpServer = outboundSmtpServer();
   final message = Message()
-    ..from = const Address(_smtpUser, 'YakyuuJapan')
+    ..from = Address(smtpServer.username!, 'YakyuuJapan')
     ..recipients.add(to)
     ..subject = subject
     ..text = text;
-  await send(message, smtpServer);
+  await send(message, smtpServer, timeout: const Duration(seconds: 20));
 }
 
 Future<void> sendProgramErrorMail(Object error) {

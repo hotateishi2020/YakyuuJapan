@@ -4,14 +4,17 @@ import 'dart:collection';
 import 'dart:io';
 import 'package:postgres/postgres.dart';
 import 'DBModel.dart';
+import 'DatabaseConfig.dart';
+import 'LocalDbTunnel.dart';
 
 class Postgres {
-  // Neon Pooler（接続確立を短縮）。prepared statement 利用のため extended を維持
-  static const String _host = 'ep-fragrant-wave-b34kmerl.c-4.ap-southeast-1.aws.neon.tech';
-  static const int _port = 5432;
-  static const String _database = 'neondb';
-  static const String _username = 'neondb_owner';
-  static const String _password = 'npg_rID5KHJRZa0E';
+  // Compatibility targets for the existing Ubuntu build script. These are empty
+  // in source: local runs require external configuration, never cloud fallback.
+  static const String _host = '';
+  static const String _database = '';
+  static const String _username = '';
+  static const String _password = '';
+  static const _legacySslMode = SslMode.require;
 
   /// 同時に保持する最大アイドル接続数（並列クエリ用に複数確保）
   static const int _maxPoolSize = 8;
@@ -27,24 +30,20 @@ class Postgres {
   static Future<Connection> Function()? _openForTest;
   static DateTime Function() _clock = DateTime.now;
 
-  static Endpoint get _endpoint => Endpoint(
-        host: _host,
-        port: _port,
-        database: _database,
-        username: _username,
-        password: _password,
-      );
-
-  static ConnectionSettings get _settings => const ConnectionSettings(
-        sslMode: SslMode.require,
-        queryMode: QueryMode.extended,
-        connectTimeout: Duration(seconds: 8),
-      );
+  static bool _localSshDatabase = false;
+  static bool get usesLocalSshDatabase => _localSshDatabase;
 
   static Future<Connection> _openFresh() async {
     final open = _openForTest;
     if (open != null) return open();
-    final conn = await Connection.open(_endpoint, settings: _settings);
+    final config = DatabaseConfig.load(defaults: _host.isEmpty ? const {} : {
+      'PGHOST': _host, 'PGDATABASE': _database, 'PGUSER': _username,
+      'PGPASSWORD': _password,
+      'PGSSLMODE': _legacySslMode.name == 'require' ? 'require' : 'disable',
+    });
+    _localSshDatabase = config.tunnel != null;
+    await LocalDbTunnel.ensure(config);
+    final conn = await Connection.open(config.endpoint, settings: config.settings);
     await conn.execute('SET search_path TO public');
     await conn.execute("SET TIME ZONE 'Asia/Tokyo'");
     return conn;

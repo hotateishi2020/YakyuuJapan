@@ -11,6 +11,7 @@ import '../tools/color_parse.dart';
 import '../tools/home_data_cache.dart';
 import '../tools/json_utils.dart';
 import '../widgets/baseball_loading.dart';
+import '../widgets/equal_height_columns.dart';
 import 'player_detail_dialog.dart';
 import 'transfer_info.dart';
 import 'fa_rank_info.dart';
@@ -41,6 +42,7 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
   bool _showManagers = true;
   bool _showCoaches = false;
   bool _showDevelopmentRecontracts = false;
+  bool _showRetained = false;
   String? _error;
   int _request = 0;
   Timer? _refreshTimer;
@@ -48,8 +50,8 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
   @override
   void initState() {
     super.initState(); _load();
-    _refreshTimer = Timer.periodic(const Duration(minutes: 10), (_) {
-      if (!_loading && widget.providedTeams == null) _load();
+    _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!_loading && widget.providedTeams == null) _load(refresh: true);
     });
   }
   @override
@@ -76,7 +78,7 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
             .timeout(const Duration(seconds: 20));
         if (response.statusCode != 200) throw const FormatException();
         return Map<String, dynamic>.from(jsonDecode(utf8.decode(response.bodyBytes)) as Map);
-      }, refresh: refresh, maxAge: const Duration(minutes: 10));
+      }, refresh: refresh, maxAge: const Duration(seconds: 45));
       if (data['pending'] == true || listMapFromJson(data['teams']).isEmpty) {
         throw const FormatException();
       }
@@ -108,12 +110,36 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
       renewal && player['registration'] == '育成';
   }
 
+  int _playerOrder(Map<String, dynamic> row) {
+    final player = row['player'] as Map;
+    final position = ['position_group', 'txt_position', 'position']
+        .map((key) => '${player[key] ?? ''}').join(' ');
+    for (final entry in ['投手', '捕手', '内野', '外野'].indexed) {
+      if (position.contains(entry.$2)) return entry.$1;
+    }
+    return 4;
+  }
+
+  int _staffOrder(Map<String, dynamic> change) {
+    final role = '${change['role'] ?? ''}'.isNotEmpty
+        ? '${change['role']}' : '${change['previous_role'] ?? ''}';
+    if (role.contains('監督')) {
+      if (RegExp(r'三軍|3軍|３軍').hasMatch(role)) return 2;
+      if (RegExp(r'二軍|2軍|２軍|ファーム').hasMatch(role)) return 1;
+      return 0;
+    }
+    return 3;
+  }
+
   Widget _playerCard(Map<String, dynamic> row, Color color) {
     final player = Map<String, dynamic>.from(row['player'] as Map);
     final team = row['team'] as Map;
     final background = ['position_group', 'txt_position', 'position']
         .map((field) => personalStatPositionColor('${player[field] ?? ''}'))
         .whereType<Color>().firstOrNull ?? Colors.white;
+    final labels = (row['labels'] as List).expand((label) => '$label'.split('・'))
+        .where((label) => label.trim().isNotEmpty &&
+          !RegExp(r'入団決定|支配下契約|契約金|増減').hasMatch(label)).toList();
     final confirmed = ['入団決定', '残留決定', '契約更改'].contains(row['status']);
     return Card(key: ValueKey('home-transfer-player-${player['player_key'] ?? player['source_player_id'] ?? player['name']}'),
       color: background, surfaceTintColor: Colors.transparent,
@@ -122,13 +148,13 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
       child: Padding(padding: const EdgeInsets.all(9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         PlayerNameLink(player: {...player, 'id_team': team['id_team']},
           child: Text('${player['name']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14))),
-        if ('${row['status'] ?? ''}'.isNotEmpty) ...[
+        if ('${row['status'] ?? ''}'.isNotEmpty && row['status'] != '入団決定') ...[
           const SizedBox(height: 5),
           Text('${row['status']}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: confirmed ? const Color(0xFF00734B) : const Color(0xFF9A5B00))),
         ],
-        if ((row['labels'] as List).isNotEmpty) ...[
+        if (labels.isNotEmpty) ...[
           const SizedBox(height: 5),
-          Text((row['labels'] as List).join('・'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(labels.join('・'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
         ],
         if (row['fa_rank'] is Map) ...[
           const SizedBox(height: 5),
@@ -166,7 +192,8 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
   Widget build(BuildContext context) {
     final rows = transferCandidates(_teams, widget.year, includeContractUpdates: true)
         .where((r) => r['reported'] == true || r['negotiating'] == true || (r['attention'] as int? ?? 0) >= 3)
-        .where((r) => _showDevelopmentRecontracts || !_developmentRecontract(r)).toList();
+        .where((r) => _showDevelopmentRecontracts || !_developmentRecontract(r))
+        .where((r) => _showRetained || r['status'] != '残留決定').toList();
     return PlayerDetailScope(org: 'npb', year: widget.year,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -181,13 +208,19 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
             label: const Text('コーチ'), selected: _showCoaches,
             onSelected: (value) => setState(() => _showCoaches = value)),
           SizedBox(width: 190, child: CheckboxListTile(
+            key: const ValueKey('home-transfer-show-retained'),
+            title: const Text('残留決定を表示', style: TextStyle(fontSize: 13)),
+            value: _showRetained, dense: true,
+            contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading,
+            onChanged: (value) => setState(() => _showRetained = value ?? false))),
+          SizedBox(width: 190, child: CheckboxListTile(
             key: const ValueKey('home-transfer-show-development-recontracts'),
             title: const Text('育成再契約を表示', style: TextStyle(fontSize: 13)),
             value: _showDevelopmentRecontracts, dense: true,
             contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading,
             onChanged: (value) => setState(() => _showDevelopmentRecontracts = value ?? false))),
         ])),
-        if (_loading) const BaseballLoading(compact: true),
+        if (_loading && _teams.isEmpty) const BaseballLoading(compact: true),
         if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12))),
         LayoutBuilder(builder: (context, constraints) {
           final columnWidth = math.max(132.0, constraints.maxWidth / 12);
@@ -197,7 +230,7 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
             }), child: SingleChildScrollView(key: const ValueKey('home-transfer-scroll'),
               controller: _horizontal, scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(bottom: 14),
-              child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              child: EqualHeightColumns(columnWidth: columnWidth, children: [
                 for (final club in _clubs) Builder(builder: (context) {
                   final team = _team(club.$1, club.$2);
                   final color = parseColorNameOrNull('${team?['color_back'] ?? ''}') ?? club.$3;
@@ -208,9 +241,15 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
                     final manager = (role.isNotEmpty ? role : '${change['previous_role'] ?? ''}').contains('監督');
                     return manager ? _showManagers : _showCoaches;
                   }).toList();
-                  bool managerAppointment(Map<String, dynamic> change) =>
-                    '${change['role'] ?? ''}'.contains('監督') &&
-                    ['就任', '配置転換', '役職変更'].contains(change['status']);
+                  // Preserve the existing order within each role/position.
+                  final orderedCards = cards.indexed.toList()..sort((a, b) {
+                    final order = _playerOrder(a.$2).compareTo(_playerOrder(b.$2));
+                    return order != 0 ? order : a.$1.compareTo(b.$1);
+                  });
+                  final orderedStaff = staff.indexed.toList()..sort((a, b) {
+                    final order = _staffOrder(a.$2).compareTo(_staffOrder(b.$2));
+                    return order != 0 ? order : a.$1.compareTo(b.$1);
+                  });
                   return Container(key: ValueKey('home-transfer-team-${club.$1}'), width: columnWidth,
                     decoration: BoxDecoration(color: color.withValues(alpha: .035), border: Border.all(color: Colors.black12, width: .5)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -218,16 +257,15 @@ class _HomeTransferBoardState extends State<HomeTransferBoard> {
                         child: Text(club.$1, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold,
                           color: color.computeLuminance() > .45 ? Colors.black : Colors.white))),
                       Padding(padding: const EdgeInsets.all(6), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        for (final row in cards) _playerCard(row, color),
-                        for (final change in staff.where(managerAppointment)) _staffCard(change, color),
-                        for (final change in staff.where((change) => !managerAppointment(change))) _staffCard(change, color),
+                        for (final entry in orderedStaff) _staffCard(entry.$2, color),
+                        for (final entry in orderedCards) _playerCard(entry.$2, color),
                         if (cards.isEmpty && staff.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(_loading ? '取得中' : _error != null ? '未取得' : '登録情報なし',
                             textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.black54))),
                       ])),
                     ]));
                 }),
-              ])))));
+              ]))));
         }),
         FaRankLegend(year: widget.year),
       ]));

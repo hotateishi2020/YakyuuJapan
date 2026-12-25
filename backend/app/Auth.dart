@@ -9,7 +9,7 @@ import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf.dart';
 
 import '../tools/Postgres.dart';
-import 'OutboundMail.dart';
+import 'AuthEmailCode.dart';
 
 /// メール＋パスワードのログイン / 新規登録 / セッショントークン / プロフィール。
 class Auth {
@@ -42,6 +42,8 @@ class Auth {
       final existing = await conn.execute('''
         SELECT to_regclass('public.t_user_session') IS NOT NULL
           AND to_regclass('public.t_auth_code') IS NOT NULL
+          AND (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='t_auth_code' AND column_name IN ('attempts','sent_at'))=2
+          AND EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='t_auth_code' AND column_name='code' AND data_type='text')
           AND (SELECT COUNT(*) FROM information_schema.columns
             WHERE table_schema = 'public' AND table_name = 'm_user'
               AND column_name IN ('nickname', 'name_handle', 'id_team_fav', 'id_player_fav',
@@ -63,20 +65,33 @@ class Auth {
           crtat TIMESTAMPTZ DEFAULT NOW()
         )
       ''');
-      await conn.execute("ALTER TABLE m_user ADD COLUMN IF NOT EXISTS nickname VARCHAR(100) DEFAULT ''");
-      await conn.execute("ALTER TABLE m_user ADD COLUMN IF NOT EXISTS name_handle VARCHAR(100) DEFAULT ''");
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS id_team_fav INTEGER');
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS favorite_high_school TEXT');
-      await conn.execute("UPDATE m_user SET favorite_high_school='佐賀北' WHERE id=1 AND favorite_high_school IS NULL");
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS id_player_fav INTEGER');
+      await conn.execute(
+          "ALTER TABLE m_user ADD COLUMN IF NOT EXISTS nickname VARCHAR(100) DEFAULT ''");
+      await conn.execute(
+          "ALTER TABLE m_user ADD COLUMN IF NOT EXISTS name_handle VARCHAR(100) DEFAULT ''");
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS id_team_fav INTEGER');
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS favorite_high_school TEXT');
+      await conn.execute(
+          "UPDATE m_user SET favorite_high_school='佐賀北' WHERE id=1 AND favorite_high_school IS NULL");
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS id_player_fav INTEGER');
       await ensureNewsReadDate(conn);
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS residence_prefecture TEXT');
-      await conn.execute("UPDATE m_user SET residence_prefecture=CASE id WHEN 1 THEN '佐賀県' WHEN 2 THEN '長野県' END WHERE id IN (1,2) AND residence_prefecture IS NULL");
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_notify_news BOOLEAN DEFAULT TRUE');
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_notify_event BOOLEAN DEFAULT TRUE');
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_admin BOOLEAN NOT NULL DEFAULT FALSE');
-      await conn.execute('ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_special BOOLEAN NOT NULL DEFAULT FALSE');
-      await conn.execute('UPDATE m_user SET flg_special = (id IN (1, 2)) WHERE flg_special IS DISTINCT FROM (id IN (1, 2))');
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS residence_prefecture TEXT');
+      await conn.execute(
+          "UPDATE m_user SET residence_prefecture=CASE id WHEN 1 THEN '佐賀県' WHEN 2 THEN '長野県' END WHERE id IN (1,2) AND residence_prefecture IS NULL");
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_notify_news BOOLEAN DEFAULT TRUE');
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_notify_event BOOLEAN DEFAULT TRUE');
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_admin BOOLEAN NOT NULL DEFAULT FALSE');
+      await conn.execute(
+          'ALTER TABLE m_user ADD COLUMN IF NOT EXISTS flg_special BOOLEAN NOT NULL DEFAULT FALSE');
+      await conn.execute(
+          'UPDATE m_user SET flg_special = (id IN (1, 2)) WHERE flg_special IS DISTINCT FROM (id IN (1, 2))');
       await _ensureInitialAdministrator(conn);
       await conn.execute('''
         CREATE TABLE IF NOT EXISTS t_auth_code (
@@ -88,6 +103,7 @@ class Auth {
           PRIMARY KEY (purpose, mailaddress)
         )
       ''');
+      await AuthEmailCode.ensure(conn);
       _schemaReady = true;
       done.complete();
     } catch (e, st) {
@@ -97,14 +113,17 @@ class Auth {
     }
   }
 
-  static Future<void> _ensureInitialAdministrator(Connection conn) => conn.execute(
-    'UPDATE m_user SET flg_admin = TRUE WHERE id = 1 AND COALESCE(flg_admin, FALSE) = FALSE',
-  );
+  static Future<void> _ensureInitialAdministrator(Connection conn) =>
+      conn.execute(
+        'UPDATE m_user SET flg_admin = TRUE WHERE id = 1 AND COALESCE(flg_admin, FALSE) = FALSE',
+      );
 
-  static Future<Response> _withAuthDb(Future<Response> Function(Connection conn) fn) async {
+  static Future<Response> _withAuthDb(
+      Future<Response> Function(Connection conn) fn,
+      {Duration timeout = const Duration(seconds: 12)}) async {
     final work = Postgres.withConnection(fn, urgent: true);
     try {
-      return await work.timeout(const Duration(seconds: 12));
+      return await work.timeout(timeout);
     } on TimeoutException {
       unawaited(work.catchError((_) => _json(503, {
             'ok': false,
@@ -143,14 +162,16 @@ class Auth {
     return base64Url.encode(bytes).replaceAll('=', '');
   }
 
-  static bool _looksHashed(String stored) => stored.length == 64 && RegExp(r'^[0-9a-f]+$').hasMatch(stored);
+  static bool _looksHashed(String stored) =>
+      stored.length == 64 && RegExp(r'^[0-9a-f]+$').hasMatch(stored);
 
   static String _encodePassword(String password) {
     final salt = _newSalt();
     return 'sha256:$salt:${hashPassword(password, salt)}';
   }
 
-  static Future<bool> _passwordMatches(Connection conn, int userId, String stored, String input) async {
+  static Future<bool> _passwordMatches(
+      Connection conn, int userId, String stored, String input) async {
     if (stored.startsWith('sha256:')) {
       final parts = stored.split(':');
       if (parts.length != 3) return false;
@@ -213,7 +234,8 @@ class Auth {
 
   static Future<String> _createSession(Connection conn, int userId) async {
     final token = _newToken();
-    final expire = DateTime.now().toUtc().add(const Duration(days: sessionDays));
+    final expire =
+        DateTime.now().toUtc().add(const Duration(days: sessionDays));
     await conn.execute(
       '''
         INSERT INTO t_user_session (token, id_user, expire_at)
@@ -224,7 +246,8 @@ class Auth {
     return token;
   }
 
-  static Future<Map<String, dynamic>?> _userById(Connection conn, int id) async {
+  static Future<Map<String, dynamic>?> _userById(
+      Connection conn, int id) async {
     final rows = await conn.execute(
       '$_userSelect WHERE u.id = \$1::int AND COALESCE(u.flg_delete, FALSE) = FALSE LIMIT 1',
       parameters: [id],
@@ -233,7 +256,8 @@ class Auth {
     return rows.first.toColumnMap();
   }
 
-  static Future<int?> _requireUserId(Connection conn, Request request, {bool readOnly = false}) async {
+  static Future<int?> _requireUserId(Connection conn, Request request,
+      {bool readOnly = false}) async {
     final token = _bearer(request);
     if (token == null) return null;
     if (!readOnly) await ensureSchema(conn);
@@ -264,110 +288,52 @@ class Auth {
     );
     if (rows.isEmpty) return null;
     final flag = rows.first.toColumnMap()['flg_admin'];
-    final ok = flag == true || '$flag'.trim().toLowerCase() == 'true' || '$flag' == 't';
+    final ok = flag == true ||
+        '$flag'.trim().toLowerCase() == 'true' ||
+        '$flag' == 't';
     return ok ? userId : null;
   }
 
-  static Future<int?> userIdOf(Connection conn, Request request) => _requireUserId(conn, request);
+  static Future<int?> userIdOf(Connection conn, Request request) =>
+      _requireUserId(conn, request);
 
   /// 初期表示では認証スキーマの作成や更新を行わない。
-  static Future<int?> readOnlyUserIdOf(Connection conn, Request request) => _requireUserId(conn, request, readOnly: true);
+  static Future<int?> readOnlyUserIdOf(Connection conn, Request request) =>
+      _requireUserId(conn, request, readOnly: true);
 
   /// 未ログインの公開ページで、認証用の接続やスキーマ確認を待たない。
   static bool hasSessionToken(Request request) => _bearer(request) != null;
 
-  static const _codeTtl = Duration(minutes: 15);
+  static bool _validVerificationMail(String mail) =>
+      mail.length <= 200 &&
+      RegExp(r'^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$').hasMatch(mail);
 
-  static String _newCode() {
-    final n = Random.secure().nextInt(1000000);
-    return n.toString().padLeft(6, '0');
-  }
-
-  static DateTime _asUtc(dynamic value) {
-    if (value is DateTime) return value.toUtc();
-    return DateTime.parse('$value').toUtc();
-  }
-
-  static Future<void> _saveCode(
-    Connection conn, {
-    required String purpose,
-    required String mail,
-    required String code,
-    required String payload,
-  }) async {
-    final expire = DateTime.now().toUtc().add(_codeTtl).toIso8601String();
-    await conn.execute(
-      '''
-        INSERT INTO t_auth_code (purpose, mailaddress, code, payload, expire_at)
-        VALUES (\$1::text, \$2::text, \$3::text, \$4::text, \$5::timestamptz)
-        ON CONFLICT (purpose, mailaddress) DO UPDATE SET
-          code = EXCLUDED.code,
-          payload = EXCLUDED.payload,
-          expire_at = EXCLUDED.expire_at
-      ''',
-      parameters: [purpose, mail, code, payload, expire],
-    );
-  }
-
-  static Future<Map<String, dynamic>?> _loadCode(Connection conn, String purpose, String mail) async {
-    final rows = await conn.execute(
-      '''
-        SELECT code, payload, expire_at
-        FROM t_auth_code
-        WHERE purpose = \$1::text AND lower(mailaddress) = lower(\$2::text)
-        LIMIT 1
-      ''',
-      parameters: [purpose, mail],
-    );
-    if (rows.isEmpty) return null;
-    return rows.first.toColumnMap();
-  }
-
-  static Future<void> _deleteCode(Connection conn, String purpose, String mail) async {
-    await conn.execute(
-      'DELETE FROM t_auth_code WHERE purpose = \$1::text AND lower(mailaddress) = lower(\$2::text)',
-      parameters: [purpose, mail],
-    );
-  }
-
-  static Future<String?> _sendCode(String mail, String subject, String lead, String code) async {
-    try {
-      await sendOutboundMail(
-        to: mail,
-        subject: subject,
-        text: '$lead\n\n認証コード: $code\n\nこのコードは15分間有効です。',
-      );
-      return null;
-    } catch (_) {
-      return '認証メールを送れませんでした。しばらくしてから再度お試しください';
-    }
-  }
-
-  static String? _codeError(Map<String, dynamic>? row, String input) {
-    if (row == null) return '認証コードを送ってから入力してください';
-    if (!_asUtc(row['expire_at']).isAfter(DateTime.now().toUtc())) {
-      return '認証コードの期限が切れています。もう一度送ってください';
-    }
-    if ('${row['code']}'.trim() != input.trim()) return '認証コードが違います';
-    return null;
+  static bool _pendingPasswordMatches(String stored, String input) {
+    final parts = stored.split(':');
+    return parts.length == 3 &&
+        parts[0] == 'sha256' &&
+        hashPassword(input, parts[1]) == parts[2];
   }
 
   static Future<Response> register(Request request) async {
     return _withAuthDb((conn) async {
       await ensureSchema(conn);
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
       final mail = '${body['mailaddress'] ?? ''}'.trim().toLowerCase();
       final password = '${body['password'] ?? ''}';
-      final handle = _normalizeHandle('${body['name_handle'] ?? body['user_id'] ?? ''}');
+      final handle =
+          _normalizeHandle('${body['name_handle'] ?? body['user_id'] ?? ''}');
       final nameLast = '${body['name_last'] ?? ''}'.trim();
-      if (mail.isEmpty || !mail.contains('@')) {
+      if (!_validVerificationMail(mail)) {
         return _json(400, {'ok': false, 'error': 'メールアドレスを入力してください'});
       }
       if (handle.isEmpty) {
         return _json(400, {'ok': false, 'error': 'ユーザーIDを入力してください'});
       }
       if (!RegExp(r'^[A-Za-z0-9_.-]{3,40}$').hasMatch(handle)) {
-        return _json(400, {'ok': false, 'error': 'ユーザーIDは半角英数字と _ . - の3〜40文字です'});
+        return _json(
+            400, {'ok': false, 'error': 'ユーザーIDは半角英数字と _ . - の3〜40文字です'});
       }
       if (password.length < 4) {
         return _json(400, {'ok': false, 'error': 'パスワードは4文字以上にしてください'});
@@ -401,42 +367,61 @@ class Auth {
       final display = nameLast.isNotEmpty ? nameLast : handle;
       final code = '${body['code'] ?? ''}'.trim();
       if (code.isEmpty) {
-        final sent = _newCode();
-        await _saveCode(
-          conn,
-          purpose: 'register',
-          mail: mail,
-          code: sent,
-          payload: jsonEncode({'handle': handle, 'display': display, 'password': hashed, 'color': color}),
-        );
-        final mailErr = await _sendCode(mail, 'YakyuuJapan ユーザー登録の認証コード', 'ユーザー登録の認証コードです。', sent);
-        if (mailErr != null) {
-          await _deleteCode(conn, 'register', mail);
-          return _json(503, {'ok': false, 'error': mailErr});
-        }
+        final error = await AuthEmailCode.issue(conn,
+            purpose: 'register',
+            mail: mail,
+            payload: {
+              'handle': handle,
+              'display': display,
+              'password': hashed,
+              'color': color
+            },
+            subject: 'YakyuuJapan ユーザー登録の認証コード',
+            lead: 'ユーザー登録を完了するための認証コードです。');
+        if (error != null)
+          return _json(
+              error.contains('60秒') ? 429 : 503, {'ok': false, 'error': error});
         return _json(200, {'ok': true, 'need_code': true});
       }
-      final pending = await _loadCode(conn, 'register', mail);
-      final codeErr = _codeError(pending, code);
-      if (codeErr != null) return _json(400, {'ok': false, 'error': codeErr});
-      final saved = jsonDecode('${pending!['payload']}') as Map<String, dynamic>;
-      final savedHandle = '${saved['handle'] ?? ''}';
-      final savedDisplay = '${saved['display'] ?? savedHandle}';
-      final savedPassword = '${saved['password'] ?? ''}';
-      final savedColor = '${saved['color'] ?? _colors.first}';
-      if (savedHandle != handle) {
-        return _json(400, {'ok': false, 'error': '認証コードを送った内容と違います。もう一度送ってください'});
-      }
-      final inserted = await conn.execute(
-        '''
-          INSERT INTO m_user (name_last, name_first, name_handle, nickname, mailaddress, password, code_color, flg_delete, crtat, updat)
-          VALUES (\$1::text, ''::text, \$2::text, \$1::text, \$3::text, \$4::text, \$5::text, FALSE, NOW(), NOW())
-          RETURNING id
-        ''',
-        parameters: [savedDisplay, savedHandle, mail, savedPassword, savedColor],
-      );
-      await _deleteCode(conn, 'register', mail);
-      final id = inserted.first.toColumnMap()['id'] as int;
+      final verified = await conn.runTx((tx) async {
+        for (final key in [
+          'register-mail:$mail',
+          'register-handle:${handle.toLowerCase()}'
+        ]..sort()) {
+          await tx.execute('SELECT pg_advisory_xact_lock(hashtext(\$1))',
+              parameters: [key]);
+        }
+        final duplicate = await tx.execute(
+            '''SELECT id FROM m_user WHERE NOT COALESCE(flg_delete,FALSE)
+          AND (lower(mailaddress)=\$1 OR lower(name_handle)=lower(\$2)) LIMIT 1''',
+            parameters: [mail, handle]);
+        if (duplicate.isNotEmpty)
+          return (id: null, error: 'メールアドレスまたはユーザーIDは既に使われています');
+        final checked = await AuthEmailCode.consume(tx,
+            purpose: 'register',
+            mail: mail,
+            code: code,
+            binding: (saved) =>
+                saved['handle'] == handle &&
+                saved['display'] == display &&
+                _pendingPasswordMatches('${saved['password']}', password));
+        if (checked.error != null) return (id: null, error: checked.error);
+        final saved = checked.payload!;
+        final inserted = await tx.execute('''
+          INSERT INTO m_user(name_last,name_first,name_handle,nickname,mailaddress,password,code_color,flg_delete,crtat,updat)
+          VALUES(\$1,'',\$2,\$1,\$3,\$4,\$5,FALSE,NOW(),NOW()) RETURNING id
+        ''', parameters: [
+          saved['display'],
+          saved['handle'],
+          mail,
+          saved['password'],
+          saved['color']
+        ]);
+        return (id: inserted.first.toColumnMap()['id'] as int?, error: null);
+      });
+      if (verified.error != null)
+        return _json(400, {'ok': false, 'error': verified.error});
+      final id = verified.id!;
       final user = await _userById(conn, id);
       final token = await _createSession(conn, id);
       return _json(200, {
@@ -445,18 +430,22 @@ class Auth {
         'expire_days': sessionDays,
         'user': _publicUser(user!),
       });
-    });
+    }, timeout: const Duration(seconds: 75));
   }
 
   static Future<Response> login(Request request) async {
     return _withAuthDb((conn) async {
       await ensureSchema(conn);
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
-      final rawLogin = '${body['login'] ?? body['mailaddress'] ?? body['name_handle'] ?? ''}'.trim();
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final rawLogin =
+          '${body['login'] ?? body['mailaddress'] ?? body['name_handle'] ?? ''}'
+              .trim();
       final password = '${body['password'] ?? ''}';
       final key = _normalizeHandle(rawLogin);
       if (key.isEmpty || password.isEmpty) {
-        return _json(400, {'ok': false, 'error': 'メールアドレスまたはユーザーIDとパスワードを入力してください'});
+        return _json(
+            400, {'ok': false, 'error': 'メールアドレスまたはユーザーIDとパスワードを入力してください'});
       }
       final rows = await conn.execute(
         '''
@@ -473,13 +462,16 @@ class Auth {
         parameters: [key],
       );
       if (rows.isEmpty) {
-        return _json(401, {'ok': false, 'error': 'メールアドレス／ユーザーIDまたはパスワードが違います'});
+        return _json(
+            401, {'ok': false, 'error': 'メールアドレス／ユーザーIDまたはパスワードが違います'});
       }
       final row = rows.first.toColumnMap();
       final userId = row['id'] as int;
-      final ok = await _passwordMatches(conn, userId, '${row['password'] ?? ''}', password);
+      final ok = await _passwordMatches(
+          conn, userId, '${row['password'] ?? ''}', password);
       if (!ok) {
-        return _json(401, {'ok': false, 'error': 'メールアドレス／ユーザーIDまたはパスワードが違います'});
+        return _json(
+            401, {'ok': false, 'error': 'メールアドレス／ユーザーIDまたはパスワードが違います'});
       }
       final user = await _userById(conn, userId);
       final token = await _createSession(conn, userId);
@@ -507,7 +499,8 @@ class Auth {
       await ensureSchema(conn);
       final token = _bearer(request);
       if (token != null) {
-        await conn.execute('DELETE FROM t_user_session WHERE token = \$1::text', parameters: [token]);
+        await conn.execute('DELETE FROM t_user_session WHERE token = \$1::text',
+            parameters: [token]);
       }
       return _json(200, {'ok': true});
     });
@@ -517,7 +510,8 @@ class Auth {
     return _withAuthDb((conn) async {
       final userId = await _requireUserId(conn, request);
       if (userId == null) return _json(401, {'ok': false, 'error': '未ログイン'});
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
       final current = '${body['current_password'] ?? ''}';
       final next = '${body['new_password'] ?? ''}';
       if (current.isEmpty || next.isEmpty) {
@@ -530,60 +524,87 @@ class Auth {
         'SELECT password, mailaddress FROM m_user WHERE id = \$1::int LIMIT 1',
         parameters: [userId],
       );
-      if (rows.isEmpty) return _json(404, {'ok': false, 'error': 'ユーザーが見つかりません'});
+      if (rows.isEmpty)
+        return _json(404, {'ok': false, 'error': 'ユーザーが見つかりません'});
       final storedRow = rows.first.toColumnMap();
       final mail = '${storedRow['mailaddress'] ?? ''}'.trim().toLowerCase();
-      if (!mail.contains('@')) {
+      if (!_validVerificationMail(mail)) {
         return _json(400, {'ok': false, 'error': 'メールアドレスが登録されていないため認証できません'});
       }
       final code = '${body['code'] ?? ''}'.trim();
+      final session =
+          sha256.convert(utf8.encode(_bearer(request) ?? '')).toString();
       if (code.isEmpty) {
         final stored = '${storedRow['password'] ?? ''}';
         final ok = await _passwordMatches(conn, userId, stored, current);
         if (!ok) {
           return _json(401, {'ok': false, 'error': '現在のパスワードが違います'});
         }
-        final sent = _newCode();
-        await _saveCode(
-          conn,
-          purpose: 'password',
-          mail: mail,
-          code: sent,
-          payload: jsonEncode({'user_id': userId, 'password': _encodePassword(next)}),
-        );
-        final mailErr = await _sendCode(mail, 'YakyuuJapan パスワード変更の認証コード', 'パスワード変更の認証コードです。', sent);
-        if (mailErr != null) {
-          await _deleteCode(conn, 'password', mail);
-          return _json(503, {'ok': false, 'error': mailErr});
-        }
+        final currentRows = await conn.execute(
+            'SELECT password FROM m_user WHERE id=\$1',
+            parameters: [userId]);
+        final verifiedCurrent = '${currentRows.first[0]}';
+        final error = await AuthEmailCode.issue(conn,
+            purpose: 'password',
+            mail: mail,
+            payload: {
+              'user_id': userId,
+              'password': _encodePassword(next),
+              'previous_password': verifiedCurrent,
+              'session': session
+            },
+            subject: 'YakyuuJapan パスワード変更の認証コード',
+            lead: 'パスワード変更を完了するための認証コードです。');
+        if (error != null)
+          return _json(
+              error.contains('60秒') ? 429 : 503, {'ok': false, 'error': error});
         return _json(200, {'ok': true, 'need_code': true});
       }
-      final pending = await _loadCode(conn, 'password', mail);
-      final codeErr = _codeError(pending, code);
-      if (codeErr != null) return _json(400, {'ok': false, 'error': codeErr});
-      final saved = jsonDecode('${pending!['payload']}') as Map<String, dynamic>;
-      if ('${saved['user_id']}' != '$userId') {
-        return _json(400, {'ok': false, 'error': '認証コードが無効です。もう一度送ってください'});
-      }
-      await conn.execute(
-        'UPDATE m_user SET password = \$1::text, updat = NOW() WHERE id = \$2::int',
-        parameters: ['${saved['password'] ?? ''}', userId],
-      );
-      await _deleteCode(conn, 'password', mail);
+      final error = await conn.runTx((tx) async {
+        final latest = await tx.execute(
+            'SELECT password,mailaddress FROM m_user WHERE id=\$1 FOR UPDATE',
+            parameters: [userId]);
+        if (latest.isEmpty) return 'ユーザーが見つかりません';
+        if ('${latest.first[1]}'.trim().toLowerCase() != mail)
+          return 'メールアドレスが変更されています。コードを再送してください';
+        final checked = await AuthEmailCode.consume(tx,
+            purpose: 'password',
+            mail: mail,
+            code: code,
+            binding: (saved) =>
+                saved['user_id'] == userId &&
+                saved['session'] == session &&
+                saved['previous_password'] == latest.first[0] &&
+                _pendingPasswordMatches('${saved['password']}', next) &&
+                _pendingPasswordMatches(
+                    '${saved['previous_password']}', current));
+        if (checked.error != null) return checked.error;
+        await tx.execute(
+            'UPDATE m_user SET password=\$1,updat=NOW() WHERE id=\$2',
+            parameters: [checked.payload!['password'], userId]);
+        await tx.execute(
+            'DELETE FROM t_user_session WHERE id_user=\$1 AND token<>\$2',
+            parameters: [userId, _bearer(request)]);
+        return null;
+      });
+      if (error != null) return _json(400, {'ok': false, 'error': error});
       return _json(200, {'ok': true});
-    });
+    }, timeout: const Duration(seconds: 75));
   }
 
   static Future<Response> updateResidence(Request request) async {
     return _withAuthDb((conn) async {
       final userId = await _requireUserId(conn, request);
       if (userId == null) return _json(401, {'ok': false, 'error': '未ログイン'});
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
       final prefecture = body['residence_prefecture'];
       if (!japanRegions.values.expand((v) => v).contains(prefecture)) {
         return _json(400, {'ok': false, 'error': '都道府県を選択してください'});
       }
-      await conn.execute(r'UPDATE m_user SET residence_prefecture=$1, updat=NOW() WHERE id=$2', parameters: [prefecture, userId]);
+      await conn.execute(
+          r'UPDATE m_user SET residence_prefecture=$1, updat=NOW() WHERE id=$2',
+          parameters: [prefecture, userId]);
       return _json(200, {'ok': true, 'residence_prefecture': prefecture});
     });
   }
@@ -592,7 +613,8 @@ class Auth {
     return _withAuthDb((conn) async {
       final userId = await _requireUserId(conn, request);
       if (userId == null) return _json(401, {'ok': false, 'error': '未ログイン'});
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
       // 画面上の「ニックネーム」は name_last に保存
       final nameLast = '${body['name_last'] ?? body['nickname'] ?? ''}'.trim();
       final mail = '${body['mailaddress'] ?? ''}'.trim().toLowerCase();
@@ -601,7 +623,7 @@ class Auth {
       if (nameLast.isEmpty) {
         return _json(400, {'ok': false, 'error': 'ニックネームを入力してください'});
       }
-      if (mail.isEmpty || !mail.contains('@')) {
+      if (!_validVerificationMail(mail)) {
         return _json(400, {'ok': false, 'error': 'メールアドレスを入力してください'});
       }
       final dup = await conn.execute(
@@ -618,11 +640,15 @@ class Auth {
         return _json(409, {'ok': false, 'error': 'このメールアドレスは既に使われています'});
       }
       if (teamFav != null) {
-        final t = await conn.execute('SELECT id FROM m_team WHERE id = \$1::int LIMIT 1', parameters: [teamFav]);
+        final t = await conn.execute(
+            'SELECT id FROM m_team WHERE id = \$1::int LIMIT 1',
+            parameters: [teamFav]);
         if (t.isEmpty) return _json(400, {'ok': false, 'error': '押しのチームが不正です'});
       }
       if (playerFav != null) {
-        final p = await conn.execute('SELECT id FROM m_player WHERE id = \$1::int LIMIT 1', parameters: [playerFav]);
+        final p = await conn.execute(
+            'SELECT id FROM m_player WHERE id = \$1::int LIMIT 1',
+            parameters: [playerFav]);
         if (p.isEmpty) return _json(400, {'ok': false, 'error': '押しの選手が不正です'});
       }
       await conn.execute(
@@ -636,7 +662,16 @@ class Auth {
             updat = NOW()
           WHERE id = \$5::int
         ''',
-        parameters: [nameLast, mail, teamFav, playerFav, userId, body.containsKey('favorite_high_school') ? '${body['favorite_high_school']}'.trim() : null],
+        parameters: [
+          nameLast,
+          mail,
+          teamFav,
+          playerFav,
+          userId,
+          body.containsKey('favorite_high_school')
+              ? '${body['favorite_high_school']}'.trim()
+              : null
+        ],
       );
       final user = await _userById(conn, userId);
       return _json(200, {'ok': true, 'user': _publicUser(user!)});
@@ -647,7 +682,8 @@ class Auth {
     return _withAuthDb((conn) async {
       final userId = await _requireUserId(conn, request);
       if (userId == null) return _json(401, {'ok': false, 'error': '未ログイン'});
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
       final target = '${body['target'] ?? ''}'.trim().toLowerCase();
       if (target != 'news' && target != 'event') {
         return _json(400, {'ok': false, 'error': 'target は news または event です'});
@@ -672,9 +708,12 @@ class Auth {
     return _withAuthDb((conn) async {
       final userId = await _requireUserId(conn, request);
       if (userId == null) return _json(401, {'ok': false, 'error': '未ログイン'});
-      final body = jsonDecode(await request.readAsString()) as Map<String, dynamic>;
-      final news = body['flg_notify_news'] == true || '${body['flg_notify_news']}' == 'true';
-      final event = body['flg_notify_event'] == true || '${body['flg_notify_event']}' == 'true';
+      final body =
+          jsonDecode(await request.readAsString()) as Map<String, dynamic>;
+      final news = body['flg_notify_news'] == true ||
+          '${body['flg_notify_news']}' == 'true';
+      final event = body['flg_notify_event'] == true ||
+          '${body['flg_notify_event']}' == 'true';
       await conn.execute(
         '''
           UPDATE m_user SET
@@ -705,7 +744,9 @@ class Auth {
         for (final r in rows)
           {
             'id': r.toColumnMap()['id'],
-            'name': r.toColumnMap()['name_short'] ?? r.toColumnMap()['name_shortest'] ?? '',
+            'name': r.toColumnMap()['name_short'] ??
+                r.toColumnMap()['name_shortest'] ??
+                '',
             'name_shortest': r.toColumnMap()['name_shortest'] ?? '',
             'id_league': r.toColumnMap()['id_league'],
             'name_league': r.toColumnMap()['name_league'] ?? '',
@@ -756,7 +797,9 @@ class Auth {
   }
 
   static String? _bearer(Request request) {
-    final h = request.headers['authorization'] ?? request.headers['Authorization'] ?? '';
+    final h = request.headers['authorization'] ??
+        request.headers['Authorization'] ??
+        '';
     if (h.toLowerCase().startsWith('bearer ')) {
       final t = h.substring(7).trim();
       if (t.isNotEmpty) return t;

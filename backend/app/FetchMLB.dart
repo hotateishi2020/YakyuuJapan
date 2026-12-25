@@ -1,3 +1,4 @@
+import 'TodayGameSeason.dart';
 import 'PlayerIdentity.dart';
 import 'MlbScheduleReconcile.dart';
 import 'package:html/dom.dart';
@@ -634,6 +635,10 @@ class FetchMLB {
   static Future<bool> refreshToday() async {
     var keep = true;
     await Postgres.withConnection((conn) async {
+      if (await pauseTodayGames(conn, 'mlb')) {
+        keep = false;
+        return;
+      }
       await FetchURL.ensureGameDetailsVelo(conn);
       await FetchURL.ensureAppColumns(conn);
       try {
@@ -708,6 +713,10 @@ class FetchMLB {
     bool nearDaysOnly = false,
     Set<String>? reloadedDates,
   }) async {
+    final todayPaused = await pauseTodayGames(conn, 'mlb');
+    if (!futureOnly && !nearDaysOnly && todayPaused) {
+      return Response.ok('offseason', headers: {'x-offseason': '1'});
+    }
     GameFetchSchedule.armFutureWatch('mlb', refreshFutureIfChanged);
     await FetchURL.ensureGameDetailsVelo(conn);
     await FetchURL.ensureAppColumns(conn);
@@ -729,6 +738,7 @@ class FetchMLB {
     for (final date in dates) {
       final formatted = formatter.format(date);
       final isToday = formatted == todayKey;
+      if (isToday && todayPaused) continue;
       var lockedToday = false;
       if (isToday && !todayOnly) {
         if (GameFetchSchedule.isTodayBusy('mlb')) {
@@ -1152,6 +1162,7 @@ class FetchMLB {
 
   static String mlbGameCode(String sectionTitle, int homeLeague, int awayLeague) {
     final title = sectionTitle.replaceAll(RegExp(r'\s+'), '');
+    if (title.contains('オープン') || title.contains('スプリング') || title.toLowerCase().contains('spring')) return 'OP';
     if (title.contains('ワールドシリーズ') || title.contains('WS')) return 'WS';
     if (title.contains('優勝決定') || title.contains('リーグチャンピオン') || title.contains('LCS')) {
       if (title.contains('ナショナル') || title.contains('ナ・') || title.contains('NL')) return 'NLCS';

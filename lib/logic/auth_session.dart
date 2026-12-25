@@ -388,7 +388,7 @@ class AuthSession extends ChangeNotifier {
               'code': code,
             }),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 90));
       final map = jsonDecode(res.body) as Map<String, dynamic>;
       if (res.statusCode != 200 || map['ok'] != true) {
         return (error: '${map['error'] ?? '登録に失敗しました'}', codeSent: false);
@@ -432,7 +432,7 @@ class AuthSession extends ChangeNotifier {
               'code': code,
             }),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 90));
       final map = jsonDecode(res.body) as Map<String, dynamic>;
       if (res.statusCode != 200 || map['ok'] != true) {
         return (error: '${map['error'] ?? 'パスワード変更に失敗しました'}', codeSent: false);

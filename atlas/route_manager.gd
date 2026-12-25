@@ -23,7 +23,7 @@ static func position(leg: Dictionary, fraction: float) -> Vector2:
 		var v := globe(leg.path[0]).slerp(globe(leg.path[1]), fraction)
 		return Vector2(rad_to_deg(atan2(v.z,v.x)), rad_to_deg(asin(clampf(v.y,-1,1))))
 	var distance: float = leg.lengths.back() * fraction
-	for i in range(1,leg.points.size()):
+	for i in range(maxi(1,leg.lengths.bsearch(distance)),leg.points.size()):
 		if distance <= leg.lengths[i]:
 			var t := inverse_lerp(leg.lengths[i-1],leg.lengths[i],distance)
 			return leg.points[i-1].lerp(leg.points[i],t)

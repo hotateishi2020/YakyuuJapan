@@ -1,8 +1,73 @@
 extends Control
 signal selected(name: String)
-const COLORS = [Color("50e5c1"),Color("ffc56c"),Color("ee9fcf")]
+const COLORS = [Color("50e5c1"),Color("ffc56c"),Color("ee9fcf"),Color("65caff"),Color("ffbc53"),Color("ffd5ad"),Color("f6cf7d")]
+var portrait := preload("res://train_portrait.gd").new()
+var show_sim_dots := true
 var zoom := 1.0
-var center := Vector2.ZERO
+const HOME = Vector2(130.19,-33.17)
+var center := HOME
+var stations := {}
+var local_track := PackedVector2Array()
+var track := PackedVector2Array()
+const MIN_ZOOM = 0.24
+var network
+var connections := {}
+var highlight := -1
+var route_id := -1
+var track_hits := []
+var nearby := ""
+var route_click := Vector2.INF
+var candidates := []
+var rails := Node2D.new()
+const AREAS = {
+	"福岡":[130.65,33.59,1.12,0.94],"佐賀":[130.14,33.3,1.05,0.84],
+	"長崎":[129.94,33.03,1.35,1.58],"熊本":[130.79,32.59,1.33,1.62],
+	"大分":[131.4,33.23,1.46,1.42],"宮崎":[131.26,32.12,1.48,2.0],
+	"鹿児島":[130.59,31.66,1.56,1.52]
+}
+
+func frame_area(point: Vector2, span: Vector2):
+	if size.x<=0 or size.y<=0:
+		return
+	center = Vector2(point.x,-point.y)
+	zoom = clampf(minf(size.x/span.x,size.y/span.y)/minf(size.x/1.15,size.y/1.02),MIN_ZOOM,64)
+	refresh_map()
+
+func show_prefecture(key: String):
+	var a = AREAS[key]
+	route_id = -1
+	highlight = -1
+	frame_area(Vector2(a[0],a[1]),Vector2(a[2],a[3]))
+
+func show_line(index: int):
+	route_id = -1
+	highlight = index
+	if index<0:
+		refresh_map()
+		return
+	var box: Rect2 = network.lines[index].bounds
+	frame_area(box.get_center(),(box.size*1.18).max(Vector2(0.015,0.015)))
+
+
+func overview():
+	route_id = -1
+	highlight = -1
+	frame_area(Vector2(130.78,32.56),Vector2(3.65,3.45))
+
+func local_view():
+	route_id = -1
+	highlight = -1
+	center = Vector2(130.29,-33.23)
+	zoom = minf(size.x/0.49,size.y/0.335)/minf(size.x/1.15,size.y/1.02)
+	refresh_map()
+
+func reset_view():
+	route_id = -1
+	highlight = -1
+	zoom = 1
+	center = HOME
+	refresh_map()
+
 var background := Node2D.new()
 var polygons := []
 var states := []
@@ -10,61 +75,109 @@ var hits := []
 var focus := ""
 var down := Vector2.ZERO
 var dragging := false
+var panel_rect := Rect2()
+var panel_pos := Vector2(-1,-1)
+var panel_drag := false
+var panel_grab := Vector2.ZERO
+var preview := ""
+var panel_name := ""
+
+func keep_inside(pos: Vector2, box: Vector2) -> Vector2:
+	return pos.clamp(Vector2(4,4),size-box-Vector2(4,4))
+
+var cursor_at := Vector2(-100,-100)
 
 func _ready():
 	clip_contents = true
+	mouse_exited.connect(func():
+		cursor_at = Vector2(-100,-100)
+		if not panel_drag:
+			preview = ""
+		queue_redraw())
 	background.show_behind_parent = true
 	add_child(background)
 	background.draw.connect(draw_land)
+	rails.show_behind_parent = true
+	add_child(rails)
+	rails.draw.connect(draw_tracks)
 	resized.connect(refresh_map)
 	refresh_map()
 
 func unit() -> float:
-	return minf(size.x/360,size.y/180)*zoom
+	return minf(size.x/1.15,size.y/1.02)*zoom
 
 func project(point: Vector2) -> Vector2:
 	return (Vector2(point.x,-point.y)-center)*unit()+size/2
 
 func refresh_map():
-	var limit := (Vector2(180,90)-size/(2*unit())).max(Vector2.ZERO)
-	center = center.clamp(-limit,limit)
+	if not is_node_ready() or unit() <= 0:
+		return
+	var limit := Vector2(2.3,2.5)
+	center = center.clamp(HOME-limit,HOME+limit)
 	background.position = size/2-center*unit()
 	background.scale = Vector2.ONE*unit()
-	background.queue_redraw()
+	rails.queue_redraw()
 	queue_redraw()
 
 func draw_land():
-	var step := 30 if zoom < 3 else 5
-	for x in range(-180,181,step):
+	var step := 1
+	for x in range(128,133,step):
 		background.draw_line(Vector2(x,-90),Vector2(x,90),Color("183044"),-1)
-	for y in range(-90,91,step):
+	for y in range(-35,-30,step):
 		background.draw_line(Vector2(-180,y),Vector2(180,y),Color("183044"),-1)
+	background.draw_set_transform(HOME,0,Vector2.ONE/1000)
 	for ring in polygons:
+		ring = Transform2D(0,-HOME).scaled(Vector2.ONE*1000) * ring
+		if ring[0] == ring[-1]:
+			ring.resize(ring.size()-1)
 		background.draw_colored_polygon(ring,Color("245062"))
 		background.draw_polyline(ring,Color("387184"),-1)
 
 func _gui_input(event):
+	if event is InputEventMouse:
+		cursor_at = event.position
+		queue_redraw()
+	if panel_drag:
+		if event is InputEventMouseMotion:
+			panel_pos = keep_inside(event.position-panel_grab,panel_rect.size)
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			panel_drag = false
+		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed and panel_rect.has_point(event.position):
+				if route_id>=0 and event.position.x>panel_rect.end.x-38 and event.position.y<panel_rect.position.y+40:
+					route_id = -1
+					rails.queue_redraw()
+					panel_rect = Rect2()
+					return
+				panel_drag = true
+				panel_grab = event.position-panel_rect.position
+				if route_id>=0:
+					return
+				focus = panel_name
+				selected.emit(focus)
+				return
 			if event.pressed:
 				down = event.position
 				dragging = true
 			elif dragging:
 				dragging = false
 				if down.distance_to(event.position)<5:
-					var best := 16.0
-					focus = ""
-					for hit in hits:
-						var d: float = event.position.distance_to(hit.pixel)
-						if d < best:
-							best = d
-							focus = hit.name
+					preview = ""
+					var hit := pick(event.position)
+					focus = hit.name if hit else ""
+					if hit:
+						route_id = -1
+					else:
+						select_route(event.position)
+					rails.queue_redraw()
 					selected.emit(focus)
 					queue_redraw()
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			var cursor: Vector2 = event.position-size/2
 			var anchor := center+cursor/unit()
-			zoom = clampf(zoom*(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8),1,64)
+			zoom = clampf(zoom*(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8),MIN_ZOOM,64)
 			center = anchor-cursor/unit()
 			refresh_map()
 	elif event is InputEventMouseMotion and dragging:
@@ -74,35 +187,307 @@ func _gui_input(event):
 		center += event.delta*12/unit()
 		refresh_map()
 	elif event is InputEventMagnifyGesture:
-		zoom = clampf(zoom*event.factor,1,64)
+		zoom = clampf(zoom*event.factor,MIN_ZOOM,64)
 		refresh_map()
+
+func draw_tracks():
+	if unit()<=0 or not is_finite(unit()):
+		return
+	var tr := Transform2D(Vector2(unit(),0),Vector2(0,-unit()),project(Vector2.ZERO))
+	var area := Rect2(center*Vector2(1,-1)-size/2/unit(),size/unit())
+	# 描画とクリック判定に同じ折れ線を使う。駅間補間用の別データは重ねない。
+	track_hits.clear()
+	var active := route_id if route_id>=0 else highlight
+	if network:
+		for i in network.lines.size():
+			var route = network.lines[i]
+			if not area.intersects(route.bounds):
+				continue
+			for part in route.pieces:
+				if not area.intersects(part.bounds):
+					continue
+				var points: PackedVector2Array = tr*part.poly
+				var bounds: Rect2 = tr*part.bounds
+				track_hits.append({"id":i,"points":points,"bounds":bounds.grow(7)})
+				rails.draw_polyline(points,route.color,1.65 if zoom<1 else 2.6,true)
+		if active>=0:
+			for piece in track_hits:
+				if piece.id==active:
+					rails.draw_polyline(piece.points,Color("091825"),6,true)
+					rails.draw_polyline(piece.points,network.lines[active].color,4,true)
+	var occupied := []
+	var named := {}
+	for i in stations:
+		if i>=21 and unit()<1450 and i!=32:
+			continue
+		if zoom < 0.75 and i not in [0,3,4,6,10,15,16,17,18,19,20]:
+			continue
+		var a = stations[i].xy
+		var p := project(Vector2(a[0],a[1]))
+		rails.draw_circle(p,6,Color("0b1c30"))
+		rails.draw_circle(p,3.5,Color.WHITE)
+		var offset := Vector2(12,6)
+		if i in [3,4,5,6]:
+			offset = Vector2(-20,-14)
+		if i == 3:
+			offset = Vector2(10,-9)
+		if i == 2:
+			offset = Vector2(12,13)
+		if i == 11:
+			offset = Vector2(11,12)
+		if i in [21,23,25,27,29,30,31,32]:
+			offset = Vector2(10,18)
+		if i in [22,24,26,28]:
+			offset = Vector2(-15,-14)
+		if i == 10:
+			offset = Vector2(-46,6)
+		named[stations[i].name] = true
+		occupied.append(Rect2(p+offset-Vector2(3,18),Vector2(stations[i].name.length()*16+8,23)))
+		var font := ThemeDB.fallback_font
+		rails.draw_string_outline(font,p+offset,stations[i].name,HORIZONTAL_ALIGNMENT_LEFT,-1,15,5,Color("102333"))
+		rails.draw_string(font,p+offset,stations[i].name,HORIZONTAL_ALIGNMENT_LEFT,-1,15)
+
+
+	if not network:
+		return
+	var major := ["小倉","大分","別府","宮崎","延岡","都城","佐世保","唐津","八代","川内","阿蘇","久留米","日田","中津","枕崎","志布志","人吉","島原","諫早"]
+	for pass_id in 2:
+		for j in network.lines.size():
+			var line = network.lines[j]
+			if not area.intersects(line.bounds):
+				continue
+			for st in line.stations:
+				var priority: bool = j==active or st[0] in major
+				if priority != (pass_id==0) or (not priority and zoom<1.35):
+					continue
+				var p := tr*Vector2(st[1],st[2])
+				if not Rect2(Vector2.ZERO,size).has_point(p) or named.has(st[0]):
+					continue
+				rails.draw_circle(p,3 if priority else 2,Color("f8fcff"))
+				var box := Rect2(p+Vector2(5,-11),Vector2(14*st[0].length()+7,21))
+				if occupied.any(func(other): return other.intersects(box)):
+					continue
+				named[st[0]] = true
+				occupied.append(box)
+				rails.draw_string_outline(ThemeDB.fallback_font,p+Vector2(7,5),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,Color("061426"))
+				rails.draw_string(ThemeDB.fallback_font,p+Vector2(7,5),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+
+# 重なる線は最短距離を優先し、同じ場所の再クリックで切り替える。
+func select_route(at: Vector2):
+	var distances := {}
+	for piece in track_hits:
+		if not piece.bounds.has_point(at):
+			continue
+		var points: PackedVector2Array = piece.points
+		for i in range(1,points.size()):
+			var d := at.distance_squared_to(Geometry2D.get_closest_point_to_segment(at,points[i-1],points[i]))
+			if d<=49 and d<distances.get(piece.id,INF):
+				distances[piece.id] = d
+	if distances.is_empty():
+		route_id = -1
+		candidates.clear()
+		return
+	if route_id>=0 and at.distance_to(route_click)<4 and candidates.size()==distances.size() and candidates.all(func(id): return distances.has(id)):
+		route_id = candidates[(candidates.find(route_id)+1)%candidates.size()]
+	else:
+		candidates = distances.keys()
+		candidates.sort_custom(func(a,b): return distances[a]<distances[b])
+		route_id = candidates[0]
+	route_click = at
+	var best := INF
+	for st in network.lines[route_id].stations:
+		var d := project(Vector2(st[1],st[2])).distance_squared_to(at)
+		if d<best:
+			best = d
+			nearby = st[0]
+
+func route_popup():
+	var route = network.lines[route_id]
+	var rows := [
+		["事業者",route.operator],["区分",route.category],
+		["収録駅数","%d 駅・停留場" % route.stations.size()],
+		["クリック地点の最寄り",nearby],["参考車両",route.example],
+		["公表時刻","一部収録" if route.timed else "未収録（模擬のみ）"]]
+	var box := Vector2(374,256)
+	var origin := Vector2(size.x-box.x-14,14) if panel_pos.x<0 else keep_inside(panel_pos,box)
+	panel_rect = Rect2(origin,box)
+	panel_name = ""
+	var font := ThemeDB.fallback_font
+	draw_rect(panel_rect,Color("071827fa"))
+	draw_rect(panel_rect,route.color,false,1.5)
+	draw_rect(Rect2(origin+Vector2(15,15),Vector2(5,22)),route.color)
+	draw_string(font,origin+Vector2(30,33),route.title,HORIZONTAL_ALIGNMENT_LEFT,296,20,route.color)
+	for sign_y in [-1,1]:
+		draw_line(origin+Vector2(346,24-6*sign_y),origin+Vector2(358,24+6*sign_y),Color.WHITE,1.6,true)
+	for i in rows.size():
+		var pos := origin+Vector2(16,67+i*26)
+		draw_string(font,pos,rows[i][0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("9bb7cc"))
+		draw_string(font,pos+Vector2(150,0),rows[i][1],HORIZONTAL_ALIGNMENT_LEFT,-1,15)
+	draw_line(origin+Vector2(16,212),origin+Vector2(358,212),Color("345165"))
+	var note := "2022年度の路線データ　／　国土数値情報（加工）"
+	if candidates.size()>1:
+		note = "%d / %d　同じ地点を再クリックで路線切替" % [candidates.find(route_id)+1,candidates.size()]
+	draw_string(font,origin+Vector2(16,239),note,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("b3cddd"))
+
+func pick(at: Vector2) -> Dictionary:
+	var best := 10.0
+	var result := {}
+	for hit in hits:
+		for car in hit.cars:
+			var d := at.distance_to(car)
+			if d < best:
+				best = d
+				result = hit
+	return result
+
+# 編成中心から線形上を前後にたどる。始終端では接線方向へ延長する。
+func along(state: Dictionary, distance: float) -> Vector2:
+	var shape: PackedVector2Array = state.entity.shape
+	var p := project(state.point)
+	var step := 1 if distance >= 0 else -1
+	var index: int = state.segment + int(step > 0)
+	var left := absf(distance)
+	while index >= 0 and index < shape.size():
+		var q := project(shape[index])
+		var length := p.distance_to(q)
+		if length > left:
+			return p.move_toward(q,left)
+		left -= length
+		p = q
+		index += step
+	return p + project(shape[index-2*step]).direction_to(p)*left
+
+# 上面から見えるよう、側面の帯を屋根の縁に寄せた模式図。
+func paint_reference(spec: Dictionary, cab: bool, active: bool):
+	var style: String = spec.style
+	var body := Color(spec.body)
+	var stripe := Color(spec.stripe)
+	var accent := Color(spec.accent)
+	var glass := Color("102738")
+	var dual: bool = spec.cars==1
+	var taper: float = spec.nose*16 if cab else 0.0
+	var w := 4.2 if style=="needle" else 4.9
+	var rear := 1.3 if dual else 0.0
+	var hull := PackedVector2Array([
+		Vector2(-9+rear,-w),Vector2(9-taper,-w),Vector2(9-taper*0.32,-w*0.65),
+		Vector2(9,-1.1),Vector2(9,1.1),Vector2(9-taper*0.32,w*0.65),
+		Vector2(9-taper,w),Vector2(-9+rear,w),Vector2(-9,w-rear),
+		Vector2(-9,rear-w),Vector2(-9+rear,-w)])
+	draw_polyline(hull,Color("ffcf67") if active else Color("071722"),2.1,true)
+	draw_colored_polygon(hull,body)
+	for side in [-1,1]:
+		var y: float = side*(w-1.05)
+		draw_line(Vector2(-8,y),Vector2(8.5-taper,y),stripe,1.95,true)
+		draw_line(Vector2(-8,y-side*1.2),Vector2(8-taper,y-side*1.2),accent,0.65,true)
+	if style=="cable" or (style=="trolley" and not cab):
+		for x in [-5,-2,1,4]:
+			draw_rect(Rect2(x,-3,2,6),glass)
+			draw_rect(Rect2(x,-3,0.6,6),Color("a3d5eb"))
+	else:
+		var unit := -2.5 if not cab or taper<4 else -6.4
+		draw_rect(Rect2(unit,-1.9,4.8,3.8),body.darkened(0.24))
+		for i in 3:
+			draw_rect(Rect2(unit+0.8+i*1.3,-1.6,0.55,3.2),Color("d2dce2"))
+		if style=="tram" or (not cab and style=="metro"):
+			var x := -4.5 if style=="metro" else 3.6
+			draw_polyline(PackedVector2Array([Vector2(x-1.6,0),Vector2(x,-2.3),Vector2(x+1.6,0),Vector2(x,2.3),Vector2(x-1.6,0)]),glass,0.75,true)
+			draw_line(Vector2(x,-3.3),Vector2(x,3.3),glass,0.7,true)
+	if cab:
+		if style in ["needle","bullet","express"]:
+			var x := 8.0-taper
+			draw_colored_polygon(PackedVector2Array([Vector2(x-1,-2.6),Vector2(x+2,-1.6),Vector2(x+2,1.6),Vector2(x-1,2.6)]),glass)
+			draw_line(Vector2(x-1,0),Vector2(x+2,0),body,0.45,true)
+		else:
+			for end in ([1,-1] if dual else [1]):
+				draw_rect(Rect2(end*6.8-1,-3,2,6),glass)
+				draw_rect(Rect2(end*8.3-0.55,-2.7,1.1,5.4),accent)
+				draw_line(Vector2(end*5.8,0),Vector2(end*7.8,0),body,0.5,true)
+
+func paint_car(pos: Vector2, angle: float, pitch: float, spec: Dictionary, cab: bool, active: bool):
+	draw_set_transform(pos,angle,Vector2(pitch/20,pitch/16))
+	if spec.has("style"):
+		paint_reference(spec,cab,active)
+		draw_set_transform(Vector2.ZERO)
+		return
+	var nose: float = spec.nose*16 if cab else 0
+	var hull := PackedVector2Array([Vector2(-9,-4.8),Vector2(9-nose,-4.8),Vector2(9-nose*0.3,-3.4),Vector2(9,-1.5),Vector2(9,1.5),Vector2(9-nose*0.3,3.4),Vector2(9-nose,4.8),Vector2(-9,4.8),Vector2(-9,-4.8)])
+	draw_polyline(hull,Color("ffd164") if active else Color("051423"),3.1,true)
+	draw_colored_polygon(hull,Color(spec.body))
+	for side in [-1,1]:
+		draw_line(Vector2(-9,side*3.6),Vector2(8-nose,side*3.6),Color(spec.stripe),1.5,true)
+	if cab:
+		draw_rect(Rect2(5-nose,-2.7,3,5.4),Color("142738"))
+		draw_line(Vector2(0-nose,-2.5),Vector2(0-nose,2.5),Color("9dabb3"),1)
+	else:
+		draw_rect(Rect2(-5,-2,10,4),Color("a6b6bf"))
+		draw_line(Vector2(0,-2),Vector2(0,2),Color("627b8a"),1)
+	draw_set_transform(Vector2.ZERO)
+
+func popup(hit: Dictionary):
+	var e = hit.state.entity
+	var v = e.vehicle
+	var lines := PackedStringArray([e.name+"　"+(e.model+" "+str(int(v.cars))+"両" if e.kind==4 else e.model),e.info,hit.state.status,v.spec])
+	lines.append_array(v.extra.split("\n"))
+	if e.kind==6:
+		lines.append(e.source+"  /  位置は推定")
+	else:
+		lines.append("模擬運行  /  公表時刻なし" if e.kind==4 else "位置は推定  /  2022年計画・実績未確認")
+	var box := Vector2(424,lines.size()*23+204)
+	var origin := Vector2(size.x-box.x-14,14) if panel_pos.x < 0 else keep_inside(panel_pos,box)
+	panel_rect = Rect2(origin,box)
+	panel_name = hit.name
+	draw_rect(Rect2(origin,box),Color("071827f9"))
+	draw_rect(Rect2(origin,box),COLORS[e.kind],false,1.5)
+	for y in [14,19,24]:
+		draw_line(origin+Vector2(box.x-30,y),origin+Vector2(box.x-14,y),Color("94b5cc"),2)
+	portrait.paint(self,origin+Vector2(12,38),hit.state)
+	for i in lines.size():
+		draw_string(ThemeDB.fallback_font,origin+Vector2(15,27+i*23+(180 if i else 0)),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,18 if i==0 else 15,COLORS[e.kind] if i==0 else Color.WHITE)
 
 func _draw():
 	hits.clear()
-	var cells := {}
+	var pitch := clampf(11+log(zoom)*5,8,30)*0.6
+	var pinned := {}
 	for state in states:
 		var p := project(state.point)
 		if not Rect2(Vector2.ZERO,size).has_point(p):
 			continue
-		var cell := Vector2i(p/15)
-		var e: Dictionary = state.entity
-		var chosen: bool = focus == e.name
-		if cells.has(cell) and not chosen:
-			continue
-		cells[cell] = true
-		hits.append({"pixel":p,"name":e.name})
-		var color: Color = COLORS[int(e.kind)]
-		draw_circle(p,10,Color("081925"),true,-1,true)
-		if chosen:
-			draw_circle(p,14,Color.WHITE,false,2,true)
-		match int(e.kind):
-			0:
-				draw_rect(Rect2(p-Vector2(6,5),Vector2(12,10)),color)
-				draw_line(p-Vector2(4,1),p+Vector2(4,-1),Color("143143"),3)
-			1:
-				draw_colored_polygon(PackedVector2Array([p+Vector2(-7,-3),p+Vector2(7,-7),p+Vector2(3,7),p]),color)
-			2:
-				draw_circle(p-Vector2(0,3),3,color)
-				draw_line(p+Vector2(-5,4),p+Vector2(5,4),color,5)
-		if zoom >= 2 or chosen:
-			draw_string(ThemeDB.fallback_font,p+Vector2(15,5),e.name,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color.WHITE)
+		var e = state.entity
+		var count := int(e.vehicle.cars)
+		var cars := PackedVector2Array()
+		var lane := along(state,-3).direction_to(along(state,3)).orthogonal() * pitch*0.42
+		for i in count:
+			var d := (float(count)/2-i-0.5)*pitch
+			var a := along(state,d-pitch/2)
+			var b := along(state,d+pitch/2)
+			var pos := (a+b)/2+lane
+			var angle := a.angle_to_point(b) + (PI if i==count-1 else 0.0)
+			var spec = e.vehicle.get("engine",e.vehicle) if i==0 else e.vehicle
+			paint_car(pos,angle,pitch,spec,i==0 or (i==count-1 and not e.vehicle.has("engine")),focus==e.name)
+			cars.append(pos)
+		if e.kind==4 and show_sim_dots:
+			draw_circle(p+Vector2(0,-7),2.9,Color("081724"))
+			draw_circle(p+Vector2(0,-7),1.9,Color("ffad42"))
+		var hit := {"pixel":p,"name":e.name,"cars":cars,"state":state}
+		hits.append(hit)
+		if focus==e.name:
+			pinned = hit
+	if route_id>=0:
+		route_popup()
+		return
+	# 指針を列車からパネルまで移動できるよう、最後のプレビューを保持する。
+	if not panel_rect.has_point(cursor_at) and not dragging and not focus:
+		var hovered := pick(cursor_at)
+		if hovered:
+			preview = hovered.name
+	if pinned:
+		popup(pinned)
+		return
+	if preview and not focus and not dragging:
+		for hit in hits:
+			if hit.name == preview:
+				popup(hit)
+				return
+	preview = ""
+	panel_rect = Rect2()
+	panel_drag = false

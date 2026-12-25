@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:Yakyuu_Japan/widgets/baseball_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -155,6 +156,8 @@ class _RegisterDialogState extends State<_RegisterDialog> {
   final _codeCtrl = TextEditingController();
   var _busy = false;
   var _codeSent = false;
+  int _resendAfter = 0;
+  Timer? _resendTimer;
   String? _error;
 
   @override
@@ -163,11 +166,42 @@ class _RegisterDialogState extends State<_RegisterDialog> {
     _handleCtrl.dispose();
     _passCtrl.dispose();
     _codeCtrl.dispose();
+    _resendTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _codeDelivered() {
+    _resendTimer?.cancel();
+    _codeCtrl.clear();
+    _resendAfter = 60;
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _resendAfter--);
+      if (_resendAfter <= 0) timer.cancel();
+    });
+  }
+
+  void _editDetails() {
+    _resendTimer?.cancel();
+    setState(() {
+      _codeSent = false;
+      _codeCtrl.clear();
+      _error = null;
+      _resendAfter = 0;
+    });
+  }
+
+  Future<void> _submit({bool resend = false}) async {
     if (_busy) return;
+    if (_codeSent &&
+        !resend &&
+        !RegExp(r'^\d{6}$').hasMatch(_codeCtrl.text.trim())) {
+      setState(() => _error = 'メールに届いた6桁の認証コードを入力してください');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -176,13 +210,14 @@ class _RegisterDialogState extends State<_RegisterDialog> {
       mailaddress: _mailCtrl.text,
       nameHandle: _handleCtrl.text,
       password: _passCtrl.text,
-      code: _codeSent ? _codeCtrl.text : '',
+      code: _codeSent && !resend ? _codeCtrl.text.trim() : '',
     );
     if (!mounted) return;
     if (result.codeSent) {
       setState(() {
         _busy = false;
         _codeSent = true;
+        _codeDelivered();
       });
       return;
     }
@@ -211,6 +246,7 @@ class _RegisterDialogState extends State<_RegisterDialog> {
               children: [
                 TextField(
                   controller: _mailCtrl,
+                  readOnly: _codeSent || _busy,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
@@ -223,6 +259,7 @@ class _RegisterDialogState extends State<_RegisterDialog> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _handleCtrl,
+                  readOnly: _codeSent || _busy,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.username],
                   decoration: const InputDecoration(
@@ -235,6 +272,7 @@ class _RegisterDialogState extends State<_RegisterDialog> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _passCtrl,
+                  readOnly: _codeSent || _busy,
                   obscureText: true,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
@@ -248,12 +286,15 @@ class _RegisterDialogState extends State<_RegisterDialog> {
                 if (_codeSent) ...[
                   const SizedBox(height: 10),
                   const Text(
-                    'メールに届いた認証コードを入力してください。',
+                    'メールに届いた6桁の認証コードを入力してください（15分間有効）。',
                     style: TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _codeCtrl,
+                    maxLength: 6,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    autofillHints: const [AutofillHints.oneTimeCode],
                     keyboardType: TextInputType.number,
                     textInputAction: TextInputAction.done,
                     decoration: const InputDecoration(
@@ -263,10 +304,25 @@ class _RegisterDialogState extends State<_RegisterDialog> {
                     ),
                     onSubmitted: (_) => _submit(),
                   ),
+                  TextButton(
+                    onPressed: _busy || _resendAfter > 0
+                        ? null
+                        : () => _submit(resend: true),
+                    child: Text(
+                      _resendAfter > 0 ? 'コードを再送（あと$_resendAfter秒）' : 'コードを再送',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : _editDetails,
+                    child: const Text('入力内容を変更'),
+                  ),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 8),
-                  Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                  ),
                 ],
               ],
             ),

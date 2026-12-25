@@ -127,12 +127,16 @@ void main() {
           }
         ])))));
         await tester.pumpAndSettle();
+        if (state == 'retained' && !(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('home-transfer-show-retained'))).value ?? false)) {
+          await tester.tap(find.byKey(const ValueKey('home-transfer-show-retained')));
+          await tester.pumpAndSettle();
+        }
         expect(find.text('現所属と契約更新'), findsNothing);
         expect(find.textContaining('来季の契約を更改'), findsNothing);
         final salary = find.text('3000万円');
         expect(salary, findsOneWidget);
         expect(find.text('推定3000万円'), findsNothing);
-        expect(find.text('表示している年俸および増減額は、報道に基づく推定額です。'), findsOneWidget);
+        expect(find.text('表示している金額は、報道に基づく推定額です。'), findsOneWidget);
         final label = tester.widget<Container>(find.ancestor(of: salary, matching: find.byType(Container)).first);
         expect((label.decoration as BoxDecoration).color, const Color(0xFFE5DCBC));
         final increase = previous == 10000000;
@@ -229,6 +233,10 @@ void main() {
           'detail': state == 'renewed' ? '2026-11-02 日刊スポーツ\n来季の契約にサイン。年俸は推定3000万円。' : '2026年11月2日（月）10時30分\nFA権を行使せず残留を表明。',
         }
       });
+      if (state == 'retained') {
+        await tester.tap(find.byKey(const ValueKey('home-transfer-show-retained')));
+        await tester.pumpAndSettle();
+      }
       expect(find.text('FA検討'), findsNothing);
       expect(find.text(state == 'renewed' ? '契約更改' : '残留決定'), findsOneWidget);
       expect(find.textContaining('2026-11-02'), findsNothing);
@@ -308,7 +316,7 @@ void main() {
     for (final pair in [('楽天', 'kai'), ('中日', 'ward'), ('ソフトバンク', 'maki'), ('オリックス', 'declared')]) {
       expect(find.descendant(of: find.byKey(ValueKey('home-transfer-team-${pair.$1}')), matching: find.byKey(ValueKey('home-transfer-player-${pair.$2}'))), findsOneWidget);
     }
-    expect(find.text('入団決定'), findsNWidgets(2));
+    expect(find.text('入団決定'), findsNothing);
     expect(find.text('FA宣言'), findsWidgets);
     expect(find.text('FA検討'), findsOneWidget);
     expect(find.text('金銭トレード'), findsOneWidget);

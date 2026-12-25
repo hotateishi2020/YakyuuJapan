@@ -1,3 +1,4 @@
+import 'TodayGameSeason.dart';
 import 'dart:async';
 
 import 'package:postgres/postgres.dart';
@@ -14,17 +15,7 @@ import 'Postseason.dart';
 class GamesFetch {
   static Future<Response> npb(Connection conn) async {
     final watch = Stopwatch()..start();
-    if (await FetchURL.isOfficialSeasonBreak(conn)) {
-      if (await Postseason.shouldKeepUpdating(conn)) {
-        await Postseason.sync(conn);
-        await FetchURL.refreshRecentPostseasonDetails(conn);
-        await _snapshot(conn);
-        watch.stop();
-        _mailSuccess('NPB', watch.elapsed, 'postseason');
-        return Response.ok('postseason');
-      }
-      print('シーズンオフのため試合情報のスクレイピングを行いません');
-      await _snapshot(conn);
+    if (await pauseTodayGames(conn, 'npb')) {
       return Response.ok('offseason', headers: {'x-offseason': '1'});
     }
     final scraped = await FetchURL.fetchGamesNPB(conn);
@@ -39,6 +30,9 @@ class GamesFetch {
 
   static Future<Response> mlb(Connection conn) async {
     final watch = Stopwatch()..start();
+    if (await pauseTodayGames(conn, 'mlb')) {
+      return Response.ok('offseason', headers: {'x-offseason': '1'});
+    }
     final scraped = await FetchMLB.fetchGames(conn);
     await _snapshot(conn);
     watch.stop();

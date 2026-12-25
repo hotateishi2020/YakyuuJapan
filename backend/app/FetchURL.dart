@@ -1,3 +1,4 @@
+import 'TodayGameSeason.dart';
 import 'GameBench.dart';
 import 'PitcherChangeRepair.dart';
 import 'PlayerIdentity.dart';
@@ -891,6 +892,10 @@ class FetchURL {
   static Future<bool> refreshTodayNPB() async {
     var keep = true;
     await Postgres.withConnection((conn) async {
+      if (await pauseTodayGames(conn, 'npb')) {
+        keep = false;
+        return;
+      }
       await ensureGameDetailsVelo(conn);
       await ensureAppColumns(conn);
       try {
@@ -959,6 +964,10 @@ class FetchURL {
     bool futureOnly = false,
     Set<String>? reloadedDates,
   }) async {
+    final todayPaused = await pauseTodayGames(conn, 'npb');
+    if (!futureOnly && !nearDaysOnly && todayPaused) {
+      return Response.ok('offseason', headers: {'x-offseason': '1'});
+    }
     GameFetchSchedule.armFutureWatch('npb', refreshFutureIfChanged);
     await ensureGameDetailsVelo(conn);
     final now = JapanClock.now();
@@ -983,6 +992,7 @@ class FetchURL {
       final formatter = DateFormat('yyyy-MM-dd');
       final formatted = formatter.format(date);
       final isToday = formatted == formatter.format(now);
+      if (isToday && todayPaused) continue;
       var lockedToday = false;
       if (isToday && !todayOnly) {
         if (GameFetchSchedule.isTodayBusy('npb')) {

@@ -595,7 +595,7 @@ class VideoFeedService {
 
   Future<void> start(
       {String? snapshotPath,
-      Duration interval = const Duration(minutes: 10)}) async {
+      Duration interval = const Duration(hours: 1)}) async {
     if (_refreshTimer != null) return;
     if (snapshotPath != null) {
       _snapshotFile = File(snapshotPath);

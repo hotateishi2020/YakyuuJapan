@@ -66,7 +66,9 @@ class TransferNews {
     }
     final latest = <String, Map<String, dynamic>>{};
     final confirmed = <String, Map<String, dynamic>>{};
-    for (final e in events.where((e) => usageInt(e['season']) == year)) {
+    final chronological = events.where((e) => usageInt(e['season']) == year).toList()
+      ..sort((a, b) => '${a['date']}'.compareTo('${b['date']}'));
+    for (final e in chronological) {
       final key = transferName(e['name']);
       if (e['state'] == 'confirmed' && '${e['date']}'.compareTo('${confirmed[key]?['date'] ?? ''}') >= 0) {
         confirmed[key] = e;
@@ -76,7 +78,8 @@ class TransferNews {
       if (old != null && date < 0) continue;
       if (old != null && date == 0 && transferPriority('${e['state']}') < transferPriority('${old['state']}')) continue;
       // A later speculative story cannot undo a completed move or a declaration.
-      if (old != null && transferPriority('${old['state']}') >= 4 && transferPriority('${e['state']}') < 4) continue;
+      if (old != null && transferPriority('${old['state']}') >= 4 &&
+          transferPriority('${e['state']}') < transferPriority('${old['state']}')) continue;
       latest[key] = e;
     }
     final moves = <Map<String, dynamic>>[];

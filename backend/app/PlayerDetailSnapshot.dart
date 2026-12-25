@@ -275,7 +275,7 @@ class PlayerDetailSnapshot {
   static void start() {
     _timer?.cancel();
     _pendingTimer?.cancel();
-    _pendingTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
+    _pendingTimer = Timer.periodic(const Duration(hours: 6), (_) async {
       try {
         if (_requestedPlayers.values.any((ids) => ids.isNotEmpty)) {
           await ScheduledLog.run('player_detail_missing', _fillRequested);
@@ -292,7 +292,6 @@ class PlayerDetailSnapshot {
     }
 
     // Keep stored data available while the background worker fills missing / stale players.
-    Timer(const Duration(minutes: 2), () => unawaited(tick()));
-    _timer = Timer.periodic(const Duration(minutes: 2), (_) => unawaited(tick()));
+    _timer = Timer.periodic(const Duration(hours: 6), (_) => unawaited(tick()));
   }
 }

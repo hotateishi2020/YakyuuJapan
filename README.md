@@ -14,7 +14,7 @@ sh tool/build_web.sh
 
 git add . 
 
-git commit -m "修正を調整しました。" 
+git commit -m "home画面修正。" 
 
 git push 
 

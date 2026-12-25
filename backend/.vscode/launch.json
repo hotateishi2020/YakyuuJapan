@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Flutter Web",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "chrome",
+            "program": "${workspaceFolder}/../lib/main.dart",
+            "cwd": "${workspaceFolder}/..",
+            "args": [
+                "--web-port",
+                "3000"
+            ]
+        },
+        {
+            "name": "Backend API (server only)",
+            "request": "launch",
+            "type": "dart",
+            "program": "${workspaceFolder}/index.dart",
+            "cwd": "${workspaceFolder}",
+            "console": "debugConsole",
+            "env": {
+                "DB_CONFIG_FILE": "${workspaceFolder}/.env.local"
+            }
+        }
+    ]
+}

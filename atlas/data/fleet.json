@@ -1,0 +1,20 @@
+{
+ "N700系":{"cars": 8, "body": "d6edf8", "stripe": "24447a", "nose": 0.54, "spec": "定員546人　最高300 km/h（九州260）", "extra": "9,760 kW　起動加速度 2.6 km/h/s\n2011年営業開始　グリーン車あり\n指定席 2＋2　自由席 2＋3"},
+ "800系":{"cars": 6, "body": "fffdf4", "stripe": "b31f31", "nose": 0.39, "spec": "定員392人　最高260 km/h", "extra": "6,600 kW　起動加速度 2.5 km/h/s\n2004年営業開始　グリーン車なし\n指定席・自由席 2＋2"},
+ "N700S":{"cars": 6, "body": "fffef8", "stripe": "df202d", "nose": 0.49, "spec": "西九州新幹線 かもめ", "extra": "白い車体・赤い帯"},
+ "885系":{"cars": 6, "body": "f3f5f6", "stripe": "2051a0", "nose": 0.23, "spec": "在来線特急", "extra": "白い車体・青い帯"},
+ "787系":{"cars": 8, "body": "87929f", "stripe": "353e4e", "nose": 0.22, "spec": "在来線特急", "extra": "ダークグレーの車体"},
+ "783系":{"cars": 8, "body": "ccd1d2", "stripe": "2d825d", "nose": 0.13, "spec": "在来線特急 783系", "extra": "編成全体の両数を表示"},
+ "817系":{"cars": 2, "body": "dce2e6", "stripe": "38bdfa", "nose": 0.04, "spec": "長崎本線 普通・表示用2両編成", "extra": "市資料の掲載区間のみ・駅間時刻は推定"},
+ "ふたつ星":{"cars": 3, "body": "fffbea", "stripe": "c09945", "nose": 0.14, "spec": "ふたつ星4047　キハ47・140・147", "extra": "2号車はラウンジ"},
+ "海幸山幸":{"cars": 2, "body": "fffff4", "stripe": "ae713d", "nose": 0.14, "spec": "海幸山幸　1号車 山幸・2号車 海幸", "extra": "飫肥杉を使った車両"},
+ "36ぷらす3":{"cars": 6, "body": "252629", "stripe": "daba72", "nose": 0.14, "spec": "36ぷらす3　787系", "extra": "全車グリーン車"},
+ "指宿":{"cars": 2, "body": "eeeae3", "stripe": "17191b", "nose": 0.14, "spec": "指宿のたまて箱", "extra": "海側は白、山側は黒"},
+ "不明":{"cars": 1, "body": "bcc8d3", "stripe": "727b88", "nose": 0.14, "spec": "車種・両数は未確認", "extra": "灰色の記号は編成両数を表しません"},
+ "あそぼーい！":{"cars": 4, "body": "fdfafa", "stripe": "262628", "nose": 0.14, "spec": "あそぼーい！", "extra": "白と黒の車体"},
+ "かわせみやませみ":{"cars": 2, "body": "195965", "stripe": "c8a358", "nose": 0.14, "spec": "かわせみやませみ", "extra": "1号車 かわせみ・2号車 やませみ"},
+ "A列車で行こう":{"cars": 2, "body": "262528", "stripe": "d3af68", "nose": 0.14, "spec": "A列車で行こう", "extra": "黒と金の車体"},
+ "787系短":{"cars": 6, "body": "87929f", "stripe": "353e4e", "nose": 0.22, "spec": "在来線特急", "extra": "ダークグレーの車体", "series": "787系"},
+ "みどり単独":{"cars": 4, "body": "ccd1d2", "stripe": "2d825d", "nose": 0.13, "spec": "在来線特急 783系", "extra": "早岐〜佐世保の分離区間", "series": "783系"},
+ "ハウステンボス":{"cars": 4, "body": "ea7731", "stripe": "462d22", "nose": 0.13, "spec": "在来線特急 783系", "extra": "早岐で分割・併合", "series": "783系"}
+}

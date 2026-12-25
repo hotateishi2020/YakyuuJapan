@@ -1,3 +1,5 @@
+import 'app/BackgroundWorkPolicy.dart';
+import 'app/TransferResearchRoutes.dart';
 import 'app/GameBench.dart';
 import 'app/GamePageSlice.dart';
 import 'app/PreparedPageCompression.dart';
@@ -1152,6 +1154,7 @@ void main() async {
   try {
     configurePageViews();
     final app = Router();
+    registerTransferResearchRoutes(app, onUpdated: _clearPredictionsCache);
     final videoFeed = VideoFeedService();
     await videoFeed.start(snapshotPath: Platform.environment['VIDEO_CACHE_PATH'] ?? '.dart_tool/video-feed-v2.json');
     final mlbVideoFeed = VideoFeedService(channels: mlbVideoChannels);
@@ -2433,6 +2436,14 @@ void main() async {
         ' (serveStatic=${publicDir != null})');
     stdout.flush();
 
+    if (!backgroundWorkersEnabled(localSshDatabase: Postgres.usesLocalSshDatabase,
+        override: Platform.environment['KOKO_BACKGROUND_WORKERS'])) {
+      // Local mirrors would remain stale without workers; read Ubuntu's DB views.
+      PageSnapshot.localStore = null;
+      print('ローカル開発: 定期集計を停止し、Ubuntuの保存済み表示データを読み込みます。');
+      return;
+    }
+
     unawaited(_warmSchemaInBackground());
     // イベント開始日・最終日に flg_read_event をリセット（15分ごと）
     unawaited(EventReadReset.tick());
@@ -2456,6 +2467,9 @@ void main() async {
     GameFetchSchedule.scheduleTodayAgain('mlb', FetchMLB.refreshToday);
     GameFetchSchedule.scheduleTodayAgain('npb', FetchURL.refreshTodayNPB);
   } catch (e, st) {
+    if (e is SocketException && [48, 98, 10048].contains(e.osError?.errorCode)) {
+      stderr.writeln('APIの待受ポートが使用中です。通常起動の dart run index.dart をCtrl+Cで停止してから、F5の Backend API (server only) を起動してください。');
+    }
     print('🔥 void main ERROR: $e\n$st');
     stderr.writeln('🔥 /void main ERROR: $e\n$st');
   }

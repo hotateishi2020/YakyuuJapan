@@ -98,6 +98,8 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   final _codeCtrl = TextEditingController();
   var _busy = false;
   var _codeSent = false;
+  int _resendAfter = 0;
+  Timer? _resendTimer;
   String? _error;
 
   @override
@@ -106,11 +108,42 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     _newCtrl.dispose();
     _confirmCtrl.dispose();
     _codeCtrl.dispose();
+    _resendTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _codeDelivered() {
+    _resendTimer?.cancel();
+    _codeCtrl.clear();
+    _resendAfter = 60;
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _resendAfter--);
+      if (_resendAfter <= 0) timer.cancel();
+    });
+  }
+
+  void _editDetails() {
+    _resendTimer?.cancel();
+    setState(() {
+      _codeSent = false;
+      _codeCtrl.clear();
+      _error = null;
+      _resendAfter = 0;
+    });
+  }
+
+  Future<void> _submit({bool resend = false}) async {
     if (_busy) return;
+    if (_codeSent &&
+        !resend &&
+        !RegExp(r'^\d{6}$').hasMatch(_codeCtrl.text.trim())) {
+      setState(() => _error = 'メールに届いた6桁の認証コードを入力してください');
+      return;
+    }
     if (_newCtrl.text != _confirmCtrl.text) {
       setState(() => _error = '新しいパスワードが一致しません');
       return;
@@ -122,20 +155,22 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
     final result = await AuthSession.instance.changePassword(
       currentPassword: _currentCtrl.text,
       newPassword: _newCtrl.text,
-      code: _codeSent ? _codeCtrl.text : '',
+      code: _codeSent && !resend ? _codeCtrl.text.trim() : '',
     );
     if (!mounted) return;
     if (result.codeSent) {
       setState(() {
         _busy = false;
         _codeSent = true;
+        _codeDelivered();
       });
       return;
     }
     if (result.error == null) {
       TextInput.finishAutofillContext(shouldSave: true);
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('パスワードを変更しました')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('パスワードを変更しました')));
     } else {
       setState(() {
         _busy = false;
@@ -151,71 +186,97 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
       content: SizedBox(
         width: 360,
         child: AutofillGroup(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: _currentCtrl,
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                decoration: const InputDecoration(
-                  labelText: '現在のパスワード',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _newCtrl,
-                obscureText: true,
-                autofillHints: const [AutofillHints.newPassword],
-                decoration: const InputDecoration(
-                  labelText: '新しいパスワード（4文字以上）',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _confirmCtrl,
-                obscureText: true,
-                autofillHints: const [AutofillHints.newPassword],
-                decoration: const InputDecoration(
-                  labelText: '新しいパスワード（確認）',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-                onSubmitted: (_) => _submit(),
-              ),
-              if (_codeSent) ...[
-                const SizedBox(height: 10),
-                const Text(
-                  '登録メールアドレスに届いた認証コードを入力してください。',
-                  style: TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 8),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 TextField(
-                  controller: _codeCtrl,
-                  keyboardType: TextInputType.number,
+                  controller: _currentCtrl,
+                  readOnly: _codeSent || _busy,
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.password],
                   decoration: const InputDecoration(
-                    labelText: '認証コード',
+                    labelText: '現在のパスワード',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _newCtrl,
+                  readOnly: _codeSent || _busy,
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: const InputDecoration(
+                    labelText: '新しいパスワード（4文字以上）',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _confirmCtrl,
+                  readOnly: _codeSent || _busy,
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: const InputDecoration(
+                    labelText: '新しいパスワード（確認）',
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
                   onSubmitted: (_) => _submit(),
                 ),
+                if (_codeSent) ...[
+                  const SizedBox(height: 10),
+                  const Text(
+                    '登録メールアドレスに届いた6桁の認証コードを入力してください（15分間有効）。',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _codeCtrl,
+                    maxLength: 6,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: '認証コード',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    onSubmitted: (_) => _submit(),
+                  ),
+                  TextButton(
+                    onPressed: _busy || _resendAfter > 0
+                        ? null
+                        : () => _submit(resend: true),
+                    child: Text(
+                      _resendAfter > 0 ? 'コードを再送（あと$_resendAfter秒）' : 'コードを再送',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _busy ? null : _editDetails,
+                    child: const Text('入力内容を変更'),
+                  ),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                  ),
+                ],
               ],
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12)),
-              ],
-            ],
+            ),
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('キャンセル')),
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.pop(context),
+          child: const Text('キャンセル'),
+        ),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: _busy

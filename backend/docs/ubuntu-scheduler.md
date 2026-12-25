@@ -13,6 +13,12 @@ Render Cron Jobsの試合取得とGitHub Actionsの成績取得を、Ubuntuホ�
 | NPB選手成績 | 16時〜翌0時台、毎時13分・43分 | `/fetchStatsPlayerNPB` |
 | MLB選手成績 | 同上 | `/fetchStatsPlayerMLB` |
 
+### シーズンオフとアプリ内処理
+
+NPB・MLBの当日試合取得は、DBの日本シリーズ／ワールドシリーズの4勝目で確定した最終戦の翌日から、翌シーズンのオープン戦初日の前日まで停止する。最終戦当日は結果の取得を続ける。cron入口と当日の短周期取得の両方に適用し、開幕日未登録時は停止を維持する。オープン戦日程を発見する未来日程の確認は継続し、近日日程の確認でも停止期間の当日は取得しない。MLBのスプリングトレーニングはOPとして登録し、旧データのNM/EXも再開判定の対象とする。
+
+選手詳細の定期集計と未集計補完は6時間ごと。動画フィードは起動時に非同期で更新し、その後は1時間ごとに更新する。これらはcronではなくバックエンド内のタイマーで、変更の適用にはバックエンドの更新・再起動が必要。
+
 ユーザーcronのインストーラーはUbuntuホストのタイムゾーンを確認し、Asia/TokyoまたはUTCに合わせて旧設定と同じ時刻へ変換する。他のタイムゾーンは誤登録を避けるため停止する。systemd版はUTC時刻を明示し、MLBのRenderジョブ2本を1個のタイマーにまとめる。
 
 ## ユーザーcronでの設定・起動（設置済みの方式）
@@ -108,3 +114,7 @@ sudo systemctl disable --now koko-games.timer koko-games-mlb.timer \
 タイマー停止だけでは実行中のサービスを中断しない。必要な場合は対象の `koko-job@<ジョブ名>.service` も停止する。設定の更新はインストーラーを再実行する。
 
 systemd仕様：[calendarの時刻・タイムゾーン](https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html)、[タイマーと実行中サービスの扱い](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html)。
+
+## ストーブリーグのAI調査
+
+Codex CLIによる10分ごとのニュース調査は、上記6ジョブとは独立したユーザーcronとして用意する。CLIログインとAPIコンテナの専用トークン設定が必要なため、通常デプロイ後に一度登録する。コーディング中にUbuntuへ直接反映しない。詳細は[transfer-research.md](transfer-research.md)。

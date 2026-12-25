@@ -1,13 +1,20 @@
 extends RefCounted
 
 var epoch: int
-var offset := 18000.0
-var rate := 600.0
+var offset := 4200.0
+var rate := 200.0
+var earliest := 0.0
+var duration := 0.0
+var looping := false
 
 func advance(delta: float):
-	offset = clampf(offset + delta * rate, 0, 86400)
-	if (offset == 0 and rate < 0) or (offset == 86400 and rate > 0):
-		rate = 0
+	var next := offset + delta * rate
+	if looping and duration > 0:
+		offset = earliest + fposmod(next-earliest, duration-earliest)
+	else:
+		offset = clampf(next, earliest, duration)
+		if (offset == earliest and rate < 0) or (offset == duration and rate > 0):
+			rate = 0
 
 func stamp() -> String:
-	return Time.get_datetime_string_from_unix_time(epoch + int(offset), true)
+	return Time.get_datetime_string_from_unix_time(epoch + 9*3600 + floori(offset), true)

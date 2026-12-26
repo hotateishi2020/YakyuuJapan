@@ -55,4 +55,17 @@ void main() {
     expect(() => outboundSmtpServer(environment: {}), throwsA(isA<MailConfigurationException>()));
     expect(mailFailureReason(const MailConfigurationException()), contains('SMTP設定不足'));
   });
+  test('実ファイルのSMTP_USER_FILEとSMTP_PASSWORD_FILEを読み込む', () {
+    final directory=Directory.systemTemp.createTempSync('smtp-file-config-');
+    try {
+      final user=File('${directory.path}/user')..writeAsStringSync('sender@example.test\n');
+      final password=File('${directory.path}/password')..writeAsStringSync('test-only-secret\n');
+      final server=outboundSmtpServer(environment:{
+        'SMTP_USER_FILE':user.path,'SMTP_PASSWORD_FILE':password.path,
+      });
+      expect(server.username,'sender@example.test');
+      expect(server.password,'test-only-secret');
+    } finally {directory.deleteSync(recursive:true);}
+  });
+
 }

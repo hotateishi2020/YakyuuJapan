@@ -13,10 +13,10 @@ class MailConfigurationException implements Exception {
 SmtpServer outboundSmtpServer({Map<String, String>? environment,
     String Function(String path)? readSecret}) {
   final env = environment ?? Platform.environment;
-  String credential(String name) {
+  String credential(String name, String fileName) {
     final value = env[name];
     if (value != null && value.isNotEmpty) return value;
-    final path = env['${name}_FILE'];
+    final path = env[fileName];
     if (path == null || path.isEmpty) throw const MailConfigurationException();
     try {
       final secret = (readSecret ?? (p) => File(p).readAsStringSync())(path)
@@ -31,8 +31,8 @@ SmtpServer outboundSmtpServer({Map<String, String>? environment,
     'smtp.mail.yahoo.co.jp',
     port: 465,
     ssl: true,
-    username: credential('SMTP_USER').trim(),
-    password: credential('SMTP_PASSWORD'),
+    username: credential('SMTP_USER', 'SMTP_USER_FILE').trim(),
+    password: credential('SMTP_PASSWORD', 'SMTP_PASSWORD_FILE'),
   );
 }
 

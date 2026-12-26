@@ -149,7 +149,11 @@ void main() {
   late List<String> deliveries;
   late String code;
   final sender = AuthEmailCode.sender;
+  final originalLogger = AuthEmailCode.logger;
+  final deliveryLogs=<String>[];
   setUp(() async {
+    deliveryLogs.clear();
+    AuthEmailCode.logger=deliveryLogs.add;
     db = AuthDb();
     deliveries = [];
     code = '';
@@ -163,6 +167,7 @@ void main() {
   tearDown(() async {
     await Postgres.resetPoolForTest();
     AuthEmailCode.sender = sender;
+    AuthEmailCode.logger=originalLogger;
   });
   Request register([String otp = '']) =>
       Request('POST', Uri.parse('http://example.test/auth/register'),
@@ -224,6 +229,8 @@ void main() {
             {required to, required subject, required text}) async =>
         throw StateError('test SMTP failure');
     expect((await Auth.register(register())).statusCode, 503);
+    expect(deliveryLogs.single,contains('認証メール送信失敗 purpose=register'));
+    expect(deliveryLogs.single,isNot(contains('test SMTP failure')));
     expect(db.codes, isEmpty);
     expect(db.users, isEmpty);
   });

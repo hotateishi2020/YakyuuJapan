@@ -12,6 +12,8 @@ String mailFailureReason(Object error) {
   if (error is SocketException) return 'SMTPの名前解決またはネットワーク接続失敗';
   if (error is HandshakeException || error is SmtpUnsecureException) return 'SMTPのTLS接続失敗';
   if (error is TimeoutException) return 'SMTP通信タイムアウト';
+  if (error is SmtpMessageValidationException) return '送信元または宛先メールアドレスの形式が不正';
+  if (error is SmtpNoGreetingException) return 'SMTPサーバーから初期応答がありません';
   if (error is SmtpClientCommunicationException) return 'SMTPサーバーが要求を拒否';
   return 'メール送信失敗（${error.runtimeType}）';
 }

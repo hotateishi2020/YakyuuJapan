@@ -1,5 +1,6 @@
 import 'app/BackgroundWorkPolicy.dart';
 import 'app/TransferResearchRoutes.dart';
+import 'app/SmtpDiagnostic.dart';
 import 'app/GameBench.dart';
 import 'app/GamePageSlice.dart';
 import 'app/PreparedPageCompression.dart';
@@ -1151,6 +1152,7 @@ Future<void> _warmSchemaInBackground() async {
 }
 
 void main() async {
+  if (await runSmtpDiagnosticIfRequested()) return;
   try {
     configurePageViews();
     final app = Router();

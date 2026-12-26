@@ -35,6 +35,8 @@ void main() {
     expect(mailFailureReason(const SocketException('failure')), contains('名前解決'));
     expect(mailFailureReason(const HandshakeException('failure')), contains('TLS'));
     expect(mailFailureReason(TimeoutException('failure')), contains('タイムアウト'));
+    expect(mailFailureReason(SmtpMessageValidationException('private-response', [])), contains('メールアドレスの形式'));
+    expect(mailFailureReason(SmtpNoGreetingException('private-response')), contains('初期応答'));
   });
   test('SMTP資格情報を環境変数から取得しYahoo SSLと通知先の構成を維持する', () {
     final server = outboundSmtpServer(environment: {

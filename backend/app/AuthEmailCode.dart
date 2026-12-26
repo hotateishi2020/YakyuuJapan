@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:postgres/postgres.dart';
 import 'OutboundMail.dart';
+import 'program_error_notification.dart';
 
 typedef AuthCodeSender = Future<void> Function(
     {required String to, required String subject, required String text});
@@ -11,6 +13,7 @@ class AuthEmailCode {
   static const lifetime = Duration(minutes: 15);
   static const maxAttempts = 5;
   static AuthCodeSender sender = sendOutboundMail;
+  static void Function(String) logger = stderr.writeln;
 
   static Future<void> ensure(Session db) async {
     await db.execute('ALTER TABLE t_auth_code ALTER COLUMN code TYPE TEXT');
@@ -64,7 +67,8 @@ class AuthEmailCode {
           text:
               '$lead\n\n認証コード: $code\n\n有効期限は15分です。コードは一度だけ使えます。\n心当たりがない場合はこのメールを破棄してください。');
       return null;
-    } catch (_) {
+    } catch (failure) {
+      logger('認証メール送信失敗 purpose=$purpose: ${mailFailureReason(failure)}');
       // A failed older send must never delete a newer successful challenge.
       await db.execute(
           'DELETE FROM t_auth_code WHERE purpose=\$1 AND mailaddress=\$2 AND code=\$3',

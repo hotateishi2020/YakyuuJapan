@@ -1,3 +1,4 @@
+import 'admin_deployment_status.dart';
 import 'admin_news_panel.dart';
 import 'admin_billing_panel.dart';
 import 'dart:typed_data';
@@ -314,6 +315,7 @@ class _AdminLogsPageState extends State<AdminLogsPage> {
         title: const Text('管理者'),
       ),
       body: Column(children: [
+        const AdminDeploymentStatus(),
         Padding(
             padding: const EdgeInsets.all(12),
             child: SizedBox(

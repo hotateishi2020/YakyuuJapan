@@ -26,6 +26,7 @@ var layout_tracks := preload("res://track_layout.gd").new()
 var nearby := ""
 var route_click := Vector2.INF
 var candidates := []
+var loss_layer := Node2D.new()
 var rails := Node2D.new()
 const AREAS = {
 	"福岡":[130.65,33.59,1.12,0.94],"佐賀":[130.14,33.3,1.05,0.84],
@@ -123,6 +124,14 @@ func _ready():
 	rails.show_behind_parent = true
 	add_child(rails)
 	rails.draw.connect(draw_tracks)
+	# 独立した描画層の透明度だけを変え、停止中にも実時間で明滅させる。
+	rails.add_child(loss_layer)
+	loss_layer.hide()
+	loss_layer.draw.connect(draw_losses)
+	loss_layer.visibility_changed.connect(loss_layer.queue_redraw)
+	var pulse := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(loss_layer,"modulate:a",0.0,0.7)
+	pulse.tween_property(loss_layer,"modulate:a",1.0,0.7)
 	resized.connect(refresh_map)
 	refresh_map()
 
@@ -213,6 +222,29 @@ func _gui_input(event):
 		zoom = clampf(zoom*event.factor,0.09 if transport else MIN_ZOOM,64)
 		refresh_map()
 
+# 画面上の距離で間隔を揃え、折れ点で点線を再開しない。
+func draw_dots(points: PackedVector2Array, color: Color):
+	var gap := 0.0
+	var view := Rect2(Vector2.ZERO,size).grow(2)
+	var dots := PackedVector2Array()
+	for i in range(1,points.size()):
+		var a := points[i-1]
+		var b := points[i]
+		var distance := a.distance_to(b)
+		if not Rect2(a,Vector2.ZERO).expand(b).grow(1).intersects(view):
+			gap = fposmod(gap-distance,5.0)
+			continue
+		var direction := a.direction_to(b)
+		while gap<distance:
+			var p := a+gap*direction
+			if view.has_point(p):
+				dots.append(p)
+				dots.append(p+direction*1.8)
+			gap += 5.0
+		gap -= distance
+	if dots.size():
+		rails.draw_multiline(dots,color,1.0,true)
+
 func draw_transport():
 	var stops := {}
 	var seen := {}
@@ -224,17 +256,9 @@ func draw_transport():
 		for xy in route.poly:
 			pts.append(project(xy))
 		var color: Color = COLORS[route.kind]
-		rails.draw_polyline(pts,Color("08192b"),4,true)
-		if route.trips.is_empty():
-			for i in range(1,pts.size()):
-				rails.draw_dashed_line(pts[i-1],pts[i],Color("8899aa"),1.5,5)
-		else:
-			rails.draw_polyline(pts,color,1.7,true)
+		draw_dots(pts,Color("8899aa") if route.trips.is_empty() else color)
 		for port in route.get("stops",{}):
 			stops[port] = project(route.stops[port])
-		if route.kind==7:
-			for j in range(1,64,4):
-				rails.draw_line(pts[j],pts[j+1],Color("122637"),2,true)
 		stops[route.from] = pts[0]
 		stops[route.to] = pts[-1]
 	var labels := []
@@ -254,6 +278,15 @@ func draw_transport():
 			rails.draw_string(ThemeDB.fallback_font,at,name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 			break
 
+func draw_losses():
+	if transport or not network:
+		return
+	loss_layer.draw_set_transform(layout_tracks.offset)
+	for piece in layout_tracks.pieces:
+		if piece.loss:
+			loss_layer.draw_polyline(piece.points,Color("ff514962"),7.0,true)
+			loss_layer.draw_polyline(piece.points,Color("ff453a"),3.2,true)
+
 func draw_tracks():
 	if unit()<=0 or not is_finite(unit()):
 		return
@@ -266,6 +299,7 @@ func draw_tracks():
 	var active := route_id if route_id>=0 else highlight
 	if network:
 		layout_tracks.build(network.lines,tr,size,4.0 if zoom<1 else 5.6)
+		loss_layer.queue_redraw()
 		rails.draw_set_transform(layout_tracks.offset)
 		for bullet in [false,true]:
 			for selected in [false,true]:
@@ -377,7 +411,9 @@ func route_popup():
 		["収録駅数","%d 駅・停留場" % route.stations.size()],
 		["クリック地点の最寄り",nearby],["参考車両",route.example],
 		["公表時刻","一部収録" if route.timed else "未収録（模擬のみ）"]]
-	var box := Vector2(374,256)
+	var count: int = route.accounts.size()
+	var footer := 268 + (22*(count+1) if count else 0) + (22 if count and route.finance_note else 0)
+	var box := Vector2(374,footer+17)
 	var origin := Vector2(size.x-box.x-14,14) if panel_pos.x<0 else keep_inside(panel_pos,box)
 	panel_rect = Rect2(origin,box)
 	panel_name = ""
@@ -393,10 +429,27 @@ func route_popup():
 		draw_string(font,pos,rows[i][0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("9bb7cc"))
 		draw_string(font,pos+Vector2(150,0),rows[i][1],HORIZONTAL_ALIGNMENT_LEFT,-1,15)
 	draw_line(origin+Vector2(16,212),origin+Vector2(358,212),Color("345165"))
+	var muted := Color("9bb7cc")
+	var heading := "JR九州　%d年度 線区別収支（百万円）" % route.year if count or route.finance_note else "路線別収支"
+	draw_string(font,origin+Vector2(16,234),heading,HORIZONTAL_ALIGNMENT_LEFT,-1,15)
+	if count:
+		var table := [["公表区間","営業収益","営業費","営業損益"]]
+		table.append_array(route.accounts)
+		for i in table.size():
+			var y := 256+i*22
+			draw_string(font,origin+Vector2(16,y),table[i][0],HORIZONTAL_ALIGNMENT_LEFT,132,14,muted if not i else Color.WHITE)
+			for j in range(1,4):
+				var value = table[i][j]
+				var red: bool = i>0 and j==3 and value<0
+				var label := str(value) if not i else ("▲%d" % absf(value) if red else "%d" % value)
+				draw_string(font,origin+Vector2(146+70*(j-1),y),label,HORIZONTAL_ALIGNMENT_RIGHT,70,14,Color("ff8479") if red else (muted if not i else Color.WHITE))
+	if not count or route.finance_note:
+		var status: String = route.finance_note if route.finance_note else "データ未収録（黒字・赤字は不明）"
+		draw_string(font,origin+Vector2(16,footer-20),status,HORIZONTAL_ALIGNMENT_LEFT,-1,14,muted)
 	var note := "2022年度の路線データ　／　国土数値情報（加工）"
 	if candidates.size()>1:
 		note = "%d / %d　同じ地点を再クリックで路線切替" % [candidates.find(route_id)+1,candidates.size()]
-	draw_string(font,origin+Vector2(16,239),note,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("b3cddd"))
+	draw_string(font,origin+Vector2(16,footer),note,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("b3cddd"))
 
 func pick(at: Vector2) -> Dictionary:
 	var best := 16.0 if transport else 10.0

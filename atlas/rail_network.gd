@@ -10,6 +10,7 @@ var runs := []
 var station_count := 0
 
 func _init():
+	var finance := Data.read("res://data/rail_finance.json")
 	var liveries := Data.examples
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/network.json"))
 	for item in raw:
@@ -39,6 +40,14 @@ func _init():
 			category = "新幹線"
 		var line := {"name":name,"title":item.title,"operator":item.operator,"category":category,
 			"timed":item.timed,"bounds":bounds,"pieces":pieces,"stations":item.stations,"color":color}
+		var report: Dictionary = finance.lines.get(item.title,{}) if item.operator==JR else {}
+		line.accounts = report.get("rows",[])
+		line.finance_note = report.get("note","")
+		line.year = int(finance.year)
+		# ranges は network.json の折れ線番号・始点・終点。連続する赤字区間はまとめる。
+		if line.accounts.any(func(row):return row[3]<0):
+			for span in report.ranges:
+				pieces[int(span[0])].loss = Vector2i(int(span[1]),int(span[2]))
 		# 路線別を優先し、同一形式を共用する路線は事業者でまとめる。
 		var model_id: String = liveries.routes.get(name,liveries.routes.get(item.operator,""))
 		var spec: Dictionary = liveries.models[model_id].duplicate()

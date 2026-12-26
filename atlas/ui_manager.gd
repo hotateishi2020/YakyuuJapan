@@ -3,8 +3,10 @@ const Data = preload("res://data_manager.gd")
 const World = preload("res://map_controller.gd")
 var clock = preload("res://simulation_clock.gd").new()
 var world := World.new()
+var national
 var network := preload("res://rail_network.gd").new()
 var simulate_box := CheckBox.new()
+var loss_box := CheckBox.new()
 var dot_box := CheckBox.new()
 var line_list := OptionButton.new()
 var manager
@@ -77,7 +79,7 @@ func _ready():
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	column.add_theme_constant_override("separation",10)
 	var top = bar(column)
-	label_at(top,Label.new(),"ATLAS   /   九州",22)
+	button(top,"全国鉄道・収支",open_national)
 	top.add_child(dial)
 	label_at(top,stamp,"",19)
 	for k in [0,1,2,3,5]:
@@ -110,6 +112,9 @@ func _ready():
 	for line in network.lines:
 		line_list.add_item(("時刻あり　" if line.timed else "模擬のみ　")+line.name)
 	line_list.item_selected.connect(func(i): world.show_line(i-1))
+	line_list.fit_to_longest_item = false
+	line_list.custom_minimum_size.x = 270
+	line_list.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nav.add_child(line_list)
 	corridors.add_item("航路・バス路線を選択")
 	for route in transport.routes:
@@ -135,6 +140,10 @@ func _ready():
 		world.show_sim_dots = on
 		world.queue_redraw())
 	nav.add_child(dot_box)
+	loss_box.text = "赤字区間を点滅"
+	loss_box.tooltip_text = "JR九州 2025年度の営業赤字区間のみ。未収録区間の黒字・赤字は不明です。"
+	loss_box.toggled.connect(func(on):world.loss_layer.visible = on and not world.transport)
+	nav.add_child(loss_box)
 	column.add_child(world)
 	world.overview.call_deferred()
 	world.selected.connect(func(_name): update_view())
@@ -185,7 +194,9 @@ func _ready():
 	button(controls,"全画面 ⇄",toggle_fullscreen)
 	label_at(controls,credit,"国土数値情報（加工）・Natural Earth",12)
 	update_view()
-	if "--transport" in OS.get_cmdline_user_args():
+	if "--national" in OS.get_cmdline_user_args():
+		open_national.call_deferred()
+	elif "--transport" in OS.get_cmdline_user_args():
 		program.select(3)
 		switch_program.call_deferred(3)
 	elif "--seven-stars" in OS.get_cmdline_user_args():
@@ -223,6 +234,8 @@ func switch_program(index: int):
 		b.visible = index==0
 	simulate_box.visible = index==0
 	dot_box.visible = index==0
+	loss_box.visible = not multimodal
+	world.loss_layer.visible = loss_box.button_pressed and not multimodal
 	for child in journey_buttons.get_children():
 		journey_buttons.remove_child(child)
 		child.queue_free()
@@ -346,7 +359,27 @@ func update_view():
 		world.focus = ""
 	world.queue_redraw()
 
+func open_national():
+	if national:
+		return
+	var old_rate = clock.rate
+	clock.rate = 0
+	national = preload("res://national.gd").new()
+	add_child(national)
+	national.blink.button_pressed = loss_box.button_pressed
+	national.closed.connect(func():
+		loss_box.button_pressed = national.blink.button_pressed
+		national.queue_free()
+		national = null
+		clock.rate = old_rate
+		update_view())
+
 func _input(event):
+	if national:
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+			national.closed.emit()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_SPACE:
 			get_viewport().set_input_as_handled()

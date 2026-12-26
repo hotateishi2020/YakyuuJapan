@@ -68,3 +68,24 @@ data/transport.json に発着時刻・便名と独自の概略座標を格納。
 [九州郵船](https://www.kyu-you.co.jp/files/download/PdfFiles/3a5b7f8d-a255-43f8-8b6d-52c6b1f3b207/file#page=1)、[太古](https://www.nomo.co.jp/taiko/timetable.html)、[鷹巢・俊寛](https://www.nomo.co.jp/nomo/takasu-shunkan/)、[九州商船](https://kyusho.co.jp/schedule?shuppatsu=nagasaki&start=2026%E5%B9%B412%E6%9C%8810%E6%97%A5&touchaku=fukue)、[五島参考資料](https://konomachi-note.jp/guides/play-ferry-goto/)、[竹山運輸](https://www.saryokyo.com/member/member-05.html)、[種子屋久高速船](https://www.tykousoku.jp/fare_time/index.html)、[種子島参考資料](https://www.furusato-tanegashima.net/access/taneyakukosokusen.html)、[マリックスライン](https://marixline.com/service/downstream20261224/)、[三島村](https://mishimamura.com/ferry/)、[甑島商船](https://www.koshikisho.co.jp/timetable)、[姫島村](https://www.himeshima.jp/access/)、[津久見市](https://www.city.tsukumi.oita.jp/soshiki/10/21233.html)。
 [指宿の寄港休止](https://www.tykousoku.jp/reserve/)と[十島村の運航案内](https://www.tokara.jp/ferryinfo/ferrytoshima/?id=005)も参照。24日発の奄美方面は条件付の亀徳までを表示。指宿、十島村、和泊・与論は当該便を動かさない。五島・種子屋久などは二次資料を含む部分収録。運航実績を示さない。姫島と保戸島の着時刻は所要時間から算出。中間港の公表時刻が一つなら停泊時間は設定しない。
 data/islands.json の各行は事業者、船種・船名、港順、往路、復路、任意の所要分または注記。時刻は発・中間着発・着の順で翌日は24時以上。航路・港は手作業の概略、船影は船種別の模式図。南部の陸地は [Natural Earth 1:10m Land](https://www.naturalearthdata.com/about/terms-of-use/) の外周を加工（パブリックドメイン、小島の省略あり）。時刻の事実のみローカル検証に使用し、各社の図表や写真は収録しない。再配布許諾は未確認。
+
+### 鉄道の収支
+[JR九州 2025年度線区別収支](https://www.jrkyushu.co.jp/company/info/data/pdf/2025senkubetsu_bp.pdf) の公表値（百万円）を data/rail_finance.json に収録。平均通過人員2,000人/日未満が対象。営業費に本社・支社・指令所等の費用は含まれない。丸め誤差があるため損益は公表値を使用。災害で未算出の区間、非公表、未収録は赤字判定から除外。ranges は2022年度 network.json の折れ線番号と両端の頂点番号。地図の更新時に境界駅を再照合する。筑肥線の唐津～山本は唐津線として描画済み。
+
+### 全国鉄道・収支（2026年12月26日照合）
+
+[国土数値情報 鉄道 2025年版](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html)（国土交通省、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の駅と線形を加工。事業者名と路線名の組を1路線とし、駅は路線内で同名をまとめた延べ数。三国芦原線の一部の事業者・路線欄の入れ替わりを補正。背景は[自然地形 Natural Earth 10m Land](https://www.naturalearthdata.com/about/terms-of-use/)（パブリックドメイン）を抽出・簡略化。海岸・埋立地と線形にずれがある。
+
+|公表資料|年度|件数|判定に使う値・単位|
+|---|---|---:|---|
+|[JR北海道](https://www.jrhokkaido.co.jp/corporate/mi/senkubetsu/reiwa07/pdf/20260703_KO_2025senku.pdf)|2025|20|営業損益。札幌圏の4区間は1件。石勝・根室線の南千歳～帯広も合算|
+|[JR東日本](https://www.jreast.co.jp/press/2025/20251027_ho01.pdf)|2024|71|運輸収入と営業費用の収支。代行輸送を含む|
+|[JR西日本](https://www.westjr.co.jp/press/article/2026/11/04/items/261104_00_press_yusoumitsudo.pdf)|2023～2025平均|32|収支率100%未満。収入・費用の億円表示は百万円換算。長門市～仙崎と小野田線の支線は各合算に含める|
+|[JR四国](https://www.jr-shikoku.co.jp/04_company/disclose/pdf/operating_ratio/2025.pdf)|2025|18|直接費に対する営業損益。松山～宇和島は内子線経由、予讃線の海側は別計上|
+|[JR九州](https://www.jrkyushu.co.jp/company/info/data/pdf/2025senkubetsu_bp.pdf)|2025|18|既存の営業損益データを共用。未算出を除く|
+|[東京都交通局](https://www.kotsu.metro.tokyo.jp/about/information/closing/pdf/r07_closing04.pdf)|2025|4|決算に基づく路線別推計損益。千円から百万円換算|
+|[名古屋市交通局](https://bus-sekkin.kotsu.city.nagoya.jp/rp/about/TRP0005669.htm)|2025|5|営業収支。名城・名港線は合算。上飯田線は試算欄を除外。千円から百万円換算|
+
+公表数値を抽出し、各社の図表やロゴは同梱しない。営業損益と経常収支を区別し、端数処理後の差から損益を再計算しない。収録168件のうち159件が各資料の基準で赤字。JR東海・私鉄を含む未収録の路線については、会社全体の利益や乗車人員から推計しない。各社資料の再配布許諾は未確認。ローカル検証用。
+
+tools/national.py は公表駅間と地図の線路を接続し、運行主体と路線ごとに最短経路を計算する。分岐や共用区間は経由駅を指定。営業キロと描画長は別物で、特に水上～越後湯沢・函館～長万部は上下別線や支線を含み、長万部～東室蘭も線形長と営業キロに差がある。複線の一部や駅構内は全線路を強調しない。地図は照合用の概略で現況、運行可否、個別列車の採算は示さない。

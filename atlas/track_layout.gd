@@ -35,31 +35,38 @@ func build(routes: Array, tr: Transform2D, size: Vector2, spacing: float):
 			if not frame.intersects(tr*part.bounds):
 				continue
 			var path := PackedVector2Array()
+			var span: Vector2i = part.get("loss",Vector2i.ZERO)
+			var loss := false
 			var source: PackedVector2Array = tr*part.poly
 			for i in range(1,source.size()):
+				var marked := i>span.x and i<=span.y
+				if marked!=loss:
+					add_piece(id,path,loss)
+					path = PackedVector2Array()
+					loss = marked
 				var a := source[i-1]
 				var b := source[i]
 				if not frame.intersects(Rect2(a,b-a).abs(),true):
-					add_piece(id,path)
+					add_piece(id,path,loss)
 					path = PackedVector2Array()
 					continue
 				if path.is_empty():
 					path.append(a)
 				var start := path[-1]
 				var length := start.distance_to(b)
-				if length<1.25 and i<source.size()-1 and frame.has_point(b):
+				if length<1.25 and i!=span.x and i!=span.y and i<source.size()-1 and frame.has_point(b):
 					continue
 				var steps := maxi(1,ceili(length/STEP))
 				for j in range(1,steps+1):
 					path.append(start.lerp(b,float(j)/steps))
-			add_piece(id,path)
+			add_piece(id,path,loss)
 	for piece in pieces:
 		separate(piece)
 
-func add_piece(id: int,path: PackedVector2Array):
+func add_piece(id: int,path: PackedVector2Array,loss: bool):
 	if path.size()<2:
 		return
-	var piece := {"id":id,"base":path}
+	var piece := {"id":id,"base":path,"loss":loss}
 	pieces.append(piece)
 	for i in range(1,path.size()):
 		var mid := (path[i-1]+path[i])*0.5

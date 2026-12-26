@@ -3,6 +3,7 @@ extends RefCounted
 const Routes = preload("res://route_manager.gd")
 const TimeTable = preload("res://journey_manager.gd")
 var data := preload("res://data_manager.gd").read("res://data/transport.json")
+var sea_paths := preload("res://data_manager.gd").read("res://data/sea_paths.json")
 var routes := []
 var trips := []
 var plan := {}
@@ -15,6 +16,8 @@ func _init():
 		for entry in row.get("via",[]):
 			path.append(data.points[entry] if entry is String else entry)
 		path.append(data.points[row.to])
+		if v.kind==8:
+			path = sea_paths[row.from+row.to]
 		var route := {"kind":int(v.kind),"path":path,"from":row.from,"to":row.to,"id":row.id,
 			"title":row.from+(" → " if row.back.is_empty() else " ⇄ ")+row.to+"　"+v.operator,"trips":[],"poly":PackedVector2Array()}
 		if v.kind==7:
@@ -58,27 +61,9 @@ func add_trip(row: Dictionary,route: Dictionary,v: Dictionary,path: Array,revers
 	trips.append(entity)
 	route.trips.append(entity)
 
-# 粗い海岸線を港で折る表示用の補正。元の地図や航路座標は書き換えない。
+# 船の発着点は表示用の海岸線に合わせて事前に補正済み。
 func coastal_map(original: Array) -> Array:
 	var result := original.duplicate()
-	for name in ["鹿児島港","桜島港","島原港","熊本港"]:
-		var xy: Array = data.points[name]
-		var point := Vector2(xy[0],-xy[1])
-		var best := 0.012
-		var polygon := -1
-		var index := -1
-		for k in result.size():
-			var ring: PackedVector2Array = result[k]
-			for j in range(1,ring.size()):
-				var d := point.distance_to(Geometry2D.get_closest_point_to_segment(point,ring[j-1],ring[j]))
-				if d<best:
-					best = d
-					polygon = k
-					index = j
-		if polygon>=0 and best>0.00001:
-			var outline: PackedVector2Array = result[polygon].duplicate()
-			outline.insert(index,point)
-			result[polygon] = outline
 	for polygon in JSON.parse_string(FileAccess.get_file_as_string("res://data/south_land.json")):
 		var island := PackedVector2Array()
 		for xy in polygon:

@@ -332,6 +332,37 @@ func run():
 		click.pressed = false
 		map._gui_input(click)
 		assert(map.route_id==-1)
+	assert(not map.loss_layer.visible)
+	app.loss_box.button_pressed = true
+	assert(map.loss_layer.visible)
+	var sections := 0
+	for i in app.network.lines.size():
+		var line = app.network.lines[i]
+		sections += line.accounts.size()
+		assert(line.accounts.is_empty()==not line.pieces.any(func(part):return part.has("loss")))
+		if line.title!="豊肥線":
+			continue
+		map.show_line(i)
+		await process_frame
+		await process_frame
+		var marked = map.layout_tracks.pieces.filter(func(piece):return piece.id==i and piece.loss)
+		assert(marked.size()>0)
+		assert(map.layout_tracks.pieces.any(func(piece):return piece.id==i and not piece.loss))
+		var pts = marked[0].points
+		map.select_route(pts[pts.size()/2]+map.layout_tracks.offset)
+		map.queue_redraw()
+		await process_frame
+		await process_frame
+		assert(map.route_id==i and map.panel_rect.size.y>350)
+		if DisplayServer.get_name()!="headless":
+			while map.loss_layer.modulate.a<0.85:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("/tmp/atlas-finance.png")
+	assert(sections==18)
+	app.loss_box.button_pressed = false
+	assert(not map.loss_layer.visible)
+	map.route_id = -1
 	# 博多南線と九州新幹線の共用区間を両方選べること。
 	map.show_line(47)
 	await process_frame

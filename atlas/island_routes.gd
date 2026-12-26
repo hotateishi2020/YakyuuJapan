@@ -3,24 +3,17 @@ extends RefCounted
 const Timetable = preload("res://journey_manager.gd")
 var data := preload("res://data_manager.gd").read("res://data/islands.json")
 
-# 港の出入りと沖合の補助点を往復で共有する。
-func segment(a,b) -> Array:
-	var path := [data.ports[a]]
-	path.append_array(data.exit.get(a,[]))
-	if data.via.has(a+b):
-		path.append_array(data.via[a+b])
-	else:
-		path.append_array(reversed_points(data.via.get(b+a,[])))
-	path.append_array(reversed_points(data.exit.get(b,[])))
-	path.append(data.ports[b])
-	return path
+var paths: Dictionary
 
-func reversed_points(points: Array) -> Array:
-	var copy := points.duplicate()
+func segment(a,b) -> Array:
+	if paths.has(a+b):
+		return paths[a+b]
+	var copy: Array = paths[b+a].duplicate()
 	copy.reverse()
 	return copy
 
 func append(host):
+	paths = host.sea_paths
 	for row in data.routes:
 		var ports = Array(row[2].split(" "))
 		var title = ports[0]+(" ⇄ " if row[4] else " → ")+ports[-1]+"　"+row[1]
@@ -28,7 +21,7 @@ func append(host):
 			title += "（"+ports[1]+"経由）"
 		var route := {"kind":8,"from":ports[0],"to":ports[-1],"title":title,"trips":[],"poly":PackedVector2Array(),"stops":{}}
 		for j in ports.size():
-			var xy = data.ports[ports[j]]
+			var xy = segment(ports[0],ports[1])[0] if not j else segment(ports[j-1],ports[j])[-1]
 			route.stops[ports[j]] = Vector2(xy[0],xy[1])
 			if not j:
 				route.poly.append(route.stops[ports[j]])
@@ -56,7 +49,7 @@ func add_run(host,route,row,ports,run):
 		var start = times[2*j]
 		var end = times[2*j+1]
 		if j and start>times[2*j-1]:
-			legs.append({"mode":"line","start":times[2*j-1],"end":start,"path":[data.ports[a]],"label":a+" 停泊中・"+host.stamp(start)+"発"})
+			legs.append({"mode":"line","start":times[2*j-1],"end":start,"path":[segment(a,b)[0]],"label":a+" 停泊中・"+host.stamp(start)+"発"})
 		legs.append({"mode":"line","start":start,"end":end,"path":segment(a,b),"label":a+" "+host.stamp(start)+" → "+b+" "+host.stamp(end)+("" if run is Array else "頃")})
 	var summary = ports[0]+" "+host.stamp(times[0])+" → "+ports[-1]+" "+host.stamp(times[-1])+("" if run is Array else "頃")
 	var fast = row[1] in ["ヴィーナス系","トッピー＆ロケット","ジェットフォイル","高速船","鷹巢・俊寛","旅客船"]

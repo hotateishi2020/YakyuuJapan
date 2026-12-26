@@ -20,10 +20,10 @@ func marker(target: CanvasItem,p: Vector2,angle: float,v: Dictionary,chosen: boo
 	c = target
 	var body := Color(v.body)
 	var trim := Color(v.trim)
-	c.draw_circle(p,19 if chosen else 15,Color("031722a1"))
+	c.draw_circle(p,14 if chosen else 11,Color("031722a1"))
 	if chosen:
-		c.draw_arc(p,19,0,TAU,40,color,1.5,true)
-	c.draw_set_transform(p,angle)
+		c.draw_arc(p,14,0,TAU,40,color,1.5,true)
+	c.draw_set_transform(p,angle,Vector2.ONE*0.75)
 	match int(v.kind):
 		7:
 			var length := 14 if v.id=="orc" else 11

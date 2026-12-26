@@ -133,8 +133,9 @@ void main() {
     expect(ward['arrival_year'],2027);
     expect(ward['arrival_as_of'],'2026-09-23');
     final maki=(teams[3]['roster'] as List).single as Map;
-    expect(maki['transfer_reports'],hasLength(1));
-    expect((maki['transfer_reports'] as List).single['state_label'],'FA検討');expect(maki['move_status'],isNull);
+    expect(maki['transfer_reports'],isEmpty);
+    expect(maki['contract_update']['state'],'renewed');
+    expect(maki['move_status'],'契約更改');
   });
   test('動画考察は宣言にしない。宣言・残留後の古い噂で逆戻りしない', () {
     final teams=<Map<String,dynamic>>[{'id_team':11,'name_team':'オリックス','roster':[{'name':'宗佑磨'}]}];

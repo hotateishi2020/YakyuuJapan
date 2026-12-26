@@ -27,15 +27,16 @@ class FaRankBadge extends StatelessWidget {
 }
 
 class FaRankLegend extends StatelessWidget {
-  const FaRankLegend({super.key, required this.year});
+  const FaRankLegend({super.key, required this.year, this.showSalaryNote = true});
   final int year;
+  final bool showSalaryNote;
 
   @override
   Widget build(BuildContext context) => Padding(
     key: const ValueKey('fa-rank-legend'),
     padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('表示している金額は、報道に基づく推定額です。',
+      if (showSalaryNote) const Text('表示している金額は、報道に基づく推定額です。',
         style: TextStyle(fontSize: 11, color: Colors.black87)),
       const SizedBox(height: 8),
       Text('FAランクと補償（$year年オフ）', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),

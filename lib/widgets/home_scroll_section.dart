@@ -8,6 +8,14 @@ class HomeScrollSection extends StatefulWidget {
   const HomeScrollSection({super.key, required this.child});
   final Widget child;
 
+  /// Decode and apply large responses after wheel/drag scrolling settles.
+  /// Outside HOME the caller proceeds immediately.
+  static Future<void> waitForIdle(BuildContext context) {
+    if (!context.mounted) return Future<void>.value();
+    return context.findAncestorStateOfType<_HomeScrollSectionState>()?._waitForIdle()
+        ?? Future<void>.value();
+  }
+
   @override
   State<HomeScrollSection> createState() => _HomeScrollSectionState();
 }
@@ -19,6 +27,18 @@ class _HomeScrollSectionState extends State<HomeScrollSection>
   bool _checkScheduled = false;
   Timer? _scrollSettled;
   bool _moving = false;
+  Completer<void>? _idle;
+  bool get _isMoving => _moving || (_position?.isScrollingNotifier.value ?? false);
+
+  Future<void> _waitForIdle() {
+    if (!_isMoving) return Future<void>.value();
+    return (_idle ??= Completer<void>()).future;
+  }
+
+  void _releaseUpdates() {
+    _idle?.complete();
+    _idle = null;
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -77,6 +97,7 @@ class _HomeScrollSectionState extends State<HomeScrollSection>
           visible = true;
         }
       }
+      if (!_isMoving) _releaseUpdates();
       _animate.value = visible &&
           !_moving &&
           !(_position?.isScrollingNotifier.value ?? false);
@@ -86,6 +107,7 @@ class _HomeScrollSectionState extends State<HomeScrollSection>
   @override
   void dispose() {
     _removeListeners();
+    _releaseUpdates();
     _scrollSettled?.cancel();
     _animate.dispose();
     super.dispose();

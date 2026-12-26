@@ -69,6 +69,8 @@ class SeasonScheduleLoader extends StatefulWidget {
 class _SeasonScheduleLoaderState extends State<SeasonScheduleLoader>
     with WidgetsBindingObserver {
   Timer? _refreshTimer;
+  Timer? _pendingRetry;
+  int _pendingAttempts = 0;
   List<Map<String, dynamic>> _games = [];
   List<Map<String, dynamic>> _events = [];
   String? _error;
@@ -99,6 +101,7 @@ class _SeasonScheduleLoaderState extends State<SeasonScheduleLoader>
     if (old.org.kind != widget.org.kind || old.year != widget.year) {
       _games = [];
       _events = [];
+      _pendingAttempts = 0;
       _load();
     }
   }
@@ -106,6 +109,7 @@ class _SeasonScheduleLoaderState extends State<SeasonScheduleLoader>
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _pendingRetry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -116,6 +120,7 @@ class _SeasonScheduleLoaderState extends State<SeasonScheduleLoader>
   }
 
   Future<void> _load({bool silent = false}) async {
+    _pendingRetry?.cancel();
     final request = ++_request;
     _loading = true;
     if (!silent) {
@@ -130,9 +135,14 @@ class _SeasonScheduleLoaderState extends State<SeasonScheduleLoader>
           : _fetchSeasonSchedule(widget.org, widget.year));
       if (!mounted || request != _request) return;
       if (data['pending'] == true) {
-        setState(() => _error = '${data['message']}');
+        setState(() => _error = '${data['message'] ?? '日程データを準備しています。自動で再確認します。'}');
+        if (_pendingAttempts < 4) {
+          final delay = 3 << _pendingAttempts++;
+          _pendingRetry = Timer(Duration(seconds: delay), () => _load(silent: true));
+        }
         return;
       }
+      _pendingAttempts = 0;
       setState(() {
         _games = championshipSchedule(listMapFromJson(data['games']));
         _events = championshipCalendarEvents(listMapFromJson(data['events']), _games);
@@ -203,8 +213,10 @@ class _SeasonCalendarBoardState extends State<SeasonCalendarBoard> {
 
 /// HOMEでは両団体の試合とイベントを同じ月間カレンダーに表示する。
 class HomeSeasonCalendar extends StatefulWidget {
-  const HomeSeasonCalendar({super.key, required this.year, this.weekStart, this.weekCount = 1}) : assert(weekCount > 0);
+  const HomeSeasonCalendar({super.key, required this.year, this.weekStart, this.weekCount = 1,
+    this.events = const []}) : assert(weekCount > 0);
   final int year;
+  final List<Map<String, dynamic>> events;
   final DateTime? weekStart;
   final int weekCount;
   @override
@@ -247,7 +259,7 @@ class _HomeSeasonCalendarState extends State<HomeSeasonCalendar> {
         weekCount: widget.weekCount,
         onWeekChanged: (week) => setState(() => _weekStart = week),
         events: {
-          for (final event in events)
+          for (final event in [...widget.events, ...events])
             '${event['title_event']}|${event['date_from_temp']}|${event['date_to']}|${event['event_category']}': event,
         }.values.toList(),
         initialMonth: DateTime(widget.year, widget.year == DateTime.now().year ? DateTime.now().month : 3),

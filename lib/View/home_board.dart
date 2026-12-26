@@ -1,6 +1,7 @@
+import 'package:koko_shared/preseason_events.dart';
+import 'home_events_board.dart';
 import 'home_transfer_board.dart';
 import '../widgets/home_scroll_section.dart';
-import 'home_salary_changes.dart';
 import 'videos_board.dart';
 import '../logic/game_visibility.dart';
 import '../logic/auth_session.dart';
@@ -17,8 +18,10 @@ import '../tools/json_utils.dart';
 import 'player_detail_dialog.dart';
 
 class HomeBoard extends StatefulWidget {
-  const HomeBoard({super.key, this.year, this.news, this.predictionScores, this.gameInformation, this.onNewsViewed});
+  const HomeBoard({super.key, this.year, this.news, this.predictionScores, this.gameInformation, this.onNewsViewed, this.events = const [], this.eventsLoading = false});
   final int? year;
+  final List<Map<String, dynamic>> events;
+  final bool eventsLoading;
   final Widget? news;
   final Widget? predictionScores;
   final Widget? gameInformation;
@@ -95,7 +98,7 @@ class _HomeBoardState extends State<HomeBoard> {
       }
       if (mounted && request == _request) {
         setState(() => _data = data);
-        if (AuthSession.instance.showSpecialMedia && listMapFromJson(data['heroes']).any((h) => h['character_image'] == null)) {
+        if (data['game_information_visible'] == true && AuthSession.instance.showSpecialMedia && listMapFromJson(data['heroes']).any((h) => h['character_image'] == null)) {
           _loadImages(key, token, request, refresh: refresh);
         }
       }
@@ -134,7 +137,7 @@ class _HomeBoardState extends State<HomeBoard> {
               const Expanded(child: Text('1ヶ月分の日程', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
               IconButton(tooltip: '閉じる', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close)),
             ]),
-            Expanded(child: HomeSeasonCalendar(year: year)),
+            Expanded(child: HomeSeasonCalendar(year: year, events: withPreseasonEvents(widget.events, year, includeNextSeason: true))),
           ])),
         ),
       );
@@ -191,21 +194,33 @@ class _HomeBoardState extends State<HomeBoard> {
     final data = _data ?? {};
     final today = DateTime.tryParse('${data['today']}');
     final calendarYear = widget.year ?? today?.year ?? DateTime.now().year;
-    final calendarDay = calendarYear == (today ?? DateTime.now()).year
-        ? (today ?? DateTime.now()) : DateTime(calendarYear, 3, 1);
-    final weekStart = calendarDay.subtract(Duration(days: calendarDay.weekday % 7));
     final games = listMapFromJson(AuthSession.instance.showDetailedGames ? data['games'] : publicGameData(data['games']));
     final heroes = listMapFromJson(data['heroes']);
     final birthdays = listMapFromJson(data['birthdays']);
     final todayGames = games.where((g) => g['date_game'] == data['today'] && '${g['state']}'.contains('試合終了')).toList();
     final sections = <Widget>[
-      if (widget.news != null) ...[widget.news!, const SizedBox(height: 12)],
       if (AuthSession.instance.isLoggedIn && widget.predictionScores != null)
         _section('予想対決のスコア', [widget.predictionScores!]),
-      Align(alignment: Alignment.centerRight,
+      Padding(key: const ValueKey('home-news-events-section'),
+        padding: const EdgeInsets.only(bottom: 12),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final events = HomeEventsBoard(
+            events: withPreseasonEvents(widget.events, calendarYear, includeNextSeason: true),
+            loading: widget.eventsLoading, onCalendar: () => _openCalendar(calendarYear));
+          if (widget.news == null) return events;
+          if (constraints.maxWidth < 900) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [widget.news!, const SizedBox(height: 12), events]);
+          }
+          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: widget.news!), const SizedBox(width: 12), Expanded(child: events),
+          ]);
+        })),
+      Align(key: const ValueKey('home-refresh'), alignment: Alignment.centerRight,
         child: IconButton(tooltip: '再読み込み', onPressed: _loading ? null : () => _load(refresh:true), icon: const Icon(Icons.refresh))),
-      if (_loading) const LinearProgressIndicator(),
-      if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
+      SizedBox(key: const ValueKey('home-progress'), height: 4,
+        child: _loading ? const LinearProgressIndicator() : null),
+      if (_error != null) Text(_error!, key: const ValueKey('home-error'), style: const TextStyle(color: Colors.red)),
       if (_data != null)
         _section('今日誕生日の選手', [
           if (birthdays.isEmpty)
@@ -228,7 +243,7 @@ class _HomeBoardState extends State<HomeBoard> {
                 ),
             ]),
         ]),
-      if (todayGames.isNotEmpty)
+      if (todayGames.isNotEmpty && data['game_information_visible'] == true)
         _section("TODAY'S HERO — 今日の試合", [
           for (final game in todayGames)
             Padding(
@@ -251,14 +266,8 @@ class _HomeBoardState extends State<HomeBoard> {
               '${hero['org']}'.toLowerCase() == '${game['org']}'.toLowerCase())))
             const Text('アプリ独自選出：野手は塁打＋打点＋盗塁、投手は奪アウト＋奪三振−自責点×3で比較。公式のヒーロー表彰とは異なります。', style: TextStyle(fontSize: 11, color: Colors.black54)),
         ]),
-      _section('今週・翌週のカレンダー（NPB・MLB）', [
-        SizedBox(height: 480, child: HomeSeasonCalendar(year: calendarYear, weekStart: weekStart, weekCount: 2)),
-        Align(alignment: Alignment.centerRight, child: TextButton(
-          onPressed: () => _openCalendar(calendarYear), child: const Text('1ヶ月分の日程を見る'))),
-      ]),
       _section('移籍・FA・契約更改・残留情報（12球団）', [HomeTransferBoard(year: calendarYear)]),
-      _section('契約更改・移籍の昇給・減俸ランキング', [HomeSalaryChanges(year: calendarYear, today: today)]),
-      if (widget.gameInformation != null)
+      if (widget.gameInformation != null && data['game_information_visible'] == true)
         _section('試合情報', [widget.gameInformation!]),
       _section('順位・ゲーム差', [HomeStandingsBoard(year: calendarYear)]),
       _section('個人タイトル', [

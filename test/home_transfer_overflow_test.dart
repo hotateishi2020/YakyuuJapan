@@ -67,11 +67,13 @@ void main() {
         final column = find.byKey(const ValueKey('home-transfer-team-阪神'));
         expect(tester.getBottomRight(card).dy,
             lessThanOrEqualTo(tester.getBottomRight(column).dy));
-        expect(
-            tester.getSize(column).height,
-            tester
-                .getSize(find.byKey(const ValueKey('home-transfer-team-DeNA')))
-                .height);
+        if (width >= 700) {
+          expect(tester.getSize(column).height,
+              tester.getSize(find.byKey(const ValueKey('home-transfer-team-DeNA'))).height);
+        } else {
+          expect(find.byKey(const ValueKey('home-transfer-team-tabs')), findsOneWidget);
+          expect(find.byKey(const ValueKey('home-transfer-team-DeNA')), findsNothing);
+        }
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });

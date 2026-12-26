@@ -1,3 +1,4 @@
+import 'package:koko_shared/preseason_events.dart';
 import 'package:koko_shared/championship_schedule.dart';
 import 'SeasonCalendarEvents.dart';
 import 'FirstYearRecords.dart';
@@ -31,13 +32,34 @@ class PageSnapshot {
   static PreparedPageStore? localStore = PreparedPageStore();
   static bool localReadThrough = false;
   static final _localReads = <String, Future<Map<String, dynamic>>>{};
+  static final _missingReads = <String, Future<Map<String, dynamic>>>{};
+
+  // Ubuntu can run source scrapers separately from the API. Missing lightweight
+  // views must not depend on an in-process periodic worker being enabled.
+  static Future<Map<String, dynamic>> _prepareForRead(Connection? conn,
+      String kind, OrgKind org, int year, String? section) async {
+    final key = '$kind|${org.code}|$year';
+    final existing = _missingReads[key];
+    if (existing != null) return existing;
+    Future<Map<String, dynamic>> prepare(Connection c) async {
+      await refresh(c, kind: kind, org: org, year: year);
+      return read(c, kind: kind, org: org, year: year, section: section,
+          prepareMissing: false);
+    }
+    final pending = conn == null
+        ? Postgres.withConnection(prepare, urgent: true) : prepare(conn);
+    _missingReads[key] = pending;
+    try { return await pending; }
+    finally { if (identical(_missingReads[key], pending)) _missingReads.remove(key); }
+  }
 
   static bool _localDataCurrent(
       String kind, int year, Map<String, dynamic> data) {
     final jst = DateTime.now().toUtc().add(const Duration(hours: 9));
     final today = jst.toIso8601String().substring(0, 10);
     if (kind == 'home' || kind == 'today_map')
-      return data[kind == 'home' ? 'today' : 'date'] == today;
+      return data[kind == 'home' ? 'today' : 'date'] == today &&
+          (kind != 'home' || data['game_information_visible'] is bool);
     if (kind == 'games' && year == DateTime.now().year) {
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, now.day);
@@ -99,7 +121,7 @@ class PageSnapshot {
       {required String kind,
       required OrgKind org,
       required int year,
-      String? section, bool refreshLocal = false}) async {
+      String? section, bool refreshLocal = false, bool prepareMissing = true}) async {
     final fields = PreparedPageStore.sections[section];
     String valueFor(String key) {
       // Filter saved JSON only; do not scan or aggregate source tables.
@@ -135,7 +157,7 @@ class PageSnapshot {
       _requested.add((kind, org.code, year));
     if (local == null && conn == null) {
       Future<Map<String, dynamic>> fetch() => Postgres.withConnection(
-          (c) => read(c, kind: kind, org: org, year: year, section: section, refreshLocal: refreshLocal),
+          (c) => read(c, kind: kind, org: org, year: year, section: section, refreshLocal: refreshLocal, prepareMissing: prepareMissing),
           urgent: true);
       if (!localReadThrough) return fetch();
       final key = '$kind|${org.code}|$year|$section';
@@ -177,6 +199,9 @@ class PageSnapshot {
       local ??= {...data, 'updated_at': stamp};
     }
     if (local == null && rows!.isEmpty) {
+      if (prepareMissing && const ['home', 'schedule'].contains(kind)) {
+        return _prepareForRead(conn, kind, org, year, section);
+      }
       // Only enqueue locally. The timer owns DB writes and expensive work.
       _requested.add((kind, org.code, year));
       return {
@@ -196,10 +221,20 @@ class PageSnapshot {
           .add(const Duration(hours: 9))
           .toIso8601String()
           .substring(0, 10);
-      if (data[kind == 'home' ? 'today' : 'date'] != today) {
+      if (data[kind == 'home' ? 'today' : 'date'] != today ||
+          kind == 'home' && data['game_information_visible'] is! bool) {
+        if (prepareMissing && kind == 'home') {
+          return _prepareForRead(conn, kind, org, year, section);
+        }
         _requested.add((kind, org.code, year));
         return {'pending': true, 'message': '今日の表示データを準備中です。少し待って再読み込みしてください。'};
       }
+    }
+    if (kind == 'info' && data['pending'] != true) {
+      data['events'] = withPreseasonEvents([
+        for (final event in data['events'] as List? ?? const [])
+          if (event is Map) Map<String, dynamic>.from(event),
+      ], year, includeNextSeason: true);
     }
     if (kind == 'records' && org == OrgKind.npb && fields == null) {
       data['first_year_records'] = readFirstYearRecords(year);

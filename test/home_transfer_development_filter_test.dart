@@ -29,6 +29,9 @@ void main() {
       }]),
     ))));
     await tester.pumpAndSettle();
+    expect(find.text('通常の更改選手'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home-transfer-show-retained')));
+    await tester.pumpAndSettle();
     final toggle = find.byKey(const ValueKey('home-transfer-show-development-recontracts'));
     final filtered = ['育成再契約選手', '育成登録の更改選手', '再加入の育成選手'];
     void expectUnchanged() {

@@ -56,8 +56,9 @@ void main() {
       build:() async => throw StateError('failed')),throwsStateError);
     expect((await store.read('home','npb',2026,null))!['heroes'],['old']);
     final result=await PageSnapshot.read(conn,kind:'home',org:OrgKind.npb,year:2026);
-    expect(result['pending'],true);
-    expect(result.containsKey('heroes'),false);
+    expect(result['pending'],isNot(true));
+    expect(result['heroes'],isEmpty);
+    expect(result['today'],DateTime.now().toUtc().add(const Duration(hours:9)).toIso8601String().substring(0,10));
   });
 
   test('日付別の試合ビューを読み取り、準備中の再集計で前回の完成版を上書きしない', () async {

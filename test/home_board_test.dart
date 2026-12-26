@@ -27,9 +27,10 @@ void main() {
   setUp(HomeDataCache.clear);
   setUp(HomeCalendarCache.clear);
   tearDown(HomeCalendarCache.clear);
-  testWidgets('HOME取得前にニュースとカレンダーを表示し、再訪で読み直さない', (tester) async {
+  testWidgets('HOME取得前にニュースとイベント一覧を表示し、カレンダーは要求しない', (tester) async {
     final response = Completer<http.Response>();
     var homeReads = 0;
+    var scheduleReads = 0;
     await http.runWithClient(() async {
       Widget page() => const MaterialApp(home: Scaffold(body: HomeBoard(
         year: 2026, news: Text('先に表示するニュース'),
@@ -37,24 +38,26 @@ void main() {
       await tester.pumpWidget(page());
       await tester.pump();
       expect(find.text('先に表示するニュース'), findsOneWidget);
-      expect(find.byType(HomeSeasonCalendar), findsOneWidget);
-      final calendar = tester.state(find.byType(HomeSeasonCalendar));
+      expect(find.text('イベント日程'), findsOneWidget);
+      expect(find.byType(HomeSeasonCalendar), findsNothing);
       response.complete(http.Response(jsonEncode({
-        'today': '2026-10-28','games': [],'heroes': [],
+        'game_information_visible':true, 'today': '2026-10-28','games': [],'heroes': [],
         'birthdays': [{'name_player': '誕生日選手','name_team': '阪神','age': 25,'org': 'npb'}],
       }), 200, headers: {'content-type': 'application/json; charset=utf-8'}));
       await tester.pumpAndSettle();
-      expect(tester.state(find.byType(HomeSeasonCalendar)), same(calendar));
+      expect(find.byType(HomeSeasonCalendar), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(page());
       await tester.pumpAndSettle();
       expect(homeReads, 1);
+      expect(scheduleReads, 0);
       await tester.tap(find.byTooltip('再読み込み').first);
       await tester.pumpAndSettle();
       expect(homeReads, 2);
       await tester.pumpWidget(const SizedBox());
     }, () => MockClient((request) async {
       if (request.url.path == '/home') { homeReads++; return response.future; }
+      if (request.url.path == '/season-schedule') scheduleReads++;
       return http.Response('{"games":[],"events":[]}',200,
         headers: {'content-type': 'application/json; charset=utf-8'});
     }));
@@ -78,7 +81,7 @@ void main() {
       if (request.url.path == '/home') {
         if (request.url.queryParameters['section'] == 'images') return images.future;
         return http.Response(jsonEncode({
-          'today': '2026-10-28','birthdays': [],
+          'game_information_visible':true, 'today': '2026-10-28','birthdays': [],
           'games': [{'id_game': 1,'org': 'NPB','date_game': '2026-10-28','state': '試合終了','name_team_home': '阪神','name_team_away': '巨人','score_home': 2,'score_away': 0}],
           'heroes': [{'id_game': 1,'org': 'NPB','id_player': 10,'name_player': '画像を待たない選手','name_team': '阪神','appearance_stats': ['4打数3安打']}],
         }),200,headers: {'content-type': 'application/json; charset=utf-8'});
@@ -111,7 +114,7 @@ void main() {
         expect(jsonDecode(request.body), {'target': 'news'});
         return http.Response(jsonEncode({'ok': true, 'user': {'id': 1, 'date_read_news': '2026-10-27T00:00:00Z'}}), 200);
       }
-      return http.Response(jsonEncode({'today': '2026-10-27', 'games': [], 'heroes': [], 'events': [], 'stats_team': []}), 200);
+      return http.Response(jsonEncode({'game_information_visible':true, 'today': '2026-10-27', 'games': [], 'heroes': [], 'events': [], 'stats_team': []}), 200);
     }));
   });
 
@@ -136,7 +139,7 @@ void main() {
     }, () => MockClient((request) async {
       if (request.url.path == '/auth/mark-read') return http.Response('{}', 401);
       return http.Response(jsonEncode({
-        'today': '2026-10-27', 'events': [], 'stats_team': [],
+        'game_information_visible':true, 'today': '2026-10-27', 'events': [], 'stats_team': [],
         'games': [
           {'id_game': 1, 'org': 'NPB', 'date_game': '2026-10-27', 'state': '試合終了'},
           {'id_game': 2, 'org': 'NPB', 'date_game': '2026-10-27', 'state': '5回表'},
@@ -159,7 +162,7 @@ void main() {
       expect(find.text('MLB選手（LAD）  30歳'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }, () => MockClient((request) async => http.Response(jsonEncode({
-      'today': '2026-10-27', 'games': [], 'heroes': [], 'events': [], 'stats_team': [],
+      'game_information_visible':true, 'today': '2026-10-27', 'games': [], 'heroes': [], 'events': [], 'stats_team': [],
       'birthdays': [
         {'id_player': 10, 'name_player': '対象選手', 'name_team': '阪神', 'org': 'npb', 'age': 25},
         {'id_player': 20, 'name_player': 'MLB選手', 'name_team': 'LAD', 'org': 'mlb', 'age': 30},
@@ -297,7 +300,7 @@ void main() {
       expect(find.text('今日の試合は登録されていません。'), findsNothing);
       expect(tester.takeException(), isNull);
     }, () => MockClient((request) async => http.Response(jsonEncode({
-      'today': '2026-10-23',
+      'game_information_visible':true, 'today': '2026-10-23',
       'games': [
         {'date_game': '2026-10-24', 'id_game': 2, 'org': 'NPB', 'state': '試合終了'},
         {'date_game': '2026-10-23', 'id_game': 3, 'org': 'NPB', 'state': '5回表'},
@@ -355,16 +358,10 @@ void main() {
       expect(find.text('4打数3安打 2打点'), findsOneWidget);
       expect(find.text('猛打賞'), findsOneWidget);
       expect(find.text('1本塁打'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('今週・翌週のカレンダー（NPB・MLB）'), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.text('今週・翌週のカレンダー（NPB・MLB）'), findsOneWidget);
-      expect(tester.widget<EventCalendar>(find.byType(EventCalendar)).weekStart, DateTime(2026,10,18));
-      expect(tester.widget<EventCalendar>(find.byType(EventCalendar)).weekCount, 2);
-      expect(find.text('31'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('1ヶ月分の日程を見る'), 150, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('home-open-calendar')), 150, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('1ヶ月分の日程を見る'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('1ヶ月分の日程を見る'));
+      expect(find.byType(EventCalendar), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('home-open-calendar')));
       await tester.pumpAndSettle();
       final dialogCalendar = find.descendant(of: find.byType(Dialog), matching:find.byType(EventCalendar));
       expect(tester.widget<EventCalendar>(dialogCalendar).weekStart, isNull);
@@ -444,7 +441,7 @@ void main() {
       if (request.url.path == '/records') return http.Response(jsonEncode({'season_awards':{'pages':{}}}), 200);
       expect(request.url.path, '/home');
       return http.Response(jsonEncode({
-        'today':'2026-10-23', 'notification':[], 'events':[],
+        'game_information_visible':true, 'today':'2026-10-23', 'notification':[], 'events':[],
         'articles':[{'title':'テストの野球記事タイトル', 'url':'https://news.yahoo.co.jp/articles/test', 'category':'NPB', 'source':'Yahoo!ニュース'}],
         'games':[{'id_game':1,'date_game':'2026-10-23','org':'NPB','name_team_home':'阪神','name_team_away':'巨人','score_home':3,'score_away':1,'state':'試合終了'}],
         'heroes':[{'id_game':1,'id_player':1,'name_player':'活躍選手','name_team':'阪神','org':'NPB','appearance_stats':['4打数3安打 2打点'],'highlights':['1本塁打','猛打賞'],'character_image':{'url':'/player-art/test.png'}}],

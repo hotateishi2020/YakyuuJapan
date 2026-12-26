@@ -1,0 +1,315 @@
+[
+  {
+    "id_team": 1,
+    "id_league": 1,
+    "name_team": "巨人",
+    "roster": [
+      {
+        "name": "坂本勇人",
+        "player_key": "npb:51955114",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "51955114",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 2,
+    "id_league": 1,
+    "name_team": "阪神",
+    "roster": [
+      {
+        "name": "岩崎優",
+        "player_key": "npb:31335139",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "31335139",
+        "transfer_reports": []
+      },
+      {
+        "name": "才木浩人",
+        "player_key": "npb:41745134",
+        "source_player_id": "41745134",
+        "transfer_reports": []
+      },
+      {
+        "name": "石井大智",
+        "player_key": "npb:41145153",
+        "source_player_id": "41145153",
+        "transfer_reports": []
+      },
+      {
+        "name": "梅野隆太郎",
+        "player_key": "npb:21325139",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "21325139",
+        "transfer_reports": [
+          {
+            "type": "domestic",
+            "year": 2026,
+            "detail": "FAの噂に言及。解説者は阪神残留を予想している。",
+            "status": "rumored",
+            "source_url": "https://www.youtube.com/watch?v=JnA4NrIUByI&t=87s",
+            "reported_at": "2026-10-29",
+            "source_kind": "video",
+            "state_label": "動画内の考察",
+            "source_label": "Satozaki Channel（動画内の考察）",
+            "transfer_news": true
+          }
+        ]
+      },
+      {
+        "name": "木浪聖也",
+        "player_key": "npb:31735138",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "31735138",
+        "transfer_reports": [
+          {
+            "type": "domestic",
+            "year": 2026,
+            "detail": "FAに関する発言に言及。解説者は残留の可能性を高く見ている。",
+            "status": "rumored",
+            "source_url": "https://www.youtube.com/watch?v=JnA4NrIUByI&t=51s",
+            "reported_at": "2026-10-29",
+            "source_kind": "video",
+            "state_label": "動画内の考察",
+            "source_label": "Satozaki Channel（動画内の考察）",
+            "transfer_news": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id_team": 3,
+    "id_league": 1,
+    "name_team": "中日",
+    "roster": [
+      {
+        "name": "高橋周平",
+        "player_key": "npb:91095135",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "91095135",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 5,
+    "id_league": 1,
+    "name_team": "DeNA",
+    "roster": [
+      {
+        "name": "京田陽太",
+        "player_key": "npb:81585134",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "81585134",
+        "transfer_reports": []
+      },
+      {
+        "name": "筒香嘉智",
+        "player_key": "npb:41945131",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "41945131",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 6,
+    "id_league": 1,
+    "name_team": "広島",
+    "roster": [
+      {
+        "name": "大瀬良大地",
+        "player_key": "npb:61365139",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "61365139",
+        "transfer_reports": []
+      },
+      {
+        "name": "床田寛樹",
+        "player_key": "npb:11415134",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "11415134",
+        "transfer_reports": [
+          {
+            "type": "domestic",
+            "year": 2026,
+            "detail": "FAの注目選手として議論。オリックスとの適合性に関する解説者の見解。",
+            "status": "rumored",
+            "source_url": "https://www.youtube.com/watch?v=JnA4NrIUByI&t=140s",
+            "reported_at": "2026-10-29",
+            "source_kind": "video",
+            "state_label": "動画内の考察",
+            "source_label": "Satozaki Channel（動画内の考察）",
+            "transfer_news": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id_team": 7,
+    "id_league": 2,
+    "name_team": "ソフトバンク",
+    "roster": [
+      {
+        "name": "牧原大成",
+        "player_key": "npb:61465133",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "61465133",
+        "transfer_reports": [
+          {
+            "type": "international",
+            "year": 2026,
+            "detail": "海外FA権を行使するか熟考していると報じられた。",
+            "status": "rumored",
+            "source_url": "https://www.nikkansports.com/baseball/news/202610290001601.html?mode=all",
+            "reported_at": "2026-10-29",
+            "source_kind": "news",
+            "state_label": "FA検討",
+            "source_label": "日刊スポーツ",
+            "transfer_news": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id_team": 8,
+    "id_league": 2,
+    "name_team": "西武",
+    "roster": [
+      {
+        "name": "髙橋光成",
+        "player_key": "npb:71075130",
+        "move_status": "FA宣言（移籍先未定）",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_filed.html",
+        "move_status_year": 2026,
+        "source_player_id": "71075130",
+        "transfer_reports": []
+      },
+      {
+        "name": "外崎修汰",
+        "player_key": "npb:41245130",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "41245130",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 11,
+    "id_league": 2,
+    "name_team": "楽天",
+    "roster": [
+      {
+        "name": "小深田大翔",
+        "player_key": "npb:61965151",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "61965151",
+        "transfer_reports": [
+          {
+            "type": "domestic",
+            "year": 2026,
+            "detail": "広島への適合性とFAによる出場機会について解説者が提案。本人の宣言ではない。",
+            "status": "rumored",
+            "source_url": "https://www.youtube.com/watch?v=JnA4NrIUByI&t=673s",
+            "reported_at": "2026-10-29",
+            "source_kind": "video",
+            "state_label": "動画内の考察",
+            "source_label": "Satozaki Channel（動画内の考察）",
+            "transfer_news": true
+          }
+        ]
+      },
+      {
+        "name": "浅村栄斗",
+        "player_key": "npb:51155118",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "51155118",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 12,
+    "id_league": 2,
+    "name_team": "ロッテ",
+    "roster": [
+      {
+        "name": "藤岡裕大",
+        "player_key": "npb:41645136",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "41645136",
+        "transfer_reports": [
+          {
+            "type": "domestic",
+            "year": 2026,
+            "detail": "FAの可能性に言及し、補償などの条件について考察。",
+            "status": "rumored",
+            "source_url": "https://www.youtube.com/watch?v=JnA4NrIUByI&t=810s",
+            "reported_at": "2026-10-29",
+            "source_kind": "video",
+            "state_label": "動画内の考察",
+            "source_label": "Satozaki Channel（動画内の考察）",
+            "transfer_news": true
+          }
+        ]
+      },
+      {
+        "name": "岡大海",
+        "player_key": "npb:11515139",
+        "move_status": "海外FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "11515139",
+        "transfer_reports": []
+      }
+    ]
+  }
+]

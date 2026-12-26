@@ -1,3 +1,4 @@
+import 'package:koko_shared/npb_contract_updates.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:postgres/postgres.dart';
@@ -9,6 +10,7 @@ String transferName(dynamic value) => '$value'.replaceAll(RegExp(r'[\s　・･]
 int transferPriority(String state) => switch (state) {
       'confirmed' || 'retained' || 'renewed' => 5,
       'declared' => 4,
+      'negotiating' => 3,
       'intent' => 3,
       'considering' || 'rumored' => 2,
       _ => 1,
@@ -20,6 +22,7 @@ String transferLabel(String state) => switch (state) {
       'considering' => 'FA検討',
       'retained' => '残留決定',
       'renewed' => '契約更改',
+      'negotiating' => '契約更改交渉中',
       'commentary' => '動画内の考察',
       _ => '移籍報道',
     };
@@ -28,7 +31,10 @@ class TransferNews {
   static List<Map<String, dynamic>> seeds(int year) {
     final root = Directory('data').existsSync() ? 'data' : 'backend/data';
     final file = File('$root/transfer-news-$year.json');
-    return file.existsSync() ? usageMaps(jsonDecode(file.readAsStringSync())) : [];
+    return [
+      ...npbContractUpdates.where((event) => event['season'] == year),
+      if (file.existsSync()) ...usageMaps(jsonDecode(file.readAsStringSync())),
+    ];
   }
 
   static Future<List<Map<String, dynamic>>> read(Session conn, int year) async {
@@ -141,7 +147,7 @@ class TransferNews {
         if (matches.length > 1) continue;
         final player = matches.firstOrNull ?? <String, dynamic>{'name': e['name'], 'player_key': 'transfer:$year:${team['id_team']}:${transferName(e['name'])}', 'position_group': e['position'] ?? ''};
         if (player['departure_confirmed'] == true) continue;
-        final contractUpdate = ['retained', 'renewed'].contains(e['state']) || confirmedSalary;
+        final contractUpdate = ['retained', 'renewed', 'negotiating'].contains(e['state']) || confirmedSalary;
         if (!contractUpdate && (player['new_arrival'] == true || ['FA残留', '残留決定', '契約更改'].contains(player['move_status']))) continue;
         if (matches.isEmpty) {
           (team['transfer_news_candidates'] as List).add(player);
@@ -154,7 +160,7 @@ class TransferNews {
             'transfer_news': true,
             'year': year,
             'state': e['state'],
-            'state_label': transferLabel('${e['state']}'),
+            'state_label': e['state_label'] ?? transferLabel('${e['state']}'),
             'reported_at': e['date'],
             'source_url': e['source_url'],
             'source_label': e['source_label'] ?? '',
@@ -177,7 +183,7 @@ class TransferNews {
                 : e['type'] == 'international'
                     ? 'international'
                     : 'domestic',
-            'state_label': transferLabel('${e['state']}'),
+            'state_label': e['state_label'] ?? transferLabel('${e['state']}'),
             'reported_at': e['date'],
             'source_url': e['source_url'],
             'source_label': e['source_label'] ?? '',

@@ -3,6 +3,17 @@ import '../app/RosterMoves.dart';
 import '../app/NpbResearchEvents.dart';
 
 void main() {
+  test('確定退団のMLB移籍先を理由欄から保持する', () {
+    final events = parseRosterMoves(
+      '<section><h3>阪神</h3><table class="bb-transferTable"><tbody>'
+      '<tr><td>2026/12/01</td><td>退団</td><td>移籍選手</td><td>内野手</td>'
+      '<td>退団→ポスティング(MLB・カブス)</td></tr></tbody></table></section>', 2026);
+    expect(events.single['destination_team_name'], 'カブス');
+    expect(events.single['departure_type'], 'transfer');
+    final teams = <Map<String,dynamic>>[{'id_team': 2, 'name_team': '阪神', 'roster': []}];
+    applyRosterMoves(teams, events, 2026);
+    expect((teams.single['roster'] as List).single['destination_team_name'], 'カブス');
+  });
   test('来季入団契約の年度は発表年に上書きせず再適用でも保持する', () {
     final teams=<Map<String,dynamic>>[{'id_team':3,'name_team':'中日','roster':[]}];
     final move=<String,dynamic>{'team':'中日','name':'来季加入選手','kind':'arrival',

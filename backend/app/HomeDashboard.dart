@@ -1,5 +1,6 @@
 import 'package:postgres/postgres.dart';
 import 'HomeBirthdays.dart';
+import 'TodayGameSeason.dart';
 
 /// Share short-lived HOME reads without holding several league-wide snapshots.
 class HomeDashboardCache {
@@ -50,6 +51,7 @@ Future<Map<String,dynamic>> readHomeSummary(Connection conn, String today) async
     if (hero != null) heroes.add({...hero, 'id_game': game['id_game'], 'org': game['org']});
   }
   return {'today': today, 'birthdays': birthdays, 'games': games, 'heroes': heroes,
+    'game_information_visible': !await pauseTodayGames(conn, 'npb') || !await pauseTodayGames(conn, 'mlb'),
     'notification': [], 'events': [], 'leaders': []};
 }
 

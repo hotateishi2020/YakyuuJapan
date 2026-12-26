@@ -13,7 +13,7 @@ void main() {
           'name': position, 'player_key': position, 'position_group': position,
           'new_arrival': true, 'arrival_year': 2027,
           'arrival_as_of': '2026-12-20', 'status_source': 'https://example.com/news',
-          'move_method': '支配下契約・契約金1億円・増減なし',
+          'move_method': '支配下契約・育成→支配下再契約・年俸3000万円・契約金1億円・増減なし',
         }],
         'staff_changes': [for (final role in ['コーチ', '三軍監督', '監督', '二軍監督']) {
           'name': '新$role', 'role': role, 'season': 2026, 'status': '就任',
@@ -28,7 +28,7 @@ void main() {
       expect(tester.getTopLeft(find.text(names[i - 1])).dy,
         lessThan(tester.getTopLeft(find.text(names[i])).dy));
     }
-    for (final text in ['入団決定', '支配下契約', '契約金', '増減']) {
+    for (final text in ['入団決定', '支配下契約', '支配下再契約', '契約金', '増減', '3000万円']) {
       expect(find.textContaining(text), findsNothing);
     }
     expect(tester.takeException(), isNull);

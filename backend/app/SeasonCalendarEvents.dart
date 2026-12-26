@@ -1,3 +1,4 @@
+import 'package:koko_shared/preseason_events.dart';
 import 'package:koko_shared/championship_calendar.dart';
 import 'AnnualAwardEvents.dart';
 import 'AutumnCampEvents.dart';
@@ -71,5 +72,5 @@ List<Map<String, dynamic>> seasonCalendarEvents({
       'detail': '東京ドーム。2026年11月12日〜15日（日本時間）。\n$source',
     });
   }
-  return championshipCalendarEvents(org == 'npb' ? annualAwardEvents(autumnCampEvents(result, year), year) : result, games);
+  return championshipCalendarEvents(org == 'npb' ? annualAwardEvents(autumnCampEvents(withPreseasonEvents(result, year), year), year) : result, games);
 }

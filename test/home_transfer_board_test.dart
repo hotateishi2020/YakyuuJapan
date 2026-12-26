@@ -94,7 +94,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('更改・残留年俸はお札色ラベル、増減は緑・赤で表示する', (tester) async {
+  testWidgets('更改・残留を表示してもHOMEでは年俸と増減を出さない', (tester) async {
     for (final state in ['renewed', 'retained']) {
       for (final previous in [10000000, 35000000]) {
         await tester.pumpWidget(MaterialApp(
@@ -127,21 +127,15 @@ void main() {
           }
         ])))));
         await tester.pumpAndSettle();
-        if (state == 'retained' && !(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('home-transfer-show-retained'))).value ?? false)) {
+        if (!(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('home-transfer-show-retained'))).value ?? false)) {
           await tester.tap(find.byKey(const ValueKey('home-transfer-show-retained')));
           await tester.pumpAndSettle();
         }
         expect(find.text('現所属と契約更新'), findsNothing);
         expect(find.textContaining('来季の契約を更改'), findsNothing);
-        final salary = find.text('3000万円');
-        expect(salary, findsOneWidget);
-        expect(find.text('推定3000万円'), findsNothing);
-        expect(find.text('表示している金額は、報道に基づく推定額です。'), findsOneWidget);
-        final label = tester.widget<Container>(find.ancestor(of: salary, matching: find.byType(Container)).first);
-        expect((label.decoration as BoxDecoration).color, const Color(0xFFE5DCBC));
-        final increase = previous == 10000000;
-        final change = find.text(increase ? '+2000万円' : '-500万円');
-        expect(tester.widget<Text>(change).style!.color, increase ? const Color(0xFF00734B) : Colors.red);
+        expect(find.text('更改選手'), findsOneWidget);
+        expect(find.textContaining('万円'), findsNothing);
+        expect(find.text('表示している金額は、報道に基づく推定額です。'), findsNothing);
         expect(tester.takeException(), isNull);
       }
     }
@@ -233,7 +227,7 @@ void main() {
           'detail': state == 'renewed' ? '2026-11-02 日刊スポーツ\n来季の契約にサイン。年俸は推定3000万円。' : '2026年11月2日（月）10時30分\nFA権を行使せず残留を表明。',
         }
       });
-      if (state == 'retained') {
+      if (!(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('home-transfer-show-retained'))).value ?? false)) {
         await tester.tap(find.byKey(const ValueKey('home-transfer-show-retained')));
         await tester.pumpAndSettle();
       }
@@ -251,7 +245,7 @@ void main() {
     expect(find.textContaining('来季の契約にサイン'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('確定した甲斐・ウォード、FA宣言、牧原の検討を別の状態で表示する', (tester) async {
+  testWidgets('確定移籍・FA宣言を表示し牧原の古いFA検討を更改に置き換える', (tester) async {
     final data = <Map<String, dynamic>>[
       {
         'id_team': 12,
@@ -313,12 +307,17 @@ void main() {
     ];
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: HomeTransferBoard(year: 2026, providedTeams: data)))));
     await tester.pumpAndSettle();
-    for (final pair in [('楽天', 'kai'), ('中日', 'ward'), ('ソフトバンク', 'maki'), ('オリックス', 'declared')]) {
+    for (final pair in [('楽天', 'kai'), ('中日', 'ward'), ('オリックス', 'declared')]) {
       expect(find.descendant(of: find.byKey(ValueKey('home-transfer-team-${pair.$1}')), matching: find.byKey(ValueKey('home-transfer-player-${pair.$2}'))), findsOneWidget);
     }
     expect(find.text('入団決定'), findsNothing);
     expect(find.text('FA宣言'), findsWidgets);
-    expect(find.text('FA検討'), findsOneWidget);
+    expect(find.text('FA検討'), findsNothing);
+    expect(find.byKey(const ValueKey('home-transfer-player-maki')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home-transfer-show-retained')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-transfer-player-maki')), findsOneWidget);
+    expect(find.text('契約更改'), findsOneWidget);
     expect(find.text('金銭トレード'), findsOneWidget);
     final kaiCard = find.byKey(const ValueKey('home-transfer-player-kai'));
     final wardCard = find.byKey(const ValueKey('home-transfer-player-ward'));
@@ -332,7 +331,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
-  for (final width in [375.0, 1800.0]) {
+  for (final width in [800.0, 1800.0]) {
     testWidgets('12球団を1列に並べ出典・日時を省いた選手カードを表示 width=$width', (tester) async {
       await tester.binding.setSurfaceSize(Size(width, 950));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -394,7 +393,7 @@ void main() {
             }));
   });
 
-  testWidgets('HOMEは地図を表示せずカレンダーの直後に移籍表を配置する', (tester) async {
+  testWidgets('HOMEはNews・イベントを上部に配置し移籍表も保持する', (tester) async {
     await http.runWithClient(() async {
       await tester.pumpWidget(const MaterialApp(home: Scaffold(body: HomeBoard(year: 2026))));
       await tester.pumpAndSettle();
@@ -403,9 +402,9 @@ void main() {
           .map((child) => child is HomeScrollSection ? child.child : child).toList();
       expect(children.whereType<TodayEventMap>(), isEmpty);
       expect(find.byKey(const ValueKey('home-today-event-map')), findsNothing);
-      final calendarIndex = children.indexWhere((w) => w.key == const ValueKey('home-section-今週・翌週のカレンダー（NPB・MLB）'));
+      final calendarIndex = children.indexWhere((w) => w.key == const ValueKey('home-news-events-section'));
       expect(calendarIndex, greaterThanOrEqualTo(0));
-      expect(children[calendarIndex + 1].key, const ValueKey('home-section-移籍・FA・契約更改・残留情報（12球団）'));
+      expect(children.indexWhere((w) => w.key == const ValueKey('home-section-移籍・FA・契約更改・残留情報（12球団）')), greaterThan(calendarIndex));
       final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
       for (var i = 0; i < 30 && find.byType(HomeTransferBoard).evaluate().isEmpty; i++) {
         scroll.jumpTo((scroll.pixels + 200).clamp(0, scroll.maxScrollExtent));

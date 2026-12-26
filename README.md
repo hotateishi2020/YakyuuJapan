@@ -14,7 +14,7 @@ sh tool/build_web.sh
 
 git add . 
 
-git commit -m "2段階認証実装。" 
+git commit -m "パスワード変更" 
 
 git push 
 

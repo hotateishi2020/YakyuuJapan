@@ -2281,7 +2281,7 @@ class _PredictionPageState extends State<PredictionPage> with WidgetsBindingObse
     }
 
     // 28px header + 15px padding/divider + five 22px news rows + borders.
-    if (homeNewsOnly) return newsBox(boxHeight: 155);
+    if (homeNewsOnly) return newsBox(boxHeight: 200);
 
     if (popup) {
       return Column(
@@ -2381,7 +2381,7 @@ class _PredictionPageState extends State<PredictionPage> with WidgetsBindingObse
               MenuBand(level: 1, toggle: true, child: _boardTabBar()),
             ],
           ])),
-        Expanded(child: _homeOpen ? HomeBoard(year: _seasonYear, onNewsViewed: _captureHomeNewsRead, news: _newsEventsRow(portrait: true, homeNewsOnly: true), predictionScores: _homePredictionScores(), gameInformation: _homeGameInformation()) : _otherOpen ? OtherBaseballBoard(year: _seasonYear, user: AuthSession.instance.user) : const Center(child: BaseballLoading())),
+        Expanded(child: _homeOpen ? HomeBoard(year: _seasonYear, events: events, eventsLoading: !_sharedInfoReady, onNewsViewed: _captureHomeNewsRead, news: _newsEventsRow(portrait: true, homeNewsOnly: true), predictionScores: _homePredictionScores(), gameInformation: _homeGameInformation()) : _otherOpen ? OtherBaseballBoard(year: _seasonYear, user: AuthSession.instance.user) : const Center(child: BaseballLoading())),
       ]);
     }
 
@@ -2407,7 +2407,7 @@ class _PredictionPageState extends State<PredictionPage> with WidgetsBindingObse
         );
 
         // 取れたデータがあるときはエラー表示で消さない
-        final Widget orgBody = _homeOpen ? HomeBoard(year: _seasonYear, onNewsViewed: _captureHomeNewsRead, news: _newsEventsRow(portrait: true, homeNewsOnly: true), predictionScores: _homePredictionScores(), gameInformation: _homeGameInformation()) : _otherOpen ? OtherBaseballBoard(year: _seasonYear, user: AuthSession.instance.user) : _predictGroupsOpen
+        final Widget orgBody = _homeOpen ? HomeBoard(year: _seasonYear, events: events, eventsLoading: !_sharedInfoReady, onNewsViewed: _captureHomeNewsRead, news: _newsEventsRow(portrait: true, homeNewsOnly: true), predictionScores: _homePredictionScores(), gameInformation: _homeGameInformation()) : _otherOpen ? OtherBaseballBoard(year: _seasonYear, user: AuthSession.instance.user) : _predictGroupsOpen
             ? (!AuthSession.instance.isLoggedIn
                 ? const Center(child: Text('ログインすると予想を見られます'))
                 : PredictGroupBoard(

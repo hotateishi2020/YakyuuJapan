@@ -35,6 +35,8 @@ Future<bool> pauseTodayGames(Connection conn, String org) async {
     FROM t_game g JOIN m_team t ON t.id=g.id_team_home
     WHERE t.id_league=ANY(\$1::int[]) AND NOT COALESCE(g.flg_delete,false)
       AND g.datetime_start >= \$2::date AND g.datetime_start < \$3::date
+      AND (upper(g.code_game) IN ('JS','WS','OP','ST','EX') OR
+        upper(g.code_game)='NM' AND EXTRACT(MONTH FROM g.datetime_start) IN (2,3))
     ORDER BY g.datetime_start
   ''', parameters: [OrgKind.parse(org).leagueIds,
     '${now.year - 1}-01-01', '${now.year + 2}-01-01']);

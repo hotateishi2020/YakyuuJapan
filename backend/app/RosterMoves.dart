@@ -1,3 +1,4 @@
+import 'package:koko_shared/departure_transfer.dart';
 import 'NpbResearchEvents.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -36,6 +37,9 @@ List<Map<String, dynamic>> parseRosterMoves(String source, int year) {
       }
       final name = (cells[2].querySelector('a')?.text ?? cells[2].text).replaceAll('※', '').trim();
       final href = cells[2].querySelector('a')?.attributes['href'];
+      final destination = incoming ? null : confirmedDepartureDestination({
+        'departure_confirmed': true, 'departure_reason': reason,
+      });
       result.add({
         'source_team_verified': true,
         'team': team,
@@ -45,6 +49,7 @@ List<Map<String, dynamic>> parseRosterMoves(String source, int year) {
         'status_as_of': '${date[0]}-${date[1].padLeft(2, '0')}-${date[2].padLeft(2, '0')}',
         'status_source': rosterMovesUrl,
         'departure_reason': reason,
+        if (destination != null) 'destination_team_name': destination,
         if (incoming && RegExp('FA|ＦＡ|トレード|現役ドラフト|新外国人').hasMatch(reason))
           'move_method': reason.contains('現役ドラフト')
               ? '現役ドラフト'
@@ -55,7 +60,7 @@ List<Map<String, dynamic>> parseRosterMoves(String source, int year) {
                       : '新外国人',
         if (href != null) 'profile_source': Uri.parse(rosterMovesUrl).resolve(href).toString(),
         if (!incoming)
-          'departure_type': reason.contains('引退')
+          'departure_type': destination != null ? 'transfer' : reason.contains('引退')
               ? 'retired'
               : reason.contains('戦力外')
                   ? 'non_tender'

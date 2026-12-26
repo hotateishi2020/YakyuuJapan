@@ -91,6 +91,34 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('ホイール移動中のデータ反映を止め、停止後に再開する', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    late BuildContext sectionContext;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: ListView(
+      controller: scroll, children: [HomeScrollSection(child: Builder(builder: (context) {
+        sectionContext = context;
+        return const SizedBox(height: 3000);
+      }))],
+    ))));
+    await tester.pump();
+    await tester.sendEventToBinding(const PointerScrollEvent(
+      position: Offset(300, 200), scrollDelta: Offset(0, 10)));
+    var applied = false;
+    HomeScrollSection.waitForIdle(sectionContext).then((_) => applied = true);
+    for (var i = 0; i < 4; i++) {
+      await tester.sendEventToBinding(const PointerScrollEvent(
+        position: Offset(300, 200), scrollDelta: Offset(0, 10)));
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(applied, false);
+    }
+    expect(scroll.offset, greaterThan(0));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump();
+    expect(applied, true);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('埋め込み試合情報はHOMEの縦スクロールだけを使い末尾まで移動する', (tester) async {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);

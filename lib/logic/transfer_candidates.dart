@@ -1,3 +1,4 @@
+import 'package:koko_shared/npb_contract_updates.dart';
 import '../data/npb_registration_status.dart';
 import '../data/npb_transfer_reports.dart';
 import '../data/npb_fa_holders.dart';
@@ -52,16 +53,51 @@ List<Map<String, dynamic>> transferCandidates(
     final seen = <String>{};
     for (final player in [...listMapFromJson(team['roster']), ...listMapFromJson(team['transfer_news_candidates'])]) {
       if (!seen.add(usagePlayerKey(player)) ||
-          player['departure_confirmed'] == true ||
           _retiring(player, team, year)) {
         continue;
       }
       final status = usageInt(player['move_status_year']) == year
           ? player['move_status']
           : null;
-      final update = player['contract_update'] is Map
+      var update = player['contract_update'] is Map
           ? Map<String, dynamic>.from(player['contract_update'] as Map)
           : <String, dynamic>{};
+      final correction = npbContractCorrection('${player['name'] ?? ''}',
+          '${team['name_team'] ?? team['name_team_full'] ?? ''}', year);
+      final latestDate = [
+        if (usageInt(update['year']) == year &&
+            ['retained', 'renewed', 'confirmed'].contains(update['state']))
+          '${update['reported_at'] ?? ''}',
+        if (['FA残留', '残留決定', '契約更改'].contains(status))
+          '${player['status_as_of'] ?? ''}',
+        '',
+      ]..sort();
+      if (correction != null && '${correction['date']}'.compareTo(latestDate.last) >= 0) {
+        if (correction['state'] == 'confirmed') {
+          result.add({
+            'player': player, 'team': team, 'reported': true, 'attention': 3,
+            'status': '移籍決定', 'contract': '移籍決定', 'labels': ['海外FA'],
+            'destination': correction['destination'],
+            'destination_label': correction['destination_label'],
+            'detail': correction['detail'], 'reported_at': correction['date'],
+            'sources': [correction['source_url']],
+          });
+          continue;
+        }
+        update = {...correction, 'year': year, 'reported_at': correction['date']};
+      }
+      if (player['departure_confirmed'] == true) continue;
+      if (usageInt(update['year']) == year && update['state'] == 'negotiating' &&
+          '${update['source_url'] ?? ''}'.isNotEmpty) {
+        result.add({
+          'player': player, 'team': team, 'reported': true, 'attention': 3,
+          'negotiating': true, 'status': update['state_label'] ?? '契約更改交渉中',
+          'contract': '未締結', 'labels': ['契約更改'],
+          'detail': update['detail'], 'reported_at': update['reported_at'],
+          'sources': [update['source_url']],
+        });
+        continue;
+      }
       final hasUpdate = usageInt(update['year']) == year &&
           ['retained', 'renewed'].contains(update['state']) &&
           '${update['source_url'] ?? ''}'.isNotEmpty;

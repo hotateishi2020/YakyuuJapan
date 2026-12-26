@@ -1,0 +1,171 @@
+[
+  {
+    "id_team": 1,
+    "id_league": 1,
+    "name_team": "巨人",
+    "roster": [
+      {
+        "name": "増田大輝",
+        "player_key": "npb:51855132",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "51855132",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 3,
+    "id_league": 1,
+    "name_team": "中日",
+    "roster": [
+      {
+        "name": "加藤匠馬",
+        "player_key": "npb:41545130",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "41545130",
+        "transfer_reports": []
+      },
+      {
+        "name": "阿部寿樹",
+        "player_key": "npb:61165132",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "61165132",
+        "transfer_reports": []
+      },
+      {
+        "name": "山本泰寛",
+        "player_key": "npb:93195132",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "93195132",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 4,
+    "id_league": 1,
+    "name_team": "ヤクルト",
+    "roster": [
+      {
+        "name": "星知弥",
+        "player_key": "npb:11815134",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "11815134",
+        "transfer_reports": []
+      },
+      {
+        "name": "高梨裕稔",
+        "player_key": "npb:21925139",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "21925139",
+        "transfer_reports": []
+      },
+      {
+        "name": "宮本丈",
+        "player_key": "npb:01805136",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "01805136",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 5,
+    "id_league": 1,
+    "name_team": "DeNA",
+    "roster": [
+      {
+        "name": "神里和毅",
+        "player_key": "npb:71575136",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "71575136",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 9,
+    "id_league": 2,
+    "name_team": "日本ハム",
+    "roster": [
+      {
+        "name": "玉井大翔",
+        "player_key": "npb:91295134",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "91295134",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 10,
+    "id_league": 2,
+    "name_team": "オリックス",
+    "roster": [
+      {
+        "name": "山岡泰輔",
+        "player_key": "npb:83185134",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "83185134",
+        "transfer_reports": []
+      },
+      {
+        "name": "石川亮",
+        "player_key": "npb:81185139",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "81185139",
+        "transfer_reports": []
+      }
+    ]
+  },
+  {
+    "id_team": 11,
+    "id_league": 2,
+    "name_team": "楽天",
+    "roster": [
+      {
+        "name": "加治屋蓮",
+        "player_key": "npb:21525139",
+        "move_status": "国内FA権保有",
+        "status_as_of": "2026-12-21",
+        "status_source": "https://npb.jp/announcement/2026/fa_qualified.html",
+        "move_status_year": 2026,
+        "source_player_id": "21525139",
+        "transfer_reports": []
+      }
+    ]
+  }
+]

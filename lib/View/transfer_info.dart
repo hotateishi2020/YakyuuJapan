@@ -1,3 +1,4 @@
+import '../logic/transfer_team_name.dart';
 import 'package:flutter/material.dart';
 import '../logic/record_awards.dart' show recordShortestTeam;
 import '../logic/strength_usage.dart' show usagePlayerKey;
@@ -8,13 +9,18 @@ import 'GamesBoard.dart' show mlbTeamAbbrev;
 
 /// Compact transfer details shared by HOME cards and the transfer table.
 class TransferInfo extends StatelessWidget {
-  const TransferInfo({super.key, required this.row, required this.teams, this.showDescription = true});
+  const TransferInfo({super.key, required this.row, required this.teams, this.showDescription = true, this.showSalary = true});
   final Map<String, dynamic> row;
   final List<Map<String, dynamic>> teams;
   final bool showDescription;
+  final bool showSalary;
 
   @override
   Widget build(BuildContext context) {
+    if (row['status'] == '移籍決定') {
+      return Text('移籍先：${row['destination_label'] ?? row['destination'] ?? ''}',
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600));
+    }
     if (row['status'] != '入団決定') {
       var detail = '${row['detail'] ?? ''}';
       final player = row['player'] is Map ? row['player'] as Map : const {};
@@ -36,7 +42,7 @@ class TransferInfo extends StatelessWidget {
       final salary = int.tryParse('${update['salary_yen']}') ?? annualSalary(contractYear);
       final previous = int.tryParse('${update['previous_salary_yen']}') ??
           annualSalary(contractYear == null ? null : contractYear - 1);
-      if (['契約更改', '残留決定'].contains(row['status']) && salary != null && salary > 0) {
+      if (showSalary && ['契約更改', '残留決定'].contains(row['status']) && salary != null && salary > 0) {
         final difference = previous != null && previous > 0 ? salary - previous : null;
         return Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Container(
@@ -68,14 +74,14 @@ class TransferInfo extends StatelessWidget {
     final player = Map<String, dynamic>.from(row['player'] as Map);
     final raw = player['previous_team'];
     final former = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
-    final name = '${former['name'] ?? player['previous_team_name'] ?? (raw is String ? raw : '')}'.trim();
+    final name = transferFormerTeamName(player);
     if (name.isEmpty || name == '前所属未確認') return const SizedBox.shrink();
     final known = teams.where((t) => [t['name_team'], t['name_team_full'], t['name_short']]
         .whereType<String>().any((n) => n == name)).firstOrNull;
     final canonical = recordShortestTeam({'team': name});
     final label = [former['name_shortest'], known?['name_shortest'],
         canonical != name ? canonical : mlbTeamAbbrev(name), former['label'], name]
-        .whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).first;
+        .whereType<String>().map(transferTeamName).where((s) => s.isNotEmpty).first;
     final color = parseColorNameOrNull('${former['color_back'] ?? known?['color_back']}') ?? Colors.blueGrey;
     final font = parseColorNameOrNull('${former['color_font'] ?? known?['color_font']}') ??
         (color.computeLuminance() > .45 ? Colors.black : Colors.white);

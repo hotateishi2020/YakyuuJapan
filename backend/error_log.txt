@@ -15988,3 +15988,556 @@ Severity.error The underlying socket to Postgres has been closed unexpectedly.
 <asynchronous suspension>
 
 
+2026-12-26
+Severity.error The underlying socket to Postgres has been closed unexpectedly.
+#0      _PgSessionBase._sendAndWaitForQuery (package:postgres/src/v3/connection.dart:87:30)
+#1      _PreparedStatement.dispose (package:postgres/src/v3/connection.dart:698:22)
+<asynchronous suspension>
+#2      _PgSessionBase.execute (package:postgres/src/v3/connection.dart:175:9)
+<asynchronous suspension>
+#3      Auth.ensureSchema (file:///Users/standapp/StudioProjects/Koko/backend/app/Auth.dart:55:9)
+<asynchronous suspension>
+#4      Auth._requireUserId (file:///Users/standapp/StudioProjects/Koko/backend/app/Auth.dart:263:20)
+<asynchronous suspension>
+#5      Auth.me.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/Auth.dart:489:22)
+<asynchronous suspension>
+#6      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:218:16)
+<asynchronous suspension>
+
+---
+Bad state: StreamSink is closed
+#0      _StreamSinkImpl.add (dart:io/io_sink.dart:153:7)
+#1      _Socket.add (dart:io-patch/socket_patch.dart:2776:38)
+#2      _HandlerSink.add (package:async/src/stream_sink_transformer/handler_transformer.dart:59:14)
+#3      DelegatingStreamSink.add (package:async/src/delegate/stream_sink.dart:35:11)
+#4      messageTransformer.<anonymous closure> (package:postgres/src/v3/protocol.dart:46:13)
+#5      _HandlerSink.add (package:async/src/stream_sink_transformer/handler_transformer.dart:61:17)
+#6      DelegatingStreamSink.add (package:async/src/delegate/stream_sink.dart:35:11)
+#7      _PgSessionBase._sendAndWaitForQuery.<anonymous closure> (package:postgres/src/v3/connection.dart:91:12)
+#8      new Future.<anonymous closure> (dart:async/future.dart:260:40)
+#9      _rootRun (dart:async/zone_root.dart:27:47)
+#10     _CustomZone.run (dart:async/zone.dart:810:35)
+#11     _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#12     _CustomZone.bindCallbackGuarded.<anonymous closure> (dart:async/zone.dart:743:23)
+#13     _rootRun (dart:async/zone_root.dart:35:13)
+#14     _CustomZone.run (dart:async/zone.dart:810:35)
+#15     _CustomZone.bindCallback.<anonymous closure> (dart:async/zone.dart:726:23)
+#16     Timer._createTimer.<anonymous closure> (dart:async-patch/timer_patch.dart:18:15)
+#17     _Timer._runTimers (dart:isolate-patch/timer_impl.dart:423:19)
+#18     _Timer._handleMessage (dart:isolate-patch/timer_impl.dart:454:5)
+#19     _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:192:12)
+
+
+2026-12-26
+Severity.error The underlying socket to Postgres has been closed unexpectedly.
+#0      _PgSessionBase._sendAndWaitForQuery (package:postgres/src/v3/connection.dart:87:30)
+#1      _PreparedStatement.dispose (package:postgres/src/v3/connection.dart:698:22)
+<asynchronous suspension>
+#2      _PgSessionBase.execute (package:postgres/src/v3/connection.dart:175:9)
+<asynchronous suspension>
+#3      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:48:5)
+<asynchronous suspension>
+#4      Postgres.acquire (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:139:20)
+<asynchronous suspension>
+#5      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#6      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#7      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#8      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#9      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#10     Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#11     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#12     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#13     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#14     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#15     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#16     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#17     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+
+2026-12-26
+Severity.error The underlying socket to Postgres has been closed unexpectedly.
+#0      _PgSessionBase._sendAndWaitForQuery (package:postgres/src/v3/connection.dart:87:30)
+#1      _PreparedStatement.dispose (package:postgres/src/v3/connection.dart:698:22)
+<asynchronous suspension>
+#2      _PgSessionBase.execute (package:postgres/src/v3/connection.dart:175:9)
+<asynchronous suspension>
+#3      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:48:5)
+<asynchronous suspension>
+#4      Postgres.acquire (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:139:20)
+<asynchronous suspension>
+#5      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#6      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+
+2026-12-26
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:1218:20)
+<asynchronous suspension>
+#6      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#7      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#8      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#9      Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#10     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#11     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#12     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#13     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#14     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#15     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+
+2026-12-26
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:1218:20)
+<asynchronous suspension>
+#6      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#7      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#8      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#9      Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#10     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#11     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#12     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#13     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#14     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#15     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+
+2026-12-26
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:1218:20)
+<asynchronous suspension>
+#6      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#7      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#8      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#9      Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#10     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#11     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#12     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#13     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#14     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#15     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+
+2026-12-26
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2646:7)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#7      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#8      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#9      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#10     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#11     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#12     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#13     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#14     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#15     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#16     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:1218:20)
+<asynchronous suspension>
+#6      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#7      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#8      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#9      Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#10     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#11     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#12     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#13     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#14     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#15     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+
+2026-12-26
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:1218:20)
+<asynchronous suspension>
+#6      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#7      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#8      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#9      Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#10     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#11     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#12     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#13     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#14     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#15     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+---
+Bad state: DB用SSH転送に失敗しました。UbuntuへのSSH通信がタイムアウトしました。ネットワーク接続を確認してください。
+#0      LocalDbTunnel._ensure (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:132:5)
+<asynchronous suspension>
+#1      LocalDbTunnel._withLock (file:///Users/standapp/StudioProjects/Koko/backend/tools/LocalDbTunnel.dart:33:7)
+<asynchronous suspension>
+#2      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:45:5)
+<asynchronous suspension>
+#3      Postgres.acquire (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:122:20)
+<asynchronous suspension>
+#4      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2230:22)
+<asynchronous suspension>
+#6      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#7      RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#8      Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#9      Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#10     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#11     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#12     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#13     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#14     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#15     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+

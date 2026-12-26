@@ -87,3 +87,6 @@
 | [七隈線](https://subway.city.fukuoka.lg.jp/subway/about/vehicles_3.php) | 緑と水色のライン |
 | [鹿児島市電](https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2023/04/b92021aef550b9592691dd0e4315af6a.pdf#page=1) | 黄と緑の上下塗り分け |
 | [西鉄](https://www.nishitetsu.jp/train/sharyousenkyo/) | 路線別に帯色と窓配置を区別 |
+
+### 車端の立体感と輪郭
+[885系と787系の並び](https://ameblo.jp/prius0771/entry-12765323677.html)、[ふたつ星4047](https://nakashimatetudo.blog.jp/archives/19769228.html)、[あそぼーい！](https://railf.jp/news/2011/05/28/173600.html)の写真資料を参照。挿絵の在来線は前面の張り出しと屋根の丸みを断面で定義し、窓・帯・灯具を同じ座標で投影。最後尾は側方から見える範囲を描く。寸法や機器の個体差は簡略化している。地図の両運転台車は同じ弧を反転して使う。

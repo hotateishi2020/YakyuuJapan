@@ -9,6 +9,12 @@ var dot_box := CheckBox.new()
 var line_list := OptionButton.new()
 var manager
 var journeys := preload("res://journey_manager.gd").new()
+var transport := preload("res://transport.gd").new()
+var rail_map := []
+var coast_map := []
+var corridors := OptionButton.new()
+var departures := OptionButton.new()
+var local_button: Button
 var program := OptionButton.new()
 var base_program := {}
 var journey_buttons := HBoxContainer.new()
@@ -86,7 +92,9 @@ func _ready():
 		filters.append(b)
 		top.add_child(b)
 	top.add_child(journey_buttons)
-	world.polygons = Data.land("res://data/kyushu.json")
+	rail_map = Data.land("res://data/kyushu.json")
+	coast_map = transport.coastal_map(rail_map)
+	world.polygons = rail_map
 	for xy in demo.local:
 		world.local_track.append(Vector2(xy[0],xy[1]))
 	world.size_flags_vertical = SIZE_EXPAND_FILL
@@ -103,6 +111,19 @@ func _ready():
 		line_list.add_item(("時刻あり　" if line.timed else "模擬のみ　")+line.name)
 	line_list.item_selected.connect(func(i): world.show_line(i-1))
 	nav.add_child(line_list)
+	corridors.add_item("航路・バス路線を選択")
+	for route in transport.routes:
+		corridors.add_item(("運航なし　" if route.trips.is_empty() else "")+route.title)
+	for menu in [corridors,departures]:
+		menu.fit_to_longest_item = false
+		menu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		menu.custom_minimum_size.x = 310 if menu==corridors else 260
+	corridors.item_selected.connect(choose_corridor)
+	nav.add_child(corridors)
+	corridors.hide()
+	departures.item_selected.connect(jump_trip)
+	nav.add_child(departures)
+	departures.hide()
 	simulate_box.text = "模擬運行"
 	simulate_box.tooltip_text = "代表車両を使った架空の往復運行を全線に重ねる"
 	simulate_box.toggled.connect(func(_on): update_view())
@@ -118,6 +139,9 @@ func _ready():
 	world.overview.call_deferred()
 	world.selected.connect(func(_name): update_view())
 	label_at(bar(column),details,"",16)
+	details.clip_text = true
+	details.size_flags_horizontal = SIZE_EXPAND_FILL
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock.earliest = demo.earliest
 	slider.min_value = clock.earliest
 	clock.duration = demo.duration
@@ -126,15 +150,16 @@ func _ready():
 		clock.offset = v
 		play(0))
 	column.add_child(slider)
-	button(top,"長崎本線",func():
+	local_button = button(top,"長崎本線",func():
 		line_list.select(0)
 		world.local_view())
 	base_program = {"manager":manager,"first":clock.earliest,"last":clock.duration,"epoch":clock.epoch,"offset":clock.offset}
 	var controls = bar(column)
-	program.add_item("通常ダイヤ・観光列車選択")
+	program.add_item("鉄道・交通モード選択")
 	for plan in journeys.catalog:
 		program.add_item(plan.menu)
-	program.tooltip_text = "通常ダイヤと観光・寝台列車の参考ダイヤを切り替えます"
+	program.add_item("飛行機・船・バス")
+	program.tooltip_text = "鉄道・観光列車・飛行機・船・バスのダイヤを切り替えます"
 	program.item_selected.connect(switch_program)
 	controls.add_child(program)
 	button(controls,"先頭",func():
@@ -160,14 +185,27 @@ func _ready():
 	button(controls,"全画面 ⇄",toggle_fullscreen)
 	label_at(controls,credit,"国土数値情報（加工）・Natural Earth",12)
 	update_view()
-	if "--seven-stars" in OS.get_cmdline_user_args():
+	if "--transport" in OS.get_cmdline_user_args():
+		program.select(3)
+		switch_program.call_deferred(3)
+	elif "--seven-stars" in OS.get_cmdline_user_args():
 		program.select(1)
 		switch_program.call_deferred(1)
 
 func switch_program(index: int):
 	if manager==base_program.manager:
 		base_program.offset = clock.offset
-	var plan: Dictionary = base_program if index==0 else journeys.get_program(index-1)
+	var multimodal := index==3
+	var plan: Dictionary = transport.plan if multimodal else (base_program if index==0 else journeys.get_program(index-1))
+	world.transport = transport if multimodal else null
+	world.polygons = coast_map if multimodal else rail_map
+	world.background.queue_redraw()
+	world.panel_rect = Rect2()
+	line_list.visible = not multimodal
+	local_button.visible = not multimodal
+	corridors.visible = multimodal
+	corridors.select(0)
+	departures.hide()
 	manager = plan.manager
 	clock.epoch = plan.epoch
 	clock.earliest = plan.first
@@ -188,7 +226,22 @@ func switch_program(index: int):
 	for child in journey_buttons.get_children():
 		journey_buttons.remove_child(child)
 		child.queue_free()
-	if index:
+	if multimodal:
+		world.visible_modes = manager.enabled
+		for k in [7,8,9]:
+			var toggle := CheckButton.new()
+			toggle.text = ["飛行機","船","バス"][k-7]
+			toggle.button_pressed = manager.enabled[k]
+			toggle.add_theme_color_override("font_color",World.COLORS[k])
+			toggle.add_theme_color_override("font_pressed_color",World.COLORS[k])
+			toggle.toggled.connect(func(on):
+				manager.enabled[k] = on
+				world.refresh_map()
+				update_view())
+			journey_buttons.add_child(toggle)
+		button(journey_buttons,"壱岐・五島",func():world.frame_area(Vector2(129.65,33.45),Vector2(2,2)))
+		button(journey_buttons,"南西諸島",func():world.frame_area(Vector2(129.8,29.35),Vector2(3.3,5.1)))
+	elif index:
 		label_at(journey_buttons,Label.new(),"参考ダイヤ",15)
 		for train in plan.trains:
 			var jump = button(journey_buttons,train.name.trim_prefix("寝台特急 "),func():
@@ -200,6 +253,48 @@ func switch_program(index: int):
 			jump.tooltip_text = train.info+"　発車時刻から再生"
 		world.focus = plan.trains[0].name
 	play(1)
+
+func choose_corridor(index: int):
+	departures.visible = index>0
+	if not index:
+		world.overview()
+		return
+	departures.clear()
+	var route = transport.routes[index-1]
+	if route.trips.is_empty():
+		departures.hide()
+		world.focus = ""
+		world.preview = ""
+		journey_buttons.get_child(1).button_pressed = true
+		frame_route(route,false)
+		update_view()
+		return
+	for trip in route.trips:
+		departures.add_item(trip.get("summary",trip.legs[0].label))
+	departures.select(0)
+	jump_trip(0)
+
+func jump_trip(index: int):
+	var route = transport.routes[corridors.selected-1]
+	var trip = route.trips[index]
+	journey_buttons.get_child(route.kind-7).button_pressed = true
+	clock.offset = trip.legs[0].start
+	world.preview = ""
+	world.focus = trip.name
+	frame_route(route,true)
+	play(1)
+
+func frame_route(route, panel: bool):
+	var box := Rect2(route.poly[0],Vector2.ZERO)
+	for p in route.poly:
+		box = box.expand(p)
+	var span := (box.size*1.5).max(Vector2(0.035,0.035))
+	world.frame_area(box.get_center(),span)
+	# 右上の情報パネルに経路が隠れないよう左寄せにする。
+	if panel:
+		world.zoom *= 0.73
+		world.center.x += 246/world.unit()
+	world.refresh_map()
 
 func fast_forward():
 	speed.select(mini(speed.selected + 1, rates.size() - 1))
@@ -228,10 +323,14 @@ func update_view():
 	dial.queue_redraw()
 	stamp.text = "%s JST   %s" % [clock.stamp().left(10), "停止" if not clock.rate else "%+d×" % int(clock.rate)]
 	slider.set_value_no_signal(clock.offset)
-	world.portrait.night = manager!=base_program.manager and (int(dial.seconds)+18000)%86400<39600
+	world.portrait.night = not world.transport and manager!=base_program.manager and (int(dial.seconds)+18000)%86400<39600
 	world.states = manager.active(floorf(clock.offset),clock.stamp().left(10))
 	details.text = "%d 本   •   推定位置   •   列車にホバーで詳細・路線をクリックで情報表示    /    スクロールで拡大縮小    /    ドラッグで移動" % world.states.size()
-	if manager!=base_program.manager:
+	if world.transport:
+		details.text = "運行中 %d 便　／　参考ダイヤ・位置は推定　／　灰色破線は運航なし　／　便を選んで出発へ" % world.states.size()
+		if corridors.selected>0 and transport.routes[corridors.selected-1].trips.is_empty():
+			details.text = corridors.text
+	elif manager!=base_program.manager:
 		details.text = "観光・寝台列車  /  参考ダイヤ　上部の列車名で発車時刻から再生"
 	elif simulate_box.button_pressed:
 		var simulated := network.simulate(clock.offset)

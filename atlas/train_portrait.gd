@@ -138,16 +138,22 @@ func carriage(index: int, v: Dictionary):
 	var style: String = v.get("style","local")
 	var cab := index==0
 	var start := a+(0.07/cars if cab else 0.0)
-	var end := b
+	var rear := index==cars-1 and not v.has("engine")
+	var end := b-(0.24 if pattern in SLOPED else 0.056)/cars if rear else b
 	var width := end-start
 	var scale := 1.0/(1.0+a*depth)
-	band(a,b,0.0,0.28,INK)
+	band(start,end,0.05,0.26,INK)
+	line(point(start,0.06),point(end,0.06),Color("0b1426ad"),4.0*scale)
 	for f in [0.15,0.8]:
 		canvas.draw_circle(point(start+width*f,0.05),4.8*scale,Color("0b1822"))
 		canvas.draw_circle(point(start+width*f,0.05),2.3*scale,Color("8b9395"))
-	poly([point(start,1),point(end,1),point(end,1,0.94),point(start,1,0.94)],body.lightened(0.24))
+	var roof := body.lerp(Color("8797a4"),0.35)
+	canvas.draw_polygon(PackedVector2Array([point(start,1),point(end,1),point(end,1,0.94),point(start,1,0.94)]),PackedColorArray([roof.lightened(0.25),roof.lightened(0.25),roof,roof]))
 	canvas.draw_polygon(PackedVector2Array([point(start,0.16),point(end,0.16),point(end,1),point(start,1)]),PackedColorArray([body.darkened(0.32),body.darkened(0.32),body,body]))
 	band(start,end,0.15,0.23,body.darkened(0.38))
+	for j in 5:
+		var a1 := 0.94+j*0.012
+		band(start,end,a1,a1+0.012,body.lightened(j*0.085))
 	side_paint(start,end,v,pattern)
 	if v.has("engine"):
 		band(start,end,0.88,0.91,stripe)
@@ -192,57 +198,172 @@ func carriage(index: int, v: Dictionary):
 			band(x,y,0.59,0.84,Color("ffd697") if j%4 else Color("a8794c"))
 		elif n>=5:
 			band(x,lerpf(x,y,0.25),0.61,0.8,Color("30536c"))
-	line(point(end,0.16),point(end,1),INK,maxf(0.7,1.6*scale))
+	if rear:
+		tail(end,b,body,stripe,pattern)
+	else:
+		line(point(end,0.16),point(end,1),INK,maxf(0.7,1.6*scale))
 	if pattern in ["lacquer","gold","stars","birds"]:
 		band(start,end,0.88,0.9,stripe)
 	if cab:
 		front(start,body,stripe,accent,style,pattern)
 
+# 側面と同じ投影で断面をつなぎ、窓・帯・灯具もその曲面上に置く。
+const SLOPED := ["white","metal","sonic","green","orange","river","lowfloor","dome"]
+var face_t: float
+var face_pattern: String
+var reach: float
+var cab_meshes := {}
+var vertices := PackedVector2Array()
+var shades := PackedColorArray()
+
+func section(h: float) -> float:
+	var k := clampf((h-0.34)/0.66,0,1)
+	match face_pattern:
+		"white": return sqrt(maxf(0,1-k*k))
+		"metal","sonic": return 1.0-k*0.88
+		"dome": return 1.0-smoothstep(0.63,1,h)*0.85
+		_: return 1.0-k*k*0.77
+
+func skin(u: float,h: float) -> Vector2:
+	var inset := 0.085*pow(maxf(0,(h-0.82)/0.18),2)+0.045*maxf(0,(0.22-h)/0.1)
+	var across := lerpf(inset,1-inset,u)
+	var curve := pow(maxf(0,4*u*(1-u)),0.42)
+	var extension := reach*section(h)*curve
+	return point(face_t,h,across)+Vector2(-extension,extension*0.185)
+
+func finish(a: float,b: float,lo: float,hi: float,base: Color,top: Color,inset := 0.0):
+	var n := maxi(2,ceili((b-a)*22))
+	for j in n:
+		var x := lerpf(a,b,float(j)/n)
+		var y := lerpf(a,b,float(j+1)/n)
+		var edge := 0.72+0.26*sin(PI*(x+y)/2)
+		var lower := base.darkened(1-edge)
+		var upper := top.darkened(1-edge)
+		var a1 := skin(x,lo)
+		var a2 := skin(y,lo)
+		var b1 := skin(lerpf(a+inset,b-inset,float(j)/n),hi)
+		var b2 := skin(lerpf(a+inset,b-inset,float(j+1)/n),hi)
+		# 曲面の奥へ回り込む部分は裏面を除く。
+		if (a2-a1).cross(b2-a1)>0.0001:
+			vertices.append_array(PackedVector2Array([a1,a2,b2]))
+			shades.append_array(PackedColorArray([lower,lower,upper]))
+		if (b2-a1).cross(b1-a1)>0.0001:
+			vertices.append_array(PackedVector2Array([a1,b2,b1]))
+			shades.append_array(PackedColorArray([lower,upper,upper]))
+
 func front(t: float,body: Color,stripe: Color,accent: Color,style: String,pattern: String):
-	var p := point(t,0)
-	if pattern in ["white","metal","sonic","dome","green","orange","lowfloor","river"]:
-		stream_cab(p,body,stripe,pattern)
-		return
-	var color := accent if style in ["metro","mono"] else body
-	if pattern in ["double","bluebelt","orangebelt"]:
-		color = body
-	poly([p+Vector2(-58,-23),p+Vector2(-58,-68),p+Vector2(-53,-75),p+Vector2(-7,-70),p+Vector2(0,-61),p+Vector2(0,-10),p+Vector2(-8,-6),p+Vector2(-51,-15)],color)
-	poly([p+Vector2(-57,-70),p+Vector2(-9,-64),p+Vector2(-4,-59),p+Vector2(-4,-33),p+Vector2(-57,-41)],GLASS)
-	poly([p+Vector2(-54,-64),p+Vector2(-24,-60),p+Vector2(-45,-42),p+Vector2(-54,-44)],Color("44647b"))
-	line(p+Vector2(-30,-65),p+Vector2(-30,-37),INK,2)
-	if style=="tram":
-		line(p+Vector2(-16,-63),p+Vector2(-16,-35),body,1.5)
-		line(p+Vector2(-44,-67),p+Vector2(-44,-39),body,1.5)
-	if pattern=="split":
-		poly([p+Vector2(-58,-23),p+Vector2(-58,-68),p+Vector2(-53,-75),p+Vector2(-30,-72),p+Vector2(-30,-11)],stripe)
-		poly([p+Vector2(-54,-66),p+Vector2(-37,-64),p+Vector2(-37,-41),p+Vector2(-54,-44)],Color("416074"))
-	elif pattern not in ["doors","dark"]:
-		line(p+Vector2(-57,-36),p+Vector2(-1,-28),stripe,2 if pattern in ["gold","stars","birds","lacquer"] else 6)
-	if pattern in ["chevron","flowers","sunset","citrus","double"]:
-		line(p+Vector2(-57,-41),p+Vector2(-1,-33),accent,2.5)
-	if pattern=="tram":
-		poly([p+Vector2(-57,-33),p+Vector2(-1,-25),p+Vector2(-6,-9),p+Vector2(-52,-16)],stripe)
-	if pattern in ["stars","gold","birds","wood","split","chevron","flowers","island","citrus","silver","red","bluebelt","belt","sunset","dark","doors"]:
-		for x in [-37,-23]:
-			line(p+Vector2(x,-61+x*0.15),p+Vector2(x,-10+x*0.15),INK,1.4)
-		if pattern!="split":
-			poly([p+Vector2(-36,-64),p+Vector2(-24,-62),p+Vector2(-24,-14),p+Vector2(-36,-16)],color)
-		rect(p.x-35,p.y-60,10,21,GLASS)
+	face_t = t
+	face_pattern = pattern
+	var face_scale := 1.0/(1+depth*t)
+	var sloped := pattern in SLOPED
+	reach = face_scale*(36 if pattern=="white" else (25 if sloped else 4))
+	# 車種と投影条件が同じなら再描画時は作成済みの断面を使う。
+	var key := str([pattern,style,body,stripe,accent,cars,t])
+	if not cab_meshes.has(key):
+		cab_meshes[key] = build_cab(body,stripe,accent,style,pattern,sloped)
+	canvas.draw_mesh(cab_meshes[key],null)
+	var bottom := 0.48 if sloped else 0.55
+	for side in [0.24,0.76]:
+		var pivot := skin(side,bottom+0.018)
+		line(pivot,skin(side-0.12,bottom+0.19),INK,1.1)
+		line(skin(side-0.17,bottom+0.14),skin(side+0.045,bottom+0.25),INK,0.85)
 	if pattern=="dog":
-		for x in [-52,-8]:
-			canvas.draw_circle(p+Vector2(x,-68),7,accent)
-		canvas.draw_circle(p+Vector2(-30,-24),10,stripe)
-		canvas.draw_circle(p+Vector2(-30,-28),5,INK)
-	if pattern in ["sleeper","lacquer"]:
-		line(p+Vector2(-55,-67),p+Vector2(-7,-60),stripe,2)
-		for x in [-46,-14]:
-			canvas.draw_circle(p+Vector2(x,-69+x*0.12),2.4,Color("fff0c2"))
-	line(p+Vector2(-52,-15),p+Vector2(-7,-7),INK,5)
-	line(p+Vector2(-52,-15),p+Vector2(-7,-7),INK,5)
-	for x in [-49,-12]:
-		canvas.draw_circle(p+Vector2(x,-16+x*0.15),3.4,INK)
-		canvas.draw_circle(p+Vector2(x,-16+x*0.15),2.2,Color("fff8c1"))
-	rect(p.x-35,p.y-15,12,9,INK)
+		for x in [0.12,0.88]:
+			canvas.draw_circle(skin(x,0.94),6,accent)
+		canvas.draw_circle(skin(0.5,0.37),9,stripe)
+		canvas.draw_circle(skin(0.5,0.4),4,INK)
+	for u in ([0.14,0.69] if sloped else [0.16,0.84]):
+		var lamp := skin(u,0.35 if sloped else 0.31)
+		var w := (skin(u-0.05,0.35)-skin(u+0.05,0.35))*0.5 if sloped else Vector2(0.85,0.18)
+		line(lamp-w,lamp+w,INK,5.4)
+		line(lamp-w*0.8,lamp+w*0.8,Color("fff4ca"),2.7)
+		if pattern in ["sleeper","lacquer","stars","birds"]:
+			canvas.draw_circle(skin(u,0.93),2.0,Color("fff1cd"))
+	var hook := skin(0.5,0.115)
+	line(hook-Vector2(4,1),hook+Vector2(4,1),INK,5)
+	line(hook-Vector2(3,1),hook+Vector2(3,0),Color("74818a"),1)
+
+func build_cab(body: Color,stripe: Color,accent: Color,style: String,pattern: String,sloped: bool) -> ArrayMesh:
+	vertices.clear()
+	shades.clear()
+	var color := accent if style in ["metro","mono"] else body
+	if pattern in ["double","bluebelt","orangebelt","river","lowfloor"]:
+		color = body
+	if pattern=="green":
+		color = stripe
+	var levels := [0.1,0.16,0.23,0.34,0.46,0.58,0.7,0.82,0.90,0.95,0.98,1.0]
+	for i in levels.size()-1:
+		var h: float = levels[i]
+		var k: float = levels[i+1]
+		var c := color.darkened(0.21) if h<0.23 else color
+		if h<0.16:
+			c = Color("394452")
+		var gloss := c.lightened(0.33) if h>=0.9 else c
+		if pattern=="split":
+			finish(0,0.5,h,k,c,gloss)
+			finish(0.5,1,h,k,stripe,stripe)
+		else:
+			finish(0,1,h,k,c,gloss)
+	if pattern=="tram":
+		finish(0,1,0.21,0.53,stripe.darkened(0.25),stripe)
+	elif pattern not in ["split","dark","doors"]:
+		var h := 0.23 if sloped else 0.42
+		finish(0,1,h,h+(0.033 if pattern in ["gold","birds","stars","lacquer"] else 0.075),stripe.darkened(0.16),stripe)
+	if pattern in ["flowers","chevron","sunset","citrus","double"]:
+		finish(0,1,0.5,0.536,accent,accent)
+	var bottom := 0.48 if sloped else 0.55
+	var upper := 0.91 if sloped else 0.87
+	for j in 7:
+		var a := j/7.0
+		var b := (j+1)/7.0
+		var x := 0.055+0.075*pow(2*a-1,4)
+		var y := 0.055+0.075*pow(2*b-1,4)
+		var h := lerpf(bottom,upper,a)
+		var k := lerpf(bottom,upper,b)
+		var tint := Color("102332").lerp(Color("638499"),a*a)
+		finish(x,1-x,h,k,tint,tint.lightened(0.045),y-x)
+	if pattern not in ["white","river","lowfloor"]:
+		finish(0.484,0.516,bottom,upper,INK,INK)
+	if style=="tram":
+		for x in [0.27,0.73]:
+			finish(x-0.013,x+0.013,bottom,upper,body,body)
+	if pattern in ["stars","gold","birds","wood","split","chevron","flowers","island","citrus","silver","red","bluebelt","belt","sunset","dark","doors"]:
+		finish(0.366,0.634,0.165,0.93,INK,INK)
+		finish(0.386,0.614,0.18,0.918,color.darkened(0.24),color)
+		if pattern=="split":
+			finish(0.5,0.614,0.18,0.918,stripe,stripe)
+		finish(0.405,0.595,0.53,0.835,INK,Color("476575"))
+		finish(0.39,0.61,0.19,0.21,Color("8d98a0"),Color("dadfe4"))
+	if pattern=="dome":
+		finish(0.06,0.94,0.71,0.76,body,body)
+	if not sloped:
+		finish(0.355,0.645,0.87,0.951,INK,Color("344451"))
+	var buffers := []
+	buffers.resize(Mesh.ARRAY_MAX)
+	buffers[Mesh.ARRAY_VERTEX] = vertices
+	buffers[Mesh.ARRAY_COLOR] = shades
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,buffers)
+	return mesh
+
+# 反対側の運転台は見えている側面のみ。屋根から鼻先まで同じ断面を使う。
+func tail(t: float,end: float,body: Color,stripe: Color,pattern: String):
+	face_pattern = pattern
+	var length := end-t
+	for j in 20:
+		var h := 0.16+0.84*j/20.0
+		var k := 0.16+0.84*(j+1)/20.0
+		var x := t+length*section(h)
+		var y := t+length*section(k)
+		var c := body.darkened(0.16*(1-h))
+		if h<0.23:
+			c = INK
+		elif h<0.31:
+			c = stripe
+		elif h>=0.50 and h<0.9:
+			c = GLASS.lerp(Color("627f8e"),h-0.5)
+		poly([point(t,h),point(x,h),point(y,k),point(t,k)],c)
+	canvas.draw_circle(point(end,0.37),1.3,Color("f66551"))
 
 const Express = preload("res://express_model.gd")
 var models := {}
@@ -389,38 +510,3 @@ func side_paint(a: float,b: float,v: Dictionary,pattern: String):
 		_:
 			band(a,b,0.36,0.47,stripe)
 			band(a,b,0.49,0.52,accent)
-
-# 曲面ガラス、高運転台、角張った特急前頭部を描き分ける。
-func stream_cab(p: Vector2,body: Color,stripe: Color,pattern: String):
-	var round_face := pattern in ["white","river","lowfloor"]
-	var tip := 21.0 if pattern in ["metal","white","sonic"] else 8.0
-	var up := 13.0 if pattern=="dome" else 0.0
-	var left := p+Vector2(-57,-13)
-	var right := p+Vector2(0,-6)
-	var a := left+Vector2(-tip,0)
-	var b := right+Vector2(-tip,0)
-	var top := p+Vector2(-49,-74-up)
-	var roof := p+Vector2(-6,-66-up)
-	var face := stripe if pattern=="green" else body
-	poly([top,roof,right,b,a,left+Vector2(-3,-31)],face.darkened(0.21))
-	poly([top,roof,p+Vector2(-1,-60),p+Vector2(-53,-66)],body.lightened(0.22))
-	var l := a+Vector2(3,-19)
-	var r := b+Vector2(1,-18)
-	if round_face:
-		poly([top,roof,roof+Vector2(4,9),r,r+Vector2(-6,4),l+Vector2(6,4),l,top+Vector2(-7,8)],INK)
-	else:
-		poly([top,roof,r,l],INK)
-	poly([top+Vector2(3,6),roof+Vector2(-4,6),r+Vector2(-4,-6),l+Vector2(5,-7)],Color("2a485c"))
-	poly([top+Vector2(4,7),top+Vector2(22,10),l+Vector2(11,-7),l+Vector2(5,-8)],Color("648499"))
-	if not round_face:
-		line(top.lerp(roof,0.5),l.lerp(r,0.5),INK,2.4)
-	if pattern=="dome":
-		line(l,r,body,5)
-		line(l+Vector2(0,-24),r+Vector2(0,-24),body,4)
-	poly([l+Vector2(0,4),r+Vector2(0,4),b,a],face)
-	line(a+Vector2(1,-4),b+Vector2(-1,-4),stripe,3)
-	line(a,b,INK,4)
-	for f in [0.16,0.83]:
-		var lamp := a.lerp(b,f)+Vector2(0,-10)
-		line(lamp-Vector2(4,0),lamp+Vector2(4,1),INK,5)
-		line(lamp-Vector2(3,0),lamp+Vector2(3,1),Color("fff6cc"),2)

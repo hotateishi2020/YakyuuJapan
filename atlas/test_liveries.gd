@@ -32,8 +32,10 @@ func run():
 		assert(example.title.begins_with("例 ") and example.vehicle.cars==1)
 	var view := SubViewport.new()
 	view.size = Vector2(2400,200*ceili(samples.size()/6.0))
+	view.size *= 2
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
+	view.canvas_transform = Transform2D.IDENTITY.scaled(Vector2(2,2))
 	view.add_child(panel)
 	panel.draw.connect(draw_all)
 	await process_frame
@@ -41,6 +43,7 @@ func run():
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
 		var image := view.get_texture().get_image()
+		image.shrink_x2()
 		assert(image.get_pixel(1,1).b>0.4)
 		assert(image.save_png("/tmp/atlas-designs.png")==OK)
 	print("車両描画 PASS ",samples.size())

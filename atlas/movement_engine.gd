@@ -17,5 +17,5 @@ static func sample(entity: Dictionary, seconds: float, date: String) -> Dictiona
 				entity = entity.duplicate()
 				entity.vehicle = leg.formation.vehicle
 				entity.model = leg.formation.title
-			return {"segment":leg.first+segment,"entity":entity, "point":Routes.position(leg,t), "status":leg.label+age}
+			return {"fraction":t,"segment":leg.first+segment,"entity":entity, "point":Routes.position(leg,t), "status":leg.label+age}
 	return {}

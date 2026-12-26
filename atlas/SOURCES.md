@@ -49,3 +49,22 @@ data/assignments.json の列車名一致を優先。@早岐佐世保は分離区
 
 ### 車両表示の再調査
 [外観資料・参考編成](MOCK_FLEET.md)を参照。通常の列車名別指定を優先し、公表時刻だけがある場合は「例」として代表車両を表示する。かささぎ252号は臨時便のため定期列車の比率で補完しない。時刻表と駅間補間には変更なし。
+
+## 交通参考ダイヤ
+data/transport.json に発着時刻・便名と独自の概略座標を格納。基準日2026年12月24日（木）、10系統合計192便。原表、画像、ロゴ、キャラクターは取り込まない。機種・塗装・船型の外観例をGDScriptで描く。予定と観測実績を区別し、当日の運航や配船は保証しない。
+
+- [天草エアライン定刻欄](https://www.amx.co.jp/time/unkou.php?mode=sp)と[12月計画運休](https://amx.co.jp/news/n_20260924_909.html)。天草発着の福岡6便、熊本2便。12月26日掲載の定刻を参考に使用。26日の欠航・遅延は24日に適用しない。[導入機材](https://www.amx.co.jp/dash/)の高翼・2基のプロペラと青系の配色を参考にした。
+- [ORC 福岡〜宮崎 26年冬期](https://www.orc-air.co.jp/wp-content/uploads/2026/08/timetable_fukuoka-miyazaki-26w.pdf)の10便。[共通事業機の外観資料](https://flyteam.jp/news/article/139620)を参照し、Dash 8-400は長い白い胴体と青い尾翼を表現。
+- [九商フェリー通常期](https://www.kyusho-ferry.co.jp/diagram/)の熊本〜島原18便と[乗船客用バス](https://www.kyusho-ferry.co.jp/bus/)15便。繁忙期の増便とドックダイヤを除外。熊本港8:10発バスは給油込みで熊本駅着8:50頃。[船体資料](https://www.kyusho-ferry.co.jp/img/pdf/rainbow2.pdf)と[シャトルバスの制作事例](https://www.you-plan.co.jp/works/2519/)を参考にした。船名・ラッピングは個別便に未照合。
+- [熊本フェリー](https://www.kumamotoferry.co.jp/timefare/)の平日12便。[オーシャンアロー](https://www.kumamotoferry.co.jp/wp-content/uploads/about_oceanarrow.pdf)の細長い双胴と濃紺の窓を表現。到着は所要約30分で推定。減速による遅れは含めない。
+- [桜島フェリー平日表](https://www.city.kagoshima.lg.jp/sakurajima-ferry/koro-jikoku/documents/202510heijitujikokuhyou2.pdf)94便。[標準所要約15分](https://www.city.kagoshima.lg.jp/sakurajima-ferry/koro-jikoku/timetable.html)で補間。[観光ガイド](https://www.city.kagoshima.lg.jp/sakurajima-ferry/kanko/documents/kankoguide1.pdf)の第二桜島丸の帯色を参考にした。
+- [産交バス](https://www.sankobus.jp/bus/shuttle_amakusa/jikoku/)掲載の2024年4月改正[本渡〜天草空港](https://www.sankobus.jp/busportal/wp-content/uploads/tt-shuttle_amakusa-20240401.pdf)8便。天草市役所前の時刻を反映。欠航時の接続運休は未反映。
+- [佐賀市営バス](https://www.bus.saga.saga.jp/info/kuukou8.10.25-9.3.27.pdf)は佐賀駅BC〜佐賀空港の準急13便。平日試験便を含み、国際線直行は含めない。[市営バス資料](https://www.bus.saga.saga.jp/pdf/jigyoshinkeieikeikaku2019.pdf)を参考にした。
+- [大分交通](https://wp.oitakotsu.co.jp/wp-content/uploads/jidousha/airport/pdf/01_1_20261224_20270104.pdf)は別府駅前から大分空港行きのB系統14便のみ。[塗装参考](https://wp.oitakotsu.co.jp/wp-content/uploads/2018/02/bcf570a7f22ca71e5ca86ffe531aff7f.pdf)。バスは全路線で当日の車種未確認。
+
+[AMX免責事項](https://www.amx.co.jp/menseki/)、[ORC利用規約](https://www.orc-air.co.jp/rule/)、[桜島フェリーのサイト利用条件](https://www.city.kagoshima.lg.jp/sakurajima-ferry/site.html)と各社掲載ページの権利表示を確認。桜島フェリーは個人・非営利利用の範囲、九商フェリーは無断転載禁止。各社時刻データの再配布や商用利用に対する包括的な許諾は確認できていない。ローカルの個人検証用とし、外部提供・公開前に利用範囲と許諾を改めて確認する。
+
+### 離島航路（2026年12月24日発の参考便）
+[九州郵船](https://www.kyu-you.co.jp/files/download/PdfFiles/3a5b7f8d-a255-43f8-8b6d-52c6b1f3b207/file#page=1)、[太古](https://www.nomo.co.jp/taiko/timetable.html)、[鷹巢・俊寛](https://www.nomo.co.jp/nomo/takasu-shunkan/)、[九州商船](https://kyusho.co.jp/schedule?shuppatsu=nagasaki&start=2026%E5%B9%B412%E6%9C%8810%E6%97%A5&touchaku=fukue)、[五島参考資料](https://konomachi-note.jp/guides/play-ferry-goto/)、[竹山運輸](https://www.saryokyo.com/member/member-05.html)、[種子屋久高速船](https://www.tykousoku.jp/fare_time/index.html)、[種子島参考資料](https://www.furusato-tanegashima.net/access/taneyakukosokusen.html)、[マリックスライン](https://marixline.com/service/downstream20261224/)、[三島村](https://mishimamura.com/ferry/)、[甑島商船](https://www.koshikisho.co.jp/timetable)、[姫島村](https://www.himeshima.jp/access/)、[津久見市](https://www.city.tsukumi.oita.jp/soshiki/10/21233.html)。
+[指宿の寄港休止](https://www.tykousoku.jp/reserve/)と[十島村の運航案内](https://www.tokara.jp/ferryinfo/ferrytoshima/?id=005)も参照。24日発の奄美方面は条件付の亀徳までを表示。指宿、十島村、和泊・与論は当該便を動かさない。五島・種子屋久などは二次資料を含む部分収録。運航実績を示さない。姫島と保戸島の着時刻は所要時間から算出。中間港の公表時刻が一つなら停泊時間は設定しない。
+data/islands.json の各行は事業者、船種・船名、港順、往路、復路、任意の所要分または注記。時刻は発・中間着発・着の順で翌日は24時以上。航路・港は手作業の概略、船影は船種別の模式図。南部の陸地は [Natural Earth 1:10m Land](https://www.naturalearthdata.com/about/terms-of-use/) の外周を加工（パブリックドメイン、小島の省略あり）。時刻の事実のみローカル検証に使用し、各社の図表や写真は収録しない。再配布許諾は未確認。

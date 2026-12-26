@@ -1,7 +1,7 @@
 extends RefCounted
 const EngineModel = preload("res://movement_engine.gd")
 const Routes = preload("res://route_manager.gd")
-var enabled := [true,true,true,true,false,true,true]
+var enabled := [true,true,true,true,false,true,true,true,true,true]
 var buckets := {}
 
 func _init(rows: Array):

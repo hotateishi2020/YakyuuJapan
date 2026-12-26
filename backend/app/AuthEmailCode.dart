@@ -66,6 +66,7 @@ class AuthEmailCode {
           subject: subject,
           text:
               '$lead\n\n認証コード: $code\n\n有効期限は15分です。コードは一度だけ使えます。\n心当たりがない場合はこのメールを破棄してください。');
+      logger('認証メール: SMTP受付成功 purpose=$purpose（受信箱への到着は未確認）');
       return null;
     } catch (failure) {
       logger('認証メール送信失敗 purpose=$purpose: ${mailFailureReason(failure)}');

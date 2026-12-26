@@ -16,14 +16,16 @@ func box(x,y,w,h,color):
 func line(x,y,a,b,color,w := 1.0):
 	c.draw_line(Vector2(x,y),Vector2(a,b),color,w,true)
 
-func marker(target: CanvasItem,p: Vector2,angle: float,v: Dictionary,chosen: bool,color: Color):
+func marker(target: CanvasItem,p: Vector2,angle: float,v: Dictionary,chosen: bool,color: Color,small := false):
 	c = target
 	var body := Color(v.body)
 	var trim := Color(v.trim)
-	c.draw_circle(p,14 if chosen else 11,Color("031722a1"))
+	var ratio := 0.5 if int(v.kind) in [7,8] else 1.0
+	var factor := (0.45 if small and not chosen else 0.75)*ratio
+	c.draw_circle(p,14*ratio if chosen else factor*15,Color("031722a1"))
 	if chosen:
-		c.draw_arc(p,14,0,TAU,40,color,1.5,true)
-	c.draw_set_transform(p,angle,Vector2.ONE*0.75)
+		c.draw_arc(p,14*ratio,0,TAU,40,color,1.5*ratio,true)
+	c.draw_set_transform(p,angle,Vector2.ONE*factor)
 	match int(v.kind):
 		7:
 			var length := 14 if v.id=="orc" else 11
@@ -34,6 +36,8 @@ func marker(target: CanvasItem,p: Vector2,angle: float,v: Dictionary,chosen: boo
 				line(6,s*6-2,6,s*6+2,GLASS,1.3)
 			line(-length,0,length-1,0,body,5)
 			line(-length,0,-length+5,0,trim,2)
+			if v.id=="sky":
+				box(-length,-1,2,2,Color("ffd339"))
 			line(length-2,-1.6,length-2,1.6,GLASS,1.4)
 		8:
 			if v.id=="sakura":
@@ -77,12 +81,30 @@ func portrait(target: CanvasItem,v: Dictionary):
 	for i in 60:
 		box(i*157%378,109+i*17%58,3+i%19,1,Color("ace5f080"))
 	match int(v.kind):
-		7: plane(body,trim,v.id=="amx")
+		7: plane(body,trim,v.id=="amx",v.id=="sky")
 		8: vessel(trim,v.id=="arrow" or v.get("fast",false),v.id=="sakura")
 		9: bus(body,trim,v.id)
 	c = null
 
-func plane(body: Color,trim: Color,blue: bool):
+func plane(body: Color,trim: Color,blue: bool,jet: bool):
+	if jet:
+		# 後退翼と翼下エンジン。機体記号やロゴは描かない。
+		shape([120,84,220,24,239,23,172,85],WHITE)
+		line(140,53,177,51,trim,13)
+		shape([298,60,340,9,357,9,352,65],trim)
+		shape([301,57,376,78,356,84,284,68],WHITE)
+		shape([20,107,31,93,63,77,94,71,339,48,365,55,340,71,113,119,40,120,21,115],body)
+		shape([24,112,102,106,348,63,337,73,113,119,40,120],Color("bccfde"))
+		shape([39,92,64,79,82,77,75,85],GLASS)
+		for j in 27:
+			box(91+j*8,86-j,4,5,GLASS)
+		shape([128,100,190,91,329,142,308,148],WHITE)
+		shape([308,148,329,142,335,118,324,119],Color("f6c95a"))
+		line(143,124,200,114,trim,22)
+		line(143,117,199,107,WHITE,6)
+		c.draw_circle(Vector2(143,124),12,WHITE)
+		c.draw_circle(Vector2(143,124),9,GLASS)
+		return
 	# 高翼、左右のナセル、T字尾翼。胴体は機種により長さを変える。
 	var tail := 305 if blue else 350
 	shape([tail-50,65,tail-21,12,tail-8,11,tail-5,63],trim)

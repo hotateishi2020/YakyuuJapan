@@ -26,3 +26,11 @@ regional.txt と additions.json を変換し、JRと私鉄各社のグラフを�
 
 ## 日付別の参考ダイヤ
 data/journeys.json に基準日、列車、編成、駅時刻を記録。翌日は24時以上のHHMM表記。tools/network.py で data/journey_paths.json を生成し、JourneyManager が停車と走行に分割して既存の EntityManager に渡す。通常ダイヤとプログラム別に時間索引を分離し、共通の時計の原点・範囲を切り替える。描画区分6は観光・寝台列車の別プログラム専用。
+
+## 全国統合
+UIManager が共有時計を進め、基準日が異なる九州の鉄道と交通の各 EntityManager を同じ06時起点の経過秒で参照する。MapController の投影と描画面に、national.gd が全国線形・検索・収支を重ねる。重複する九州区間は従来の線路レイアウトを優先する。national_runs.gd は収支境界の分割をつなぎ、区間の累積距離と経過秒から位置を求める。画面外の経路は矩形で除外し、縮小時は画面セルごとに描画数を抑える。
+
+## 船の検索と航路
+marine.gd が data/marine_members.json の番号・参加社名・取扱状態・代表地点を transport.routes の事業者名と結合する。十島村は一覧の船名併記を除いて照合する。航路選択は総合再生の既存セレクターと共通。位置だけの項目は時計を変更せず、経路のない施設に仮想便を生成しない。
+
+data/ferries.json の routes は islands.json と同じ事業者・モデル・港順・往路・復路・所要分または注記に、任意で往復それぞれの便順の配船名を加える。翌日は24、翌々日は48に時を足した整数HHMM。時刻未収録は往復を空にして注記で運航なしと区別する。tools/sea.py が同じ港の組を共有し、data/inlets.json の簡略水路を海岸線に反映して曲線を計算する。地図と移動計算は同じ data/sea_paths.json を使う。水路の幅は海図上の実測値ではない。

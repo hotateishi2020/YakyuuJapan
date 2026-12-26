@@ -59,3 +59,20 @@ sudo docker exec -e KOKO_SMTP_CHECK_ONLY=1 yakyuujapan-api-test-1 /server
 同じAPI実行ファイル・SMTP環境変数・secret・ネットワークを使い、DB・HTTPサーバー・定期処理を起動せずTLS接続と認証だけを検査する。メールは送信しない。設定不足・認証失敗・接続失敗・TLS失敗・タイムアウトを区別し、認証情報や生のSMTP応答は表示しない。
 
 実際の登録・変更で送信に失敗した場合は、`認証メール送信失敗 purpose=register/password:`から始まる分類ログを標準エラーへ記録する。認証成功後でも送信要求が拒否される場合があるため、その際はこの分類ログを確認する。
+
+## MacのデバッグAPIで送信する場合
+
+UbuntuのDocker secretはMacのAPIには引き継がれない。Macのターミナルで次を一度実行する。
+
+```sh
+cd /Users/standapp/StudioProjects/Koko/backend
+bash setup-local-smtp.sh
+```
+
+Yahoo SMTPのユーザー名とパスワードを対話入力する（パスワードは非表示）。スクリプトは無視対象の`.secrets/`へ600権限で保存し、既存のDB設定を保ったまま`.env.local`へ`SMTP_USER_FILE`・`SMTP_PASSWORD_FILE`を追加する。その後、メールを送らず接続・認証だけを確認する。成功したらMacのAPIを再起動し、画面から認証コードを再送する。
+
+メール処理はカレントディレクトリの`.env.local`、または`backend/.env.local`を読む。別のファイルを使う場合は`SMTP_CONFIG_FILE`で指定する。ファイル内の相対secretパスは設定ファイルの場所を基準に解決する。プロセスの環境変数はローカル設定より優先するため、古い`SMTP_USER`・`SMTP_PASSWORD`をシェルや起動構成に残さない。本番のDocker secretによる送信設定はそのまま利用できる。
+
+## 認証メールが未着の場合
+
+認証コード入力画面へ進むのはSMTPが送信を受け付けた後であり、受信箱への到着確認ではない。パスワード変更の宛先はログイン中ユーザーの登録メールアドレスで、SMTP認証アカウントやエラー通知先を使い回さない。画面に送信先を表示する。成功時は`認証メール: SMTP受付成功 purpose=register/password`を標準エラーへ記録し、メールアドレス・認証コード・パスワードは出力しない。未着時は宛先の迷惑メール・すべてのメールと、送信元に返った配信エラーを確認する。

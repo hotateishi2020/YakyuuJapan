@@ -2,15 +2,24 @@ extends Control
 const Livery = preload("res://livery.gd")
 signal selected(name: String)
 const COLORS = [Color("50e5c1"),Color("ffc56c"),Color("ee9fcf"),Color("65caff"),Color("ffbc53"),Color("ffd5ad"),Color("f6cf7d"),Color("ffcc64"),Color("55e1fd"),Color("f689bc")]
+# 九州全域とその周辺まで編成を表示。画面解像度に依存しない地図倍率で判定する。
+const TRAIN_DETAIL_ZOOM := 0.17
+var label_candidates := []
+var label_boxes: Array[Rect2] = []
 var transport
+var national
+var marine
+var shared
+var extra_states := []
 var visible_modes := []
+var route_visible := {7:false, 8:true}
 var transport_art := preload("res://transport_art.gd").new()
 var portrait := preload("res://train_portrait.gd").new()
 var illustration := SubViewport.new()
 var artwork := Node2D.new()
 var illustration_key := []
 var illustration_state := {}
-var show_sim_dots := true
+var show_sim_dots := false
 var zoom := 1.0
 const HOME = Vector2(130.19,-33.17)
 var center := HOME
@@ -39,16 +48,18 @@ func frame_area(point: Vector2, span: Vector2):
 	if size.x<=0 or size.y<=0:
 		return
 	center = Vector2(point.x,-point.y)
-	zoom = clampf(minf(size.x/span.x,size.y/span.y)/minf(size.x/1.15,size.y/1.02),0.09 if transport else MIN_ZOOM,64)
+	zoom = clampf(minf(size.x/span.x,size.y/span.y)/minf(size.x/1.15,size.y/1.02),0.025,64)
 	refresh_map()
 
 func show_prefecture(key: String):
+	schedule.hide()
 	var a = AREAS[key]
 	route_id = -1
 	highlight = -1
 	frame_area(Vector2(a[0],a[1]),Vector2(a[2],a[3]))
 
 func show_line(index: int):
+	schedule.hide()
 	route_id = -1
 	highlight = index
 	if index<0:
@@ -59,6 +70,7 @@ func show_line(index: int):
 
 
 func overview():
+	schedule.hide()
 	route_id = -1
 	highlight = -1
 	if transport:
@@ -67,6 +79,7 @@ func overview():
 	frame_area(Vector2(130.78,32.56),Vector2(3.65,3.45))
 
 func local_view():
+	schedule.hide()
 	route_id = -1
 	highlight = -1
 	center = Vector2(130.29,-33.23)
@@ -74,6 +87,7 @@ func local_view():
 	refresh_map()
 
 func reset_view():
+	schedule.hide()
 	route_id = -1
 	highlight = -1
 	zoom = 1
@@ -91,13 +105,11 @@ var panel_rect := Rect2()
 var panel_pos := Vector2(-1,-1)
 var panel_drag := false
 var panel_grab := Vector2.ZERO
-var preview := ""
+var schedule := preload("res://route_schedule.gd").new()
 var panel_name := ""
 
 func keep_inside(pos: Vector2, box: Vector2) -> Vector2:
 	return pos.clamp(Vector2(4,4),size-box-Vector2(4,4))
-
-var cursor_at := Vector2(-100,-100)
 
 func _ready():
 	clip_contents = true
@@ -113,11 +125,7 @@ func _ready():
 				transport_art.portrait(artwork,illustration_state.entity.vehicle)
 			else:
 				portrait.paint(artwork,Vector2.ZERO,illustration_state))
-	mouse_exited.connect(func():
-		cursor_at = Vector2(-100,-100)
-		if not panel_drag:
-			preview = ""
-		queue_redraw())
+	add_child(schedule)
 	background.show_behind_parent = true
 	add_child(background)
 	background.draw.connect(draw_land)
@@ -144,31 +152,42 @@ func project(point: Vector2) -> Vector2:
 func refresh_map():
 	if not is_node_ready() or unit() <= 0:
 		return
-	var limit := Vector2(6,7) if transport else Vector2(2.3,2.5)
+	var limit := Vector2(20,15)
 	center = center.clamp(HOME-limit,HOME+limit)
 	background.position = size/2-center*unit()
 	background.scale = Vector2.ONE*unit()
 	rails.queue_redraw()
 	queue_redraw()
 
+var inlets := preload("res://data_manager.gd").read("res://data/inlets.json")
+
 func draw_land():
 	var step := 1
-	for x in range(128,133,step):
+	for x in range(122,150,step):
 		background.draw_line(Vector2(x,-90),Vector2(x,90),Color("183044"),-1)
-	for y in range(-35,-26,step):
+	for y in range(-47,-23,step):
 		background.draw_line(Vector2(-180,y),Vector2(180,y),Color("183044"),-1)
-	background.draw_set_transform(HOME,0,Vector2.ONE/1000)
+	# 小島の三角形分割で座標の桁落ちを避ける。
 	for ring in polygons:
-		ring = Transform2D(0,-HOME).scaled(Vector2.ONE*1000) * ring
+		var origin: Vector2 = ring[0]
+		background.draw_set_transform(origin,0,Vector2.ONE/1000)
+		ring = Transform2D(0,-origin).scaled(Vector2.ONE*1000) * ring
 		if ring[0] == ring[-1]:
 			ring.resize(ring.size()-1)
 		background.draw_colored_polygon(ring,Color("245062"))
 		background.draw_polyline(ring,Color("387184"),-1)
 
+	background.draw_set_transform(HOME,0,Vector2.ONE/1000)
+	# 簡略海岸線で途切れる水路を航路生成と同じ形で補う。
+	for inlet in inlets.values():
+		var water := PackedVector2Array()
+		for xy in inlet[1]:
+			var pos = (Vector2(xy[0],-xy[1])-HOME)*1000
+			water.append(pos)
+			background.draw_circle(pos,inlet[0]*1000,Color("091524"))
+		background.draw_polyline(water,Color("091524"),inlet[0]*2000)
+
 func _gui_input(event):
-	if event is InputEventMouse:
-		cursor_at = event.position
-		queue_redraw()
 	if panel_drag:
 		if event is InputEventMouseMotion:
 			panel_pos = keep_inside(event.position-panel_grab,panel_rect.size)
@@ -196,20 +215,22 @@ func _gui_input(event):
 			elif dragging:
 				dragging = false
 				if down.distance_to(event.position)<5:
-					preview = ""
+					schedule.hide()
 					var hit := pick(event.position)
 					focus = hit.name if hit else ""
 					if hit:
+						if national:
+							national.clear_selection()
 						route_id = -1
 					else:
-						select_route(event.position)
+						select_route(event.position,true)
 					rails.queue_redraw()
 					selected.emit(focus)
 					queue_redraw()
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			var cursor: Vector2 = event.position-size/2
 			var anchor := center+cursor/unit()
-			zoom = clampf(zoom*(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8),0.09 if transport else MIN_ZOOM,64)
+			zoom = clampf(zoom*(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8),0.025,64)
 			center = anchor-cursor/unit()
 			refresh_map()
 	elif event is InputEventMouseMotion and dragging:
@@ -219,11 +240,13 @@ func _gui_input(event):
 		center += event.delta*12/unit()
 		refresh_map()
 	elif event is InputEventMagnifyGesture:
-		zoom = clampf(zoom*event.factor,0.09 if transport else MIN_ZOOM,64)
+		zoom = clampf(zoom*event.factor,0.025,64)
 		refresh_map()
 
 # 画面上の距離で間隔を揃え、折れ点で点線を再開しない。
-func draw_dots(points: PackedVector2Array, color: Color):
+func draw_dots(points: PackedVector2Array, color: Color, faint := false, edges := PackedByteArray()):
+	if faint:
+		color.a *= 0.52
 	var gap := 0.0
 	var view := Rect2(Vector2.ZERO,size).grow(2)
 	var dots := PackedVector2Array()
@@ -231,7 +254,7 @@ func draw_dots(points: PackedVector2Array, color: Color):
 		var a := points[i-1]
 		var b := points[i]
 		var distance := a.distance_to(b)
-		if not Rect2(a,Vector2.ZERO).expand(b).grow(1).intersects(view):
+		if (not edges.is_empty() and not edges[i-1]) or not Rect2(a,Vector2.ZERO).expand(b).grow(1).intersects(view):
 			gap = fposmod(gap-distance,5.0)
 			continue
 		var direction := a.direction_to(b)
@@ -243,43 +266,90 @@ func draw_dots(points: PackedVector2Array, color: Color):
 			gap += 5.0
 		gap -= distance
 	if dots.size():
-		rails.draw_multiline(dots,color,1.0,true)
+		rails.draw_multiline(dots,color,0.65 if faint else 1.0,true)
 
 func draw_transport():
 	var stops := {}
 	var seen := {}
-	for route in transport.routes:
-		if not visible_modes[route.kind] or seen.has(hash(route.poly)):
+	if visible_modes[8] and marine:
+		marine.draw_sites(self)
+	for route in shared.routes:
+		if not visible_modes[route.kind]:
 			continue
-		seen[hash(route.poly)] = true
+		if route.kind!=8:
+			var key = route.connection if route.kind==7 else hash(route.poly)
+			if seen.has(key):
+				continue
+			seen[key] = true
 		var pts := PackedVector2Array()
-		for xy in route.poly:
+		if route.kind==8:
+			preload("res://sea_lanes.gd").layout(route,unit())
+		for xy in route.get("display",route.poly):
 			pts.append(project(xy))
 		var color: Color = COLORS[route.kind]
-		draw_dots(pts,Color("8899aa") if route.trips.is_empty() else color)
+		if route_visible.get(route.kind,true):
+			draw_dots(pts,Color("668ba2") if route.get("outline",false) else Color("8899aa") if route.trips.is_empty() else color,route.kind in [7,8],route.get("draw_edges",PackedByteArray()))
 		for port in route.get("stops",{}):
-			stops[port] = project(route.stops[port])
-		stops[route.from] = pts[0]
-		stops[route.to] = pts[-1]
-	var labels := []
+			stops[port] = [project(route.stops[port]),route.kind]
+		stops[route.from] = [pts[0],route.kind]
+		stops[route.to] = [pts[-1],route.kind]
+	# 同じ海域に他社の便が重なっても選択航路を追えるようにする。
+	if marine and marine.highlighted and visible_modes[8] and route_visible[8]:
+		var selected_route = shared.routes[marine.highlighted-1]
+		var path := PackedVector2Array()
+		for xy in selected_route.display:
+			path.append(project(xy))
+		rails.draw_polyline(path,Color("49edff66"),3.5,true)
+		draw_dots(path,Color.WHITE)
+		add_label(selected_route.from,path[0],0)
+		add_label(selected_route.to,path[-1],0)
 	for name in stops:
-		var p: Vector2 = stops[name]
-		rails.draw_circle(p,5,Color("091929"))
-		rails.draw_circle(p,3,Color.WHITE)
+		var p: Vector2 = stops[name][0]
+		var marker_scale := 0.5 if stops[name][1]==8 else 1.0
+		if not Rect2(Vector2.ZERO,size).grow(80).has_point(p) or unit()<66:
+			continue
+		rails.draw_circle(p,5*marker_scale,Color("091929"),true,-1,true)
+		rails.draw_circle(p,3*marker_scale,Color.WHITE,true,-1,true)
 		if unit()<115 and name not in ["博多","厳原","福江","鹿児島本港","名瀬","亀徳","与論","西之表","姫島","長崎"]:
 			continue
-		for dy in [-26,7,-48,29]:
-			var box := Rect2(p+Vector2(6,dy),Vector2(name.length()*15+6,20))
-			if labels.any(func(other):return other.intersects(box)):
+		add_label(name,p)
+
+# 地名・選択中の駅、主要駅、施設、一般駅の順で同じ空き領域を使う。
+func add_label(title: String, pos: Vector2, priority := 2):
+	if Rect2(Vector2.ZERO,size).has_point(pos):
+		label_candidates[priority].append([title,pos])
+
+func draw_labels():
+	var font := ThemeDB.fallback_font
+	# 日本語の字形と縁取りを一緒に縮小し、重なり判定も表示寸法に合わせる。
+	const LABEL_SCALE := 0.75
+	var px := 11 if unit()<120 else (12 if unit()<320 else 14)
+	rails.draw_set_transform(Vector2.ZERO,0,Vector2.ONE*LABEL_SCALE)
+	var frame := Rect2(Vector2.ZERO,size)
+	var named := {}
+	label_boxes.clear()
+	for group in label_candidates:
+		for item in group:
+			var title: String = item[0]
+			if named.has(title):
 				continue
-			labels.append(box)
-			var at := box.position+Vector2(2,15)
-			rails.draw_string_outline(ThemeDB.fallback_font,at,name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,Color("061426"))
-			rails.draw_string(ThemeDB.fallback_font,at,name,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
-			break
+			var extent := (font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,px)*LABEL_SCALE).ceil()
+			var p: Vector2 = item[1]
+			for offset in [Vector2(8,-extent.y/2),Vector2(-8-extent.x,-extent.y/2),Vector2(-extent.x/2,-extent.y-8),Vector2(-extent.x/2,8)]:
+				var top: Vector2 = (p+offset).round()
+				var box := Rect2(top,extent).grow(4)
+				if not frame.encloses(box) or label_boxes.any(func(other):return other.intersects(box)):
+					continue
+				label_boxes.append(box)
+				named[title] = true
+				var at := top/LABEL_SCALE+Vector2(0,font.get_ascent(px))
+				rails.draw_string_outline(font,at,title,HORIZONTAL_ALIGNMENT_LEFT,-1,px,3,Color("061426"))
+				rails.draw_string(font,at,title,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color.WHITE)
+				break
+	rails.draw_set_transform(Vector2.ZERO)
 
 func draw_losses():
-	if transport or not network:
+	if not network:
 		return
 	loss_layer.draw_set_transform(layout_tracks.offset)
 	for piece in layout_tracks.pieces:
@@ -288,13 +358,19 @@ func draw_losses():
 			loss_layer.draw_polyline(piece.points,Color("ff453a"),3.2,true)
 
 func draw_tracks():
+	label_candidates = [[],[],[],[]]
+	draw_geometry()
+	draw_labels()
+
+func draw_geometry():
 	if unit()<=0 or not is_finite(unit()):
-		return
-	if transport:
-		draw_transport()
 		return
 	var tr := Transform2D(Vector2(unit(),0),Vector2(0,-unit()),project(Vector2.ZERO))
 	var area := Rect2(center*Vector2(1,-1)-size/2/unit(),size/unit())
+	if national:
+		national.draw_map(tr,area)
+	if shared:
+		draw_transport()
 	# 描画とクリック判定に同じ折れ線を使う。駅間補間用の別データは重ねない。
 	var active := route_id if route_id>=0 else highlight
 	if network:
@@ -307,8 +383,8 @@ func draw_tracks():
 					if layout_tracks.bullets.has(piece.id)==bullet and (piece.id==active)==selected:
 						draw_rail(piece,3.6 if selected else (1.7 if zoom<1 else 2.6))
 		rails.draw_set_transform(Vector2.ZERO)
-	var occupied := []
-	var named := {}
+	if unit()<120:
+		return
 	for i in stations:
 		if i>=21 and unit()<1450 and i!=32:
 			continue
@@ -318,27 +394,7 @@ func draw_tracks():
 		var p := project(Vector2(a[0],a[1]))
 		rails.draw_circle(p,6,Color("0b1c30"))
 		rails.draw_circle(p,3.5,Color.WHITE)
-		var offset := Vector2(12,6)
-		if i in [3,4,5,6]:
-			offset = Vector2(-20,-14)
-		if i == 3:
-			offset = Vector2(10,-9)
-		if i == 2:
-			offset = Vector2(12,13)
-		if i == 11:
-			offset = Vector2(11,12)
-		if i in [21,23,25,27,29,30,31,32]:
-			offset = Vector2(10,18)
-		if i in [22,24,26,28]:
-			offset = Vector2(-15,-14)
-		if i == 10:
-			offset = Vector2(-46,6)
-		named[stations[i].name] = true
-		occupied.append(Rect2(p+offset-Vector2(3,18),Vector2(stations[i].name.length()*16+8,23)))
-		var font := ThemeDB.fallback_font
-		rails.draw_string_outline(font,p+offset,stations[i].name,HORIZONTAL_ALIGNMENT_LEFT,-1,15,5,Color("102333"))
-		rails.draw_string(font,p+offset,stations[i].name,HORIZONTAL_ALIGNMENT_LEFT,-1,15)
-
+		add_label(stations[i].name,p,1)
 
 	if not network:
 		return
@@ -353,19 +409,13 @@ func draw_tracks():
 				if priority != (pass_id==0) or (not priority and zoom<1.35):
 					continue
 				var p := tr*Vector2(st[1],st[2])
-				if named.has(st[0]) or not Rect2(Vector2.ZERO,size).grow(20).has_point(p):
+				if not Rect2(Vector2.ZERO,size).grow(20).has_point(p):
 					continue
 				p += layout_tracks.displacement(p,j)
 				if not Rect2(Vector2.ZERO,size).has_point(p):
 					continue
 				rails.draw_circle(p,3 if priority else 2,Color("f8fcff"))
-				var box := Rect2(p+Vector2(5,-11),Vector2(14*st[0].length()+7,21))
-				if occupied.any(func(other): return other.intersects(box)):
-					continue
-				named[st[0]] = true
-				occupied.append(box)
-				rails.draw_string_outline(ThemeDB.fallback_font,p+Vector2(7,5),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,Color("061426"))
-				rails.draw_string(ThemeDB.fallback_font,p+Vector2(7,5),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+				add_label(st[0],p,0 if j==active else (1 if priority else 3))
 
 # 交差部では細い縁を付けて、同色でも手前の線をたどれるようにする。
 func draw_rail(piece: Dictionary,width: float):
@@ -373,9 +423,7 @@ func draw_rail(piece: Dictionary,width: float):
 	rails.draw_polyline(piece.points,network.lines[piece.id].color,width,true)
 
 # 重なる線は最短距離を優先し、同じ場所の再クリックで切り替える。
-func select_route(at: Vector2):
-	if transport:
-		return
+func select_route(at: Vector2, check_transport := false):
 	var distances := {}
 	var local := at-layout_tracks.offset
 	for piece in layout_tracks.pieces:
@@ -386,10 +434,22 @@ func select_route(at: Vector2):
 			var d := local.distance_squared_to(Geometry2D.get_closest_point_to_segment(local,points[i-1],points[i]))
 			if d<=49 and d<distances.get(piece.id,INF):
 				distances[piece.id] = d
+	if check_transport:
+		var matches = schedule.candidates(at)
+		if matches and (distances.is_empty() or matches[0].distance**2 < distances.values().min()):
+			national.clear_selection()
+			route_id = -1
+			candidates.clear()
+			schedule.open(matches)
+			return
 	if distances.is_empty():
 		route_id = -1
 		candidates.clear()
+		if national:
+			national.pick(at)
 		return
+	if national:
+		national.clear_selection()
 	if route_id>=0 and at.distance_to(route_click)<2 and candidates.size()==distances.size() and candidates.all(func(id): return distances.has(id)):
 		route_id = candidates[(candidates.find(route_id)+1)%candidates.size()]
 	else:
@@ -452,12 +512,12 @@ func route_popup():
 	draw_string(font,origin+Vector2(16,footer),note,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("b3cddd"))
 
 func pick(at: Vector2) -> Dictionary:
-	var best := 16.0 if transport else 10.0
+	var best := 11.0
 	var result := {}
 	for hit in hits:
 		for car in hit.cars:
 			var d := at.distance_to(car)
-			if d < best or (transport and d==best and hit.name==focus):
+			if d < best or (d==best and hit.name==focus):
 				best = d
 				result = hit
 	return result
@@ -613,18 +673,38 @@ func popup(hit: Dictionary):
 
 func _draw():
 	hits.clear()
-	if network and not transport and unit()>0:
+	if network and unit()>0:
 		# 停止中のズームでも線路と列車に同じ座標変換を使う。
 		var tr := Transform2D(Vector2(unit(),0),Vector2(0,-unit()),project(Vector2.ZERO))
 		layout_tracks.build(network.lines,tr,size,4.0 if zoom<1 else 5.6)
 	var pitch := clampf(11+log(zoom)*5,8,30)*0.6
 	var pinned := {}
-	for state in states:
+	var all_states := states+extra_states
+	if national and shared and national.enabled:
+		var area := Rect2(center*Vector2(1,-1)-size/2/unit(),size/unit())
+		all_states.append_array(national.runs.active(national.seconds,area))
+	var cells := {}
+	for state in all_states:
 		var p := project(state.point)
+		if state.entity.kind==8 and shared and route_visible[8]:
+			var sea_route = shared.routes[state.entity.sea_index]
+			preload("res://sea_lanes.gd").layout(sea_route,unit())
+			p = project(preload("res://sea_lanes.gd").marker(sea_route,state))
 		if not Rect2(Vector2.ZERO,size).has_point(p):
 			continue
 		var e = state.entity
+		var external: bool = e.has("national")
+		if unit()<120 and e.name!=focus and e.kind<7:
+			var cell := Vector2i((p/19).floor())
+			if cells.has(cell):
+				continue
+			cells[cell] = true
 		if e.kind>=7:
+			if unit()<100 and e.name!=focus:
+				var slot := Vector3i(floori(p.x/17),floori(p.y/17),e.kind)
+				if cells.has(slot):
+					continue
+				cells[slot] = true
 			var heading := along(state,-1).angle_to_point(along(state,1))
 			if e.kind==7:
 				var leg = e.legs[0]
@@ -632,14 +712,44 @@ func _draw():
 				var ahead := preload("res://route_manager.gd").position(leg,minf(1,t+0.01))
 				var behind := preload("res://route_manager.gd").position(leg,maxf(0,t-0.01))
 				heading = project(behind).angle_to_point(project(ahead))
-			transport_art.marker(self,p,heading,e.vehicle,focus==e.name,COLORS[e.kind])
+			transport_art.marker(self,p,heading,e.vehicle,focus==e.name,COLORS[e.kind],unit()<100)
 			var hit := {"pixel":p,"name":e.name,"cars":[p],"state":state}
 			hits.append(hit)
 			if focus==e.name:
 				pinned = hit
 			continue
+		if zoom<TRAIN_DETAIL_ZOOM:
+			var radius := 1.5 if unit()<100 else 2.0
+			if focus==e.name:
+				draw_circle(p,radius+1.75,Color.WHITE,true,-1,true)
+			draw_circle(p,radius+0.65,Color("071929"),true,-1,true)
+			var color: Color = Color(e.vehicle.stripe).lightened(0.25) if e.kind==4 else COLORS[e.kind]
+			draw_circle(p,radius,color,true,-1,true)
+			if e.kind==4 and show_sim_dots:
+				draw_circle(p+Vector2(0,-radius-1),0.85,Color("ffa746"),true,-1,true)
+			var compact := {"pixel":p,"name":e.name,"cars":[p],"state":state}
+			hits.append(compact)
+			if focus==e.name:
+				pinned = compact
+			continue
 		var count := int(e.vehicle.cars)
 		var cars := PackedVector2Array()
+		if external:
+			var sign_dir := -1 if state.reverse else 1
+			var front := along(state,sign_dir*count*pitch/2)
+			for i in count:
+				var rear := along(state,sign_dir*(count*0.5-i-1)*pitch)
+				var middle := along(state,sign_dir*(count*0.5-i-0.5)*pitch)
+				cars.append(middle)
+				paint_car(middle,rear.angle_to_point(front)+(PI if count>1 and i==count-1 else 0.0),pitch,e.vehicle,i==0 or i==count-1,focus==e.name)
+				front = rear
+			if show_sim_dots:
+				draw_circle(p+Vector2(0,-7),2.4,Color("ffad42"))
+			var sample := {"pixel":p,"name":e.name,"cars":cars,"state":state}
+			hits.append(sample)
+			if focus==e.name:
+				pinned = sample
+			continue
 		var allowed := layout_tracks.train_group(e)
 		p = layout_tracks.on_track(p,allowed)
 		var b := layout_tracks.on_track(along(state,count*pitch/2),allowed)
@@ -660,22 +770,19 @@ func _draw():
 		hits.append(hit)
 		if focus==e.name:
 			pinned = hit
+	if focus.begins_with("模擬・") and not pinned:
+		focus = ""
+	if national and national.info.visible:
+		panel_rect = Rect2()
+		return
 	if route_id>=0:
+		schedule.hide()
 		route_popup()
 		return
-	# 指針を列車からパネルまで移動できるよう、最後のプレビューを保持する。
-	if not panel_rect.has_point(cursor_at) and not dragging and not focus:
-		var hovered := pick(cursor_at)
-		if hovered:
-			preview = hovered.name
 	if pinned:
+		schedule.hide()
 		popup(pinned)
 		return
-	if preview and not focus and not dragging:
-		for hit in hits:
-			if hit.name == preview:
-				popup(hit)
-				return
-	preview = ""
+	panel_name = ""
 	panel_rect = Rect2()
 	panel_drag = false

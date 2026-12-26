@@ -10,8 +10,19 @@ def read(name):
 islands=read('islands')
 traffic=read('transport')
 ports=islands['ports']
-coast=[s.geometry.shape(f['geometry']) for f in read('kyushu')['features']]
-land=s.union_all([p.buffer(0) for p in coast]+[s.Polygon(p) for p in read('south_land')])
+land=s.union_all([s.Polygon(p).buffer(0) for p in read('national')['land']])
+# 小縮尺の海岸線で塞がった水道は、地図描画と同じ幅の模式的な水面で補う。
+for width,points in read('inlets').values():
+    land=land.difference(s.LineString(points).buffer(width))
+extra=read('intercity')
+ferries=read('ferries')
+ports.update(extra['points'])
+ports.update(ferries['ports'])
+islands['routes'].extend(ferries['routes'])
+for key in ('exit','via'):
+    islands[key].update(ferries[key])
+for name in ('points','fleet'):traffic[name].update(extra[name])
+traffic['routes'].extend(extra['routes'])
 import heapq
 import math
 
@@ -20,6 +31,8 @@ shore=land.buffer(.001)
 s.prepare(land)
 s.prepare(shore)
 nodes=s.get_coordinates(land.buffer(.004).simplify(.0015)).tolist()
+for _,points in read("inlets").values():
+    nodes.extend(points)
 
 def offshore(xy):
     p=s.Point(xy)
@@ -76,9 +89,16 @@ def curve(points):
     result=[[round(v,7) for v in p] for p in out]
     assert not land.intersects(s.LineString(result))
     assert s.LineString(result).is_simple,points
+    assert s.LineString(result).length>0.0001,points
+    # Godot の単精度座標に丸めた後も交差していないことを確認。
+    assert not land.intersects(s.LineString(s.get_coordinates(s.LineString(result)).astype("float32"))),points
     return result
 
 paths={}
+for row in traffic['routes']:
+    if traffic['fleet'][row['id']]['kind']==8:
+        a,b=row['from'],row['to']
+        paths[a+b]=curve([traffic['points'][a]]+row['via']+[traffic['points'][b]])
 for row in islands['routes']:
     names=row[2].split()
     for a,b in zip(names,names[1:]):
@@ -86,10 +106,6 @@ for row in islands['routes']:
             continue
         via=islands['via'].get(a+b,islands['via'].get(b+a,[])[::-1])
         paths[a+b]=curve([ports[a]]+islands['exit'].get(a,[])+via+islands['exit'].get(b,[])[::-1]+[ports[b]])
-for row in traffic['routes']:
-    if traffic['fleet'][row['id']]['kind']==8:
-        a,b=row['from'],row['to']
-        paths[a+b]=curve([traffic['points'][a]]+row['via']+[traffic['points'][b]])
 print(len(paths),'区間 陸地交差なし')
 with open('data/sea_paths.json','w') as f:
     json.dump(paths,f,ensure_ascii=False)

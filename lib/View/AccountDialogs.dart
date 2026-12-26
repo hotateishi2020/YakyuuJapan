@@ -229,9 +229,10 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                 ),
                 if (_codeSent) ...[
                   const SizedBox(height: 10),
-                  const Text(
-                    '登録メールアドレスに届いた6桁の認証コードを入力してください（15分間有効）。',
-                    style: TextStyle(fontSize: 12),
+                  Text(
+                    '送信先：${AuthSession.instance.user?.mailaddress ?? "登録メールアドレス"}\n'
+                    '届いた6桁の認証コードを入力してください（15分間有効）。迷惑メールフォルダーも確認してください。',
+                    style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   TextField(

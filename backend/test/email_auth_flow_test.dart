@@ -254,6 +254,9 @@ void main() {
     final old = db.users[1]!['password'];
     expect((await Auth.changePassword(password())).statusCode, 200);
     expect(deliveries, ['owner@example.test']);
+    expect(deliveryLogs.single, contains('SMTP受付成功 purpose=password'));
+    expect(deliveryLogs.single, isNot(contains(code)));
+    expect(deliveryLogs.single, isNot(contains('owner@example.test')));
     expect(db.users[1]!['password'], old);
     expect((await Auth.changePassword(password(code))).statusCode, 200);
     expect(db.users[1]!['password'], isNot(old));

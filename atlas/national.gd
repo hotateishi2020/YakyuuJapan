@@ -1,12 +1,16 @@
 extends Control
-# 全国の静的な収支地図。九州の再生時計や列車データとは独立する。
-signal closed
+# 再生画面の地図・座標・選択・時計を共有する検索パネル。
+var world
+var runs := preload("res://national_runs.gd").new()
+var enabled := true
+var seconds := 0.0
+var drawer := PanelContainer.new()
 const DATA = preload("res://data_manager.gd")
 const REGIONS = {
 	"全国":[134.6,35.8,20,21.5],"北海道":[141.8,43,7,4.4],"東北":[140.5,39,4.7,6.2],
 	"関東":[139.6,36,3.4,3.2],"中部":[137.9,36.1,5.5,5.1],"近畿":[135.6,34.8,3.7,3.7],
 	"中国":[132.8,35,5.4,2.6],"四国":[133.5,33.7,4,2.4],"九州":[130.7,32.6,3.6,3.6],
-	"沖縄":[127.72,26.23,0.19,0.15]}
+	"沖縄":[127.72,26.23,0.19,0.15],"壱岐・五島":[129.65,33.45,2,2],"南西諸島":[129.8,29.35,3.3,5.1]}
 const JR_OPERATORS = ["JR北海道","JR東日本","JR東海","JR西日本","JR四国","JR九州"]
 const JR = Color("45db93")
 const BULLET = Color("ff626e")
@@ -17,31 +21,30 @@ const MUTED = Color("aac2d6")
 var lines := []
 var accounts := []
 var land := []
-var canvas := Control.new()
+var canvas: Node2D
 var pulse := Node2D.new()
 var list := ItemList.new()
 var search := LineEdit.new()
 var only := CheckBox.new()
-var blink := CheckBox.new()
+
 var count := Label.new()
 var info := PanelContainer.new()
 var heading := Label.new()
 var report := RichTextLabel.new()
-var center := Vector2.ZERO
+
 var scale_px := 1.0
 var selected := -1
 var selected_code := -1
-var start := Vector2.ZERO
-var dragging := false
+
 var visible_paths := []
 var losses := []
 var previous_click := Vector2(-100,-100)
 var cycle := 0
-var banner := Label.new()
+
 var route_choices := OptionButton.new()
 
 func geo(lon,lat) -> Vector2:
-	return Vector2((lon-136.0)*0.81,36.0-lat)
+	return Vector2(lon,lat)
 
 func path(raw) -> PackedVector2Array:
 	var result := PackedVector2Array()
@@ -64,9 +67,13 @@ func loss(code: int) -> bool:
 func load_network():
 	var data := DATA.read("res://data/national.json")
 	accounts = data.accounts
-	for ring in data.land:
+	for ring in data.land + DATA.read("res://data/harbors.json").land:
 		var pts := path(ring)
-		land.append([Transform2D.IDENTITY.scaled(Vector2.ONE*1000)*pts,bounds(pts)])
+		land.append(Transform2D.IDENTITY.scaled(Vector2(1,-1))*pts)
+	var local := {}
+	for route in world.network.lines:
+		var op: String = {"九州旅客鉄道":"JR九州","西日本旅客鉄道":"JR西日本"}.get(route.operator,route.operator)
+		local[op+"　"+route.title] = true
 	for row in data.lines:
 		var title: String = row[0]+"　"+row[1]
 		var pieces := []
@@ -90,8 +97,11 @@ func load_network():
 			box = rect if pieces.is_empty() else box.merge(rect)
 			pieces.append({"pts":pts,"box":rect,"code":int(entry[0])})
 		var color := BULLET if "新幹線" in row[1] else (JR if row[0] in JR_OPERATORS else LOCAL)
-		lines.append({"title":title,"terms":terms.to_lower(),"pieces":pieces,"box":box,"color":color,
+		lines.append({"local":local.has(title) and row[1]!="山陽新幹線","title":title,"terms":terms.to_lower(),"pieces":pieces,"box":box,"color":color,
 			"stations":row[2],"codes":row[4].map(func(c):return int(c)),"op":row[0],"name":row[1]})
+
+		if not lines[-1].local:
+			runs.register(lines.size()-1,lines[-1])
 
 func button(parent,title,callback):
 	var b := Button.new()
@@ -108,34 +118,25 @@ func label(parent,title,font_size):
 	return l
 
 func _ready():
-	load_network()
+	world = get_parent()
+	canvas = world.rails
+	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = INK
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var column := VBoxContainer.new()
-	add_child(column)
-	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	column.offset_left = 12
-	column.offset_right = -12
-	column.offset_top = 8
-	column.offset_bottom = -8
-	var nav := HBoxContainer.new()
-	column.add_child(nav)
-	button(nav,"‹ 九州の再生画面",func():closed.emit())
-	label(nav,"  全国鉄道収支  ",21)
-	for region in REGIONS:
-		button(nav,region,func():region_view(region))
-	blink.text = "赤字区間を点滅"
-	blink.toggled.connect(func(on):pulse.visible = on)
-	nav.add_child(blink)
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = SIZE_EXPAND_FILL
-	column.add_child(body)
+	load_network()
+	add_child(drawer)
+	drawer.set_anchors_preset(PRESET_LEFT_WIDE)
+	drawer.offset_left = 8
+	drawer.offset_right = 302
+	drawer.offset_top = 8
+	drawer.offset_bottom = -8
+	drawer.hide()
 	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 264
-	body.add_child(side)
+	drawer.add_child(side)
+	var bar := HBoxContainer.new()
+	side.add_child(bar)
+	var title = label(bar," 全国の路線・収支",17)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	button(bar,"×",drawer.hide)
 	search.placeholder_text = "路線・駅・事業者を検索"
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(_v):filter_lines())
@@ -151,21 +152,12 @@ func _ready():
 	label(side,"● JR在来線",14).modulate = JR
 	label(side,"● 私鉄・公営など",14).modulate = LOCAL
 	label(side,"● 赤字区間（点滅時）",14).modulate = LOSS
-	canvas.size_flags_horizontal = SIZE_EXPAND_FILL
-	canvas.clip_contents = true
-	body.add_child(canvas)
-	canvas.draw.connect(draw_map)
-	canvas.gui_input.connect(input_map)
-	canvas.resized.connect(redraw)
 	canvas.add_child(pulse)
 	pulse.draw.connect(draw_loss)
 	pulse.hide()
 	var tween := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(pulse,"modulate:a",0.06,0.7)
 	tween.tween_property(pulse,"modulate:a",1.0,0.7)
-	column.add_child(banner)
-	banner.add_theme_font_size_override("font_size",14)
-	banner.modulate = MUTED
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("091625fa")
 	style.set_content_margin_all(14)
@@ -173,7 +165,8 @@ func _ready():
 	style.border_color = Color("466786")
 	style.set_border_width_all(1)
 	info.add_theme_stylebox_override("panel",style)
-	canvas.add_child(info)
+	drawer.add_theme_stylebox_override("panel",style)
+	add_child(info)
 	info.set_anchors_preset(PRESET_TOP_RIGHT)
 	info.offset_left = -448
 	info.offset_right = -12
@@ -191,7 +184,7 @@ func _ready():
 	heading.mouse_default_cursor_shape = CURSOR_MOVE
 	heading.gui_input.connect(func(event):
 		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			info.position = (info.position+event.relative).clamp(Vector2.ZERO,(canvas.size-info.size).max(Vector2.ZERO)))
+			info.position = (info.position+event.relative).clamp(Vector2.ZERO,(world.size-info.size).max(Vector2.ZERO)))
 	button(row,"拡大",func():choose(selected,selected_code,true))
 	button(row,"×",clear_selection)
 	report.bbcode_enabled = true
@@ -204,7 +197,7 @@ func _ready():
 	panel.add_child(report)
 	info.hide()
 	filter_lines()
-	region_view.call_deferred("全国")
+
 
 func filter_lines():
 	list.clear()
@@ -224,45 +217,43 @@ func clear_selection():
 	selected_code = -1
 	info.hide()
 	list.deselect_all()
-	banner.text = "線路をクリックで収支表示　／　同じ地点を再クリックで切替　／　未収録は黒字・赤字不明　　国土数値情報 2025年末（加工）・Natural Earth"
 	redraw()
 
 func region_view(region):
 	clear_selection()
+	drawer.hide()
+	world.route_id = -1
+	world.highlight = -1
+	world.focus = ""
+	world.schedule.hide()
 	var r = REGIONS[region]
-	center = geo(r[0],r[1])
-	scale_px = minf(canvas.size.x/(r[2]*0.81),canvas.size.y/r[3])
-	redraw()
+	world.frame_area(Vector2(r[0],r[1]),Vector2(r[2],r[3]))
 
 func redraw():
 	canvas.queue_redraw()
+	world.queue_redraw()
 	pulse.queue_redraw()
 
 func screen(p: Vector2) -> Vector2:
-	return (p-center)*scale_px+canvas.size/2
+	return world.project(p)
 
-func draw_map():
-	canvas.draw_rect(Rect2(Vector2.ZERO,canvas.size),Color("0c2032"))
-	var area := Rect2(center-canvas.size/(2*scale_px),canvas.size/scale_px).grow(4/scale_px)
-	var tr := Transform2D(Vector2.RIGHT*scale_px,Vector2.DOWN*scale_px,screen(Vector2.ZERO))
-	canvas.draw_set_transform(screen(Vector2.ZERO),0,Vector2.ONE*scale_px/1000)
-	for ring in land:
-		if area.intersects(ring[1]):
-			canvas.draw_colored_polygon(ring[0],Color("23465a"))
-	canvas.draw_set_transform(Vector2.ZERO)
+func draw_map(tr: Transform2D, area: Rect2):
+	scale_px = world.unit()
 	visible_paths.clear()
 	losses.clear()
 	var width := clampf(scale_px/220,1.05,2.6)
 	for phase in 3:
 		for id in lines.size():
 			var line = lines[id]
+			if line.local and id!=selected:
+				continue
 			if phase!=(2 if id==selected else int(line.color==BULLET)) or not area.intersects(line.box,true):
 				continue
 			for part in line.pieces:
 				if not area.intersects(part.box,true):
 					continue
 				var points: PackedVector2Array = tr*part.pts
-				visible_paths.append([id,part.code,points,tr*part.box])
+				visible_paths.append([id,part.code,points,(tr*part.box).abs()])
 				if loss(part.code):
 					losses.append(points)
 				var color: Color = line.color
@@ -275,56 +266,21 @@ func draw_map():
 						color = Color("fff4a1")
 				canvas.draw_polyline(points,color,4.0 if id==selected or matched else width,true)
 	if selected>=0:
-		var used := []
 		for st in lines[selected].stations:
 			var p := screen(geo(st[1],st[2]))
-			if not Rect2(Vector2.ZERO,canvas.size).has_point(p):
+			if not Rect2(Vector2.ZERO,world.size).has_point(p):
 				continue
 			canvas.draw_circle(p,3,Color.WHITE)
-			var box := Rect2(p+Vector2(5,-12),Vector2(st[0].length()*15+5,21))
-			if used.any(func(b):return b.intersects(box)):
-				continue
-			used.append(box)
-			canvas.draw_string_outline(ThemeDB.fallback_font,p+Vector2(6,4),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,INK)
-			canvas.draw_string(ThemeDB.fallback_font,p+Vector2(6,4),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14)
-	else:
+			world.add_label(st[0],p,0)
+	elif scale_px<140:
 		for city in [["札幌",141.35,43.07],["青森",140.74,40.83],["仙台",140.88,38.26],["新潟",139.06,37.91],["東京",139.77,35.68],["名古屋",136.88,35.17],["大阪",135.5,34.7],["広島",132.48,34.4],["高松",134.05,34.35],["博多",130.42,33.59],["鹿児島",130.56,31.58],["那覇",127.68,26.21]]:
 			var pos := screen(geo(city[1],city[2]))
-			canvas.draw_string_outline(ThemeDB.fallback_font,pos,city[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,INK)
-			canvas.draw_string(ThemeDB.fallback_font,pos,city[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14)
+			world.add_label(city[0],pos,0)
 	pulse.queue_redraw()
 
 func draw_loss():
 	for pts in losses:
 		pulse.draw_polyline(pts,LOSS,clampf(scale_px/90,2.3,4.5),true)
-
-func zoom_at(pos: Vector2,factor: float):
-	var pivot := pos-canvas.size/2
-	var before := scale_px
-	scale_px = clampf(before*factor,12,24000)
-	center += pivot*(1/before-1/scale_px)
-	redraw()
-
-func input_map(event):
-	if event is InputEventMouseButton:
-		if event.button_index==MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				start = event.position
-				dragging = true
-			else:
-				if dragging and start.distance_to(event.position)<5:
-					pick(event.position)
-				dragging = false
-		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			zoom_at(event.position,1.25 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 0.8)
-	elif event is InputEventMouseMotion and dragging:
-		center -= event.relative/scale_px
-		redraw()
-	elif event is InputEventMagnifyGesture:
-		zoom_at(event.position,event.factor)
-	elif event is InputEventPanGesture:
-		center += event.delta*15/scale_px
-		redraw()
 
 func pick(p: Vector2):
 	var hits := {}
@@ -356,11 +312,16 @@ func number(value: float) -> String:
 	return ("−" if value<0 else "")+whole+("" if parts[1]=="000" else "."+parts[1])
 
 func choose(id: int,code: int,fit: bool):
+	drawer.hide()
+	world.focus = ""
+	world.schedule.hide()
+	world.route_id = -1
+	world.highlight = -1
 	selected = id
 	selected_code = code
 	var line = lines[id]
 	if fit:
-		info.position = Vector2(canvas.size.x-448,12)
+		info.position = Vector2(world.size.x-448,12)
 		var area: Rect2 = line.box
 		if code>=0:
 			var first := true
@@ -372,8 +333,9 @@ func choose(id: int,code: int,fit: bool):
 						area = piece.box if first else area.merge(piece.box)
 						first = false
 		var span: Vector2 = area.size.max(Vector2(0.012,0.012))
-		scale_px = clampf(minf((canvas.size.x-470)/span.x,canvas.size.y/span.y)*0.86,12,24000)
-		center = area.get_center()+Vector2(225/scale_px,0)
+		scale_px = clampf(minf((world.size.x-470)/span.x,world.size.y/span.y)*0.86,12,24000)
+		var mid: Vector2 = area.get_center()+Vector2(225/scale_px,0)
+		world.frame_area(mid,world.size/scale_px)
 	for i in list.item_count:
 		if list.get_item_metadata(i)==id:
 			list.select(i)
@@ -394,7 +356,6 @@ func choose(id: int,code: int,fit: bool):
 	heading.tooltip_text = line.title
 	heading.modulate = line.color
 	info.show()
-	banner.text = line.title+"　／　%d 駅・停留場　／　2025年末の線形　／　駅間の境界は概略　／　運休区間を含む" % line.stations.size()
 	var text: String = "[color=#b2cfe2]"+line.op+"　・　%d 駅・停留場[/color]\n" % line.stations.size()
 	if not line.codes:
 		text += "\n路線別収支は未収録です。\n黒字・赤字の判定は行っていません。"

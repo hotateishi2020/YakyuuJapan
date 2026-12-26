@@ -3,18 +3,23 @@ const Data = preload("res://data_manager.gd")
 const World = preload("res://map_controller.gd")
 var clock = preload("res://simulation_clock.gd").new()
 var world := World.new()
-var national
+var national := preload("res://national.gd").new()
+var marine := preload("res://marine.gd").new()
+var mobility := HBoxContainer.new()
+var modes := HBoxContainer.new()
+var route_boxes := {}
+var regional := OptionButton.new()
+var simulated_japan := CheckBox.new()
 var network := preload("res://rail_network.gd").new()
-var simulate_box := CheckBox.new()
 var loss_box := CheckBox.new()
 var dot_box := CheckBox.new()
 var line_list := OptionButton.new()
 var manager
 var journeys := preload("res://journey_manager.gd").new()
 var transport := preload("res://transport.gd").new()
-var rail_map := []
-var coast_map := []
 var corridors := OptionButton.new()
+var corridor_groups := [[]]
+var departure_rows := []
 var departures := OptionButton.new()
 var local_button: Button
 var program := OptionButton.new()
@@ -79,7 +84,12 @@ func _ready():
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	column.add_theme_constant_override("separation",10)
 	var top = bar(column)
-	button(top,"全国鉄道・収支",open_national)
+	button(top,"全国",open_national)
+	button(top,"路線検索",func():
+		marine.hide()
+		national.drawer.visible = not national.drawer.visible
+		if national.drawer.visible:
+			national.search.grab_focus())
 	top.add_child(dial)
 	label_at(top,stamp,"",19)
 	for k in [0,1,2,3,5]:
@@ -89,50 +99,107 @@ func _ready():
 		b.add_theme_color_override("font_color",World.COLORS[k])
 		b.add_theme_color_override("font_pressed_color",World.COLORS[k])
 		b.toggled.connect(func(on):
-			manager.enabled[k] = on
+			base_program.manager.enabled[k] = on
 			update_view())
 		filters.append(b)
 		top.add_child(b)
 	top.add_child(journey_buttons)
-	rail_map = Data.land("res://data/kyushu.json")
-	coast_map = transport.coastal_map(rail_map)
-	world.polygons = rail_map
+	world.national = national
+	world.shared = transport
+	world.visible_modes = transport.plan.manager.enabled
 	for xy in demo.local:
 		world.local_track.append(Vector2(xy[0],xy[1]))
 	world.size_flags_vertical = SIZE_EXPAND_FILL
 	var nav = bar(column)
+	for key in national.REGIONS:
+		regional.add_item(key)
+	regional.custom_minimum_size.x = 96
+	regional.fit_to_longest_item = false
+	regional.text = "地方選択"
+	regional.item_selected.connect(func(i):
+		national.region_view(national.REGIONS.keys()[i])
+		regional.select(-1)
+		regional.text = "地方選択")
+	nav.add_child(regional)
 	button(nav,"九州全線",func():
 		line_list.select(0)
-		world.overview())
+		national.region_view("九州"))
 	for key in World.AREAS:
 		button(nav,key,func():
 			line_list.select(0)
+			national.clear_selection()
 			world.show_prefecture(key))
-	line_list.add_item("路線を選択（%d路線）" % network.lines.size())
+	line_list.add_item("九州の路線（%d）" % network.lines.size())
 	for line in network.lines:
 		line_list.add_item(("時刻あり　" if line.timed else "模擬のみ　")+line.name)
-	line_list.item_selected.connect(func(i): world.show_line(i-1))
+	line_list.item_selected.connect(func(i):
+		national.clear_selection()
+		world.show_line(i-1))
 	line_list.fit_to_longest_item = false
-	line_list.custom_minimum_size.x = 270
+	line_list.custom_minimum_size.x = 204
 	line_list.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nav.add_child(line_list)
 	corridors.add_item("航路・バス路線を選択")
-	for route in transport.routes:
-		corridors.add_item(("運航なし　" if route.trips.is_empty() else "")+route.title)
+	var lookup := {}
+	for i in transport.routes.size():
+		var route = transport.routes[i]
+		var key = route.get("connection",i)
+		if not lookup.has(key):
+			lookup[key] = corridor_groups.size()
+			corridor_groups.append([])
+		route.menu_index = lookup[key]
+		corridor_groups[route.menu_index].append(i)
+	for group in corridor_groups.slice(1):
+		var route = transport.routes[group[0]]
+		var title = route.title if group.size()==1 else route.from+" ⇄ "+route.to
+		if group.all(func(i):return transport.routes[i].trips.is_empty()):
+			title = ("時刻未収録　" if route.get("outline",false) else "運航なし　")+title
+		corridors.add_item(title)
 	for menu in [corridors,departures]:
 		menu.fit_to_longest_item = false
 		menu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		menu.custom_minimum_size.x = 310 if menu==corridors else 260
+		menu.custom_minimum_size.x = 265 if menu==corridors else 220
 	corridors.item_selected.connect(choose_corridor)
-	nav.add_child(corridors)
-	corridors.hide()
+	mobility.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(mobility)
+	mobility.add_child(modes)
+	for k in [7,8,9]:
+		var toggle := CheckButton.new()
+		toggle.text = ["飛行機","船","バス"][k-7]
+		toggle.button_pressed = true
+		toggle.add_theme_color_override("font_color",World.COLORS[k])
+		toggle.add_theme_color_override("font_pressed_color",World.COLORS[k])
+		toggle.toggled.connect(func(on):
+			if not on and world.schedule.kind==k:
+				world.schedule.hide()
+			transport.plan.manager.enabled[k] = on
+			world.refresh_map()
+			update_view())
+		modes.add_child(toggle)
+	for kind in [7,8]:
+		var box := CheckBox.new()
+		box.text = "空路" if kind==7 else "航路"
+		box.tooltip_text = "飛行機の経路線だけを表示・非表示" if kind==7 else "船の経路線だけを表示・非表示"
+		box.button_pressed = world.route_visible[kind]
+		box.add_theme_color_override("font_pressed_color",World.COLORS[kind])
+		box.toggled.connect(func(on):
+			if not on and world.schedule.kind==kind:
+				world.schedule.hide()
+			world.route_visible[kind] = on
+			world.rails.queue_redraw())
+		route_boxes[kind] = box
+		mobility.add_child(box)
+	simulated_japan.text = "九州外の模擬列車"
+	simulated_japan.button_pressed = true
+	simulated_japan.toggled.connect(func(on):
+		national.enabled = on
+		update_view())
+	mobility.add_child(simulated_japan)
+	button(mobility,"御船印・船",marine.toggle)
+	mobility.add_child(corridors)
 	departures.item_selected.connect(jump_trip)
-	nav.add_child(departures)
+	mobility.add_child(departures)
 	departures.hide()
-	simulate_box.text = "模擬運行"
-	simulate_box.tooltip_text = "代表車両を使った架空の往復運行を全線に重ねる"
-	simulate_box.toggled.connect(func(_on): update_view())
-	nav.add_child(simulate_box)
 	dot_box.text = "橙の点"
 	dot_box.tooltip_text = "模擬列車に付くオレンジ色の点だけを表示・非表示"
 	dot_box.button_pressed = world.show_sim_dots
@@ -141,10 +208,17 @@ func _ready():
 		world.queue_redraw())
 	nav.add_child(dot_box)
 	loss_box.text = "赤字区間を点滅"
-	loss_box.tooltip_text = "JR九州 2025年度の営業赤字区間のみ。未収録区間の黒字・赤字は不明です。"
-	loss_box.toggled.connect(func(on):world.loss_layer.visible = on and not world.transport)
+	loss_box.tooltip_text = "全国の収録済み赤字区間。未収録区間の黒字・赤字は不明です。"
+	loss_box.toggled.connect(func(on):
+		world.loss_layer.visible = on
+		national.pulse.visible = on)
 	nav.add_child(loss_box)
 	column.add_child(world)
+	world.add_child(national)
+	world.add_child(marine)
+	marine.setup(self)
+	world.polygons = national.land
+	world.background.queue_redraw()
 	world.overview.call_deferred()
 	world.selected.connect(func(_name): update_view())
 	label_at(bar(column),details,"",16)
@@ -161,14 +235,15 @@ func _ready():
 	column.add_child(slider)
 	local_button = button(top,"長崎本線",func():
 		line_list.select(0)
+		national.clear_selection()
 		world.local_view())
 	base_program = {"manager":manager,"first":clock.earliest,"last":clock.duration,"epoch":clock.epoch,"offset":clock.offset}
 	var controls = bar(column)
-	program.add_item("鉄道・交通モード選択")
+	program.add_item("総合再生")
 	for plan in journeys.catalog:
 		program.add_item(plan.menu)
-	program.add_item("飛行機・船・バス")
-	program.tooltip_text = "鉄道・観光列車・飛行機・船・バスのダイヤを切り替えます"
+	program.add_item("総合再生・深夜便含む")
+	program.tooltip_text = "総合再生の時間範囲と観光・寝台列車の専用ダイヤを選択"
 	program.item_selected.connect(switch_program)
 	controls.add_child(program)
 	button(controls,"先頭",func():
@@ -209,12 +284,17 @@ func switch_program(index: int):
 	var multimodal := index==3
 	var plan: Dictionary = transport.plan if multimodal else (base_program if index==0 else journeys.get_program(index-1))
 	world.transport = transport if multimodal else null
-	world.polygons = coast_map if multimodal else rail_map
+	national.clear_selection()
+	world.shared = transport if index in [0,3] else null
+	marine.hide()
+	marine.pin = ""
+	marine.highlighted = 0
+	mobility.visible = world.shared!=null
 	world.background.queue_redraw()
 	world.panel_rect = Rect2()
-	line_list.visible = not multimodal
-	local_button.visible = not multimodal
-	corridors.visible = multimodal
+	line_list.visible = true
+	local_button.visible = true
+	corridors.visible = true
 	corridors.select(0)
 	departures.hide()
 	manager = plan.manager
@@ -227,34 +307,18 @@ func switch_program(index: int):
 	slider.max_value = plan.last
 	slider.set_block_signals(false)
 	world.focus = ""
-	world.preview = ""
+	world.schedule.hide()
 	line_list.select(0)
 	world.overview()
 	for b in filters:
-		b.visible = index==0
-	simulate_box.visible = index==0
-	dot_box.visible = index==0
-	loss_box.visible = not multimodal
-	world.loss_layer.visible = loss_box.button_pressed and not multimodal
+		b.visible = index in [0,3]
+	dot_box.visible = index in [0,3]
+	loss_box.visible = true
+	world.loss_layer.visible = loss_box.button_pressed
 	for child in journey_buttons.get_children():
 		journey_buttons.remove_child(child)
 		child.queue_free()
-	if multimodal:
-		world.visible_modes = manager.enabled
-		for k in [7,8,9]:
-			var toggle := CheckButton.new()
-			toggle.text = ["飛行機","船","バス"][k-7]
-			toggle.button_pressed = manager.enabled[k]
-			toggle.add_theme_color_override("font_color",World.COLORS[k])
-			toggle.add_theme_color_override("font_pressed_color",World.COLORS[k])
-			toggle.toggled.connect(func(on):
-				manager.enabled[k] = on
-				world.refresh_map()
-				update_view())
-			journey_buttons.add_child(toggle)
-		button(journey_buttons,"壱岐・五島",func():world.frame_area(Vector2(129.65,33.45),Vector2(2,2)))
-		button(journey_buttons,"南西諸島",func():world.frame_area(Vector2(129.8,29.35),Vector2(3.3,5.1)))
-	elif index:
+	if index in [1,2]:
 		label_at(journey_buttons,Label.new(),"参考ダイヤ",15)
 		for train in plan.trains:
 			var jump = button(journey_buttons,train.name.trim_prefix("寝台特急 "),func():
@@ -267,32 +331,56 @@ func switch_program(index: int):
 		world.focus = plan.trains[0].name
 	play(1)
 
-func choose_corridor(index: int):
+func choose_corridor(index: int, operator_route := -1):
+	world.schedule.hide()
+	marine.pin = ""
+	marine.highlighted = 0
+	world.route_id = -1
+	national.clear_selection()
 	departures.visible = index>0
 	if not index:
 		world.overview()
 		return
 	departures.clear()
-	var route = transport.routes[index-1]
-	if route.trips.is_empty():
+	# 御船印から開いた場合は指定事業者の便を優先して表示する。
+	var group = corridor_groups[index] if operator_route<0 else [operator_route]
+	var route = transport.routes[group[0]]
+	departure_rows.clear()
+	for id in group:
+		for trip in transport.routes[id].trips:
+			departure_rows.append([id,trip])
+	if departure_rows.is_empty():
+		marine.highlighted = group[0]+1 if route.kind==8 else 0
 		departures.hide()
 		world.focus = ""
-		world.preview = ""
-		journey_buttons.get_child(1).button_pressed = true
+		modes.get_child(route.kind-7).button_pressed = true
 		frame_route(route,false)
 		update_view()
 		return
-	for trip in route.trips:
-		departures.add_item(trip.get("summary",trip.legs[0].label))
+	if group.size()>1:
+		departure_rows.sort_custom(func(a,b):return a[1].legs[0].start<b[1].legs[0].start)
+	for row in departure_rows:
+		var trip = row[1]
+		var suffix = "　"+trip.info+" "+trip.model if group.size()>1 else ""
+		departures.add_item(trip.get("summary",trip.legs[0].label)+suffix)
 	departures.select(0)
 	jump_trip(0)
 
 func jump_trip(index: int):
-	var route = transport.routes[corridors.selected-1]
-	var trip = route.trips[index]
-	journey_buttons.get_child(route.kind-7).button_pressed = true
+	national.clear_selection()
+	world.route_id = -1
+	var row = departure_rows[index]
+	var route = transport.routes[row[0]]
+	var trip = row[1]
+	marine.highlighted = row[0]+1 if route.kind==8 else 0
+	modes.get_child(route.kind-7).button_pressed = true
+	if trip.legs[0].start<clock.earliest or trip.legs[-1].end>clock.duration:
+		clock.earliest = transport.plan.first
+		clock.duration = transport.plan.last
+		slider.min_value = clock.earliest
+		slider.max_value = clock.duration
 	clock.offset = trip.legs[0].start
-	world.preview = ""
+	world.schedule.hide()
 	world.focus = trip.name
 	frame_route(route,true)
 	play(1)
@@ -337,20 +425,23 @@ func update_view():
 	stamp.text = "%s JST   %s" % [clock.stamp().left(10), "停止" if not clock.rate else "%+d×" % int(clock.rate)]
 	slider.set_value_no_signal(clock.offset)
 	world.portrait.night = not world.transport and manager!=base_program.manager and (int(dial.seconds)+18000)%86400<39600
-	world.states = manager.active(floorf(clock.offset),clock.stamp().left(10))
-	details.text = "%d 本   •   推定位置   •   列車にホバーで詳細・路線をクリックで情報表示    /    スクロールで拡大縮小    /    ドラッグで移動" % world.states.size()
-	if world.transport:
-		details.text = "運行中 %d 便　／　参考ダイヤ・位置は推定　／　灰色破線は運航なし　／　便を選んで出発へ" % world.states.size()
-		if corridors.selected>0 and transport.routes[corridors.selected-1].trips.is_empty():
+	national.seconds = floorf(clock.offset)
+	var date := clock.stamp().left(10)
+	world.states = manager.active(national.seconds,date)
+	world.extra_states = []
+	if world.shared:
+		var other = base_program.manager if world.transport else transport.plan.manager
+		world.extra_states = other.active(national.seconds,date)
+		world.extra_states.append_array(network.simulate(national.seconds))
+		details.text = "鉄道 2022年・航空／船／バス 2026年の参考時刻を同じ時刻帯で再生　／　九州は模擬列車を含む・九州外は模擬　／　位置は推定"
+		if marine.pin and world.visible_modes[8]:
+			details.text = marine.pin+"　／　概略位置"
+		if corridors.selected>0 and departure_rows.is_empty():
 			details.text = corridors.text
-	elif manager!=base_program.manager:
+	else:
 		details.text = "観光・寝台列車  /  参考ダイヤ　上部の列車名で発車時刻から再生"
-	elif simulate_box.button_pressed:
-		var simulated := network.simulate(clock.offset)
-		details.text = "公表時刻 %d本　＋　模擬 %d本（代表車両で往復）" % [world.states.size(),simulated.size()]
-		world.states.append_array(simulated)
-	if world.focus:
-		for state in world.states:
+	if world.focus and not world.focus.begins_with("模擬・"):
+		for state in world.states+world.extra_states:
 			var e = state.entity
 			if e.name == world.focus:
 				details.text = "   |   ".join([e.name,e.info,state.status,e.certainty,e.source])
@@ -360,25 +451,17 @@ func update_view():
 	world.queue_redraw()
 
 func open_national():
-	if national:
-		return
-	var old_rate = clock.rate
-	clock.rate = 0
-	national = preload("res://national.gd").new()
-	add_child(national)
-	national.blink.button_pressed = loss_box.button_pressed
-	national.closed.connect(func():
-		loss_box.button_pressed = national.blink.button_pressed
-		national.queue_free()
-		national = null
-		clock.rate = old_rate
-		update_view())
+	national.region_view("全国")
 
 func _input(event):
-	if national:
+	if marine.visible and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+		marine.hide()
+		return
+	if marine.search.has_focus():
+		return
+	if national.search.has_focus():
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
-			national.closed.emit()
-			get_viewport().set_input_as_handled()
+			national.drawer.hide()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_SPACE:

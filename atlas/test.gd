@@ -128,7 +128,7 @@ func run():
 		assert(filtered == before.filter(func(row): return row.entity.kind != k))
 		m.enabled[k] = true
 	var click := InputEventMouseButton.new()
-	click.position = map.project(before[0].point)
+	click.position = map.hits.filter(func(h):return h.name==before[0].entity.name)[0].cars[0]
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	map._gui_input(click)
@@ -152,23 +152,35 @@ func run():
 	map.overview()
 	await process_frame
 	await process_frame
-	assert(map.hits.size() == before.size())
+	assert(map.hits.filter(func(h):return h.state.entity.kind<4 or h.state.entity.kind==5).size() == before.size())
 	assert(Rect2(Vector2.ZERO,map.size).has_point(map.project(map.track[-1])))
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("/tmp/kyushu-all.png")
 	for hit in map.hits:
-		assert(hit.cars.size() == hit.state.entity.vehicle.cars)
+		if hit.state.entity.kind>=7:
+			continue
+		assert(hit.cars.size() == (1 if map.zoom<map.TRAIN_DETAIL_ZOOM else hit.state.entity.vehicle.cars))
 		if hit.name == "つばめ300号":
-			assert(hit.cars.size()==6)
+			assert(hit.cars.size()==(1 if map.zoom<map.TRAIN_DETAIL_ZOOM else 6))
 			map.focus = ""
 			app.update_view()
 			var motion := InputEventMouseMotion.new()
 			motion.position = hit.cars[0]
 			map._gui_input(motion)
-			assert(map.pick(map.cursor_at).name == hit.name)
+			assert(map.pick(motion.position).name == hit.name)
+			await process_frame
+			await process_frame
+			assert(not map.panel_rect.has_area())
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.position = motion.position
+			click.pressed = true
+			map._gui_input(click)
+			click.pressed = false
+			map._gui_input(click)
+			click.pressed = true
 			break
-	assert(map.focus == "")
+	assert(map.focus == "つばめ300号")
 	await process_frame
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -206,8 +218,6 @@ func run():
 	assert(app.clock.stamp() == "2022-09-24 00:00:00")
 	app.clock.offset = 4200
 	map.focus = ""
-	map.cursor_at = Vector2(-100,-100)
-	map.preview = ""
 	app.play(0)
 	map.local_view()
 	app.update_view()
@@ -239,14 +249,17 @@ func run():
 	app.clock.rate = 60
 	app.clock.advance(0.1)
 	assert(app.clock.offset == 66900 and app.clock.rate == 0)
-	app.simulate_box.button_pressed = true
+	app.update_view()
+	assert(map.extra_states.any(func(state):return state.entity.kind==4))
 	map.overview()
 	await process_frame
 	await process_frame
 	assert(app.network.lines.size()==62)
 	assert(app.network.station_count==1099)
 	var models := {}
-	assert(app.dot_box.button_pressed and map.show_sim_dots)
+	assert(not app.dot_box.button_pressed and not map.show_sim_dots)
+	app.dot_box.button_pressed = true
+	assert(map.show_sim_dots)
 	var visible_count: int = map.hits.size()
 	app.dot_box.button_pressed = false
 	await process_frame
@@ -294,7 +307,6 @@ func run():
 			assert(Rect2(Vector2.ZERO,map.size).has_point(map.project(Vector2(st[1],st[2]))),line.name)
 		if i%6==0:
 			await process_frame
-	app.simulate_box.button_pressed = false
 	map.focus = ""
 	map.panel_pos = Vector2(-1,-1)
 	for i in app.network.lines.size():

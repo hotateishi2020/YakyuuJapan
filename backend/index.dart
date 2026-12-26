@@ -2440,9 +2440,9 @@ void main() async {
 
     if (!backgroundWorkersEnabled(localSshDatabase: Postgres.usesLocalSshDatabase,
         override: Platform.environment['KOKO_BACKGROUND_WORKERS'])) {
-      // Local mirrors would remain stale without workers; read Ubuntu's DB views.
-      PageSnapshot.localStore = null;
-      print('ローカル開発: 定期集計を停止し、Ubuntuの保存済み表示データを読み込みます。');
+      // Cache shared views locally and rebuild missing views without scraping.
+      PageSnapshot.localReadThrough = true;
+      print('ローカル開発: 定期取得は停止し、必要な表示データだけをDBからローカルに準備します。');
       return;
     }
 

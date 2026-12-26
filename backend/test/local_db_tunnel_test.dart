@@ -19,7 +19,7 @@ void main() {
   test('missing port starts detached SSH and verifies readiness', () async {
     var listening=false;
     await LocalDbTunnel.ensure(config(),probe:()async=>listening,start:(args)async {
-      expect(args,contains('-f'));expect(args,contains('BatchMode=yes'));
+      expect(args,contains('-f'));expect(args,contains('-C'));expect(args,contains('BatchMode=yes'));
       expect(args,contains('ExitOnForwardFailure=yes'));
       expect(args,contains('127.0.0.1:15432:172.18.0.2:5432'));
       listening=true;return 0;

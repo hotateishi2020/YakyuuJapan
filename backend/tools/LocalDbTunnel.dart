@@ -110,7 +110,7 @@ class LocalDbTunnel {
       await _repairMatchingTunnel(config);
     }
     final tunnel = config.tunnel!;
-    final arguments = ['-f', '-N', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15',
+    final arguments = ['-f', '-N', '-C', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15',
       '-o', 'ConnectionAttempts=1', '-o', 'ExitOnForwardFailure=yes',
       '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3',
       '-L', '127.0.0.1:${config.endpoint.port}:${tunnel.remoteHost}:${tunnel.remotePort}',

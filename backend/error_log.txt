@@ -15889,3 +15889,102 @@ SocketException: Connection refused (OS Error: Connection refused, errno = 61), 
 <asynchronous suspension>
 
 
+2026-12-26
+Severity.error The underlying socket to Postgres has been closed unexpectedly.
+package:postgres/src/v3/connection.dart 855:44                     _PgResultStreamSubscription.handleConnectionClosed
+package:postgres/src/v3/connection.dart 601:21                     PgConnectionImplementation._close
+package:postgres/src/v3/connection.dart 455:11                     PgConnectionImplementation._socketClosed
+dart:async/zone_root.dart 27:47                                    _rootRun
+dart:async/zone.dart 810:35                                        _CustomZone.run
+dart:async/zone.dart 702:7                                         _CustomZone.runGuarded
+dart:async/stream_impl.dart 434:13                                 _BufferingStreamSubscription._sendDone.sendDone
+dart:async/zone_root.dart 27:47                                    _rootRun
+dart:async/zone.dart 810:35                                        _CustomZone.run
+dart:async/future_impl.dart 272:18                                 _FutureListener.handleWhenComplete
+dart:async/future_impl.dart 909:39                                 Future._propagateToListeners.handleWhenCompleteCallback
+dart:async/future_impl.dart 974:11                                 Future._propagateToListeners
+dart:async/future_impl.dart 543:9                                  Future._addListener.<fn>
+dart:async/schedule_microtask.dart 40:35                           _microtaskLoop
+dart:async/schedule_microtask.dart 49:5                            _startMicrotaskLoop
+dart:isolate-patch/isolate_patch.dart 127:13                       _runPendingImmediateCallback
+dart:isolate-patch/isolate_patch.dart 193:5                        _RawReceivePort._handleMessage
+===== asynchronous gap ===========================
+package:postgres/src/v3/connection.dart 764:30                     new _PgResultStreamSubscription
+package:postgres/src/v3/connection.dart 732:12                     _BoundStatement.listen
+package:postgres/src/v3/connection.dart 681:43                     _PreparedStatement.run
+package:postgres/src/v3/connection.dart 173:31                     _PgSessionBase.execute
+app/Auth.dart 264:18                                               Auth._requireUserId
+index.dart 2554:14                                                 _attachRequestUser
+tools/Postgres.dart 218:16                                         Postgres.withConnection
+index.dart 2646:7                                                  tryCatchAPIReadonly
+index.dart 2244:14                                                 main.<fn>
+package:shelf_router/src/router_entry.dart 107:16                  RouterEntry.invoke.<fn>
+package:shelf_router/src/router_entry.dart 104:12                  RouterEntry.invoke
+package:shelf_router/src/router.dart 184:26                        Router.call
+package:shelf/src/cascade.dart 76:63                               Cascade.handler.<fn>.<fn>
+package:shelf_cors_headers/src/shelf_cors_headers_base.dart 84:24  corsHeaders.<fn>.<fn>
+package:shelf/src/middleware/logger.dart 30:62                     logRequests.<fn>.<fn>.<fn>
+app/GameVisibility.dart 9:24                                       gameVisibility.<fn>.<fn>
+app/PreparedPageCompression.dart 7:20                              preparedPageCompression.<fn>.<fn>
+app/RequestMetrics.dart 64:24                                      RequestMetrics.middleware.<fn>.<fn>
+package:shelf/shelf_io.dart 140:16                                 handleRequest
+===== asynchronous gap ===========================
+package:postgres/src/v3/connection.dart 187:25                     _PgSessionBase._prepare
+package:postgres/src/v3/connection.dart 171:30                     _PgSessionBase.execute
+app/Auth.dart 264:29                                               Auth._requireUserId
+index.dart 2554:14                                                 _attachRequestUser
+tools/Postgres.dart 218:16                                         Postgres.withConnection
+index.dart 2646:7                                                  tryCatchAPIReadonly
+index.dart 2244:14                                                 main.<fn>
+package:shelf_router/src/router_entry.dart 107:16                  RouterEntry.invoke.<fn>
+package:shelf_router/src/router_entry.dart 104:12                  RouterEntry.invoke
+package:shelf_router/src/router.dart 184:26                        Router.call
+package:shelf/src/cascade.dart 76:63                               Cascade.handler.<fn>.<fn>
+package:shelf_cors_headers/src/shelf_cors_headers_base.dart 84:24  corsHeaders.<fn>.<fn>
+package:shelf/src/middleware/logger.dart 30:62                     logRequests.<fn>.<fn>.<fn>
+app/GameVisibility.dart 9:24                                       gameVisibility.<fn>.<fn>
+app/PreparedPageCompression.dart 7:20                              preparedPageCompression.<fn>.<fn>
+app/RequestMetrics.dart 64:24                                      RequestMetrics.middleware.<fn>.<fn>
+package:shelf/shelf_io.dart 140:16                                 handleRequest
+
+---
+Severity.error The underlying socket to Postgres has been closed unexpectedly.
+#0      _PgSessionBase._sendAndWaitForQuery (package:postgres/src/v3/connection.dart:87:30)
+#1      _PreparedStatement.dispose (package:postgres/src/v3/connection.dart:698:22)
+<asynchronous suspension>
+#2      _PgSessionBase.execute (package:postgres/src/v3/connection.dart:175:9)
+<asynchronous suspension>
+#3      Postgres._openFresh (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:48:5)
+<asynchronous suspension>
+#4      Postgres._openCounted (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:55:14)
+<asynchronous suspension>
+#5      Postgres.withConnection (file:///Users/standapp/StudioProjects/Koko/backend/tools/Postgres.dart:215:20)
+<asynchronous suspension>
+#6      _saveErrorLog (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2516:16)
+<asynchronous suspension>
+#7      tryCatchAPIReadonly (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2654:15)
+<asynchronous suspension>
+#8      main.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/index.dart:2244:14)
+<asynchronous suspension>
+#9      RouterEntry.invoke.<anonymous closure> (package:shelf_router/src/router_entry.dart:107:16)
+<asynchronous suspension>
+#10     RouterEntry.invoke (package:shelf_router/src/router_entry.dart:104:12)
+<asynchronous suspension>
+#11     Router.call (package:shelf_router/src/router.dart:184:26)
+<asynchronous suspension>
+#12     Cascade.handler.<anonymous closure>.<anonymous closure> (package:shelf/src/cascade.dart:76:63)
+<asynchronous suspension>
+#13     corsHeaders.<anonymous closure>.<anonymous closure> (package:shelf_cors_headers/src/shelf_cors_headers_base.dart:84:24)
+<asynchronous suspension>
+#14     logRequests.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:shelf/src/middleware/logger.dart:30:62)
+<asynchronous suspension>
+#15     gameVisibility.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/GameVisibility.dart:9:24)
+<asynchronous suspension>
+#16     preparedPageCompression.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/PreparedPageCompression.dart:7:20)
+<asynchronous suspension>
+#17     RequestMetrics.middleware.<anonymous closure>.<anonymous closure> (file:///Users/standapp/StudioProjects/Koko/backend/app/RequestMetrics.dart:64:24)
+<asynchronous suspension>
+#18     handleRequest (package:shelf/shelf_io.dart:140:16)
+<asynchronous suspension>
+
+

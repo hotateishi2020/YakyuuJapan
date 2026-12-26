@@ -11,15 +11,56 @@ class MailConfigurationException implements Exception {
 }
 
 SmtpServer outboundSmtpServer({Map<String, String>? environment,
-    String Function(String path)? readSecret}) {
-  final env = environment ?? Platform.environment;
+    String Function(String path)? readSecret, String? directory}) {
+  final process = environment ?? Platform.environment;
+  final env = <String, String>{};
+  String? configDirectory;
+  // Explicit maps are complete configurations (also useful for isolated tests).
+  if (environment == null || directory != null) {
+    final root = directory ?? Directory.current.path;
+    final explicit = process['SMTP_CONFIG_FILE'];
+    final candidates = explicit == null
+        ? [File('$root/.env.local'), File('$root/backend/.env.local')]
+        : [File(explicit.startsWith('/') ? explicit : '$root/$explicit')];
+    for (final file in candidates) {
+      if (!file.existsSync()) {
+        if (explicit != null) throw const MailConfigurationException();
+        continue;
+      }
+      configDirectory = file.absolute.parent.path;
+      try {
+        for (var line in file.readAsLinesSync()) {
+          line = line.trim();
+          if (line.startsWith('export ')) line = line.substring(7).trimLeft();
+          final separator = line.indexOf('=');
+          if (separator < 0 || line.startsWith('#')) continue;
+          final key = line.substring(0, separator).trim();
+          if (!const ['SMTP_USER', 'SMTP_PASSWORD', 'SMTP_USER_FILE',
+              'SMTP_PASSWORD_FILE'].contains(key)) continue;
+          var value = line.substring(separator + 1).trim();
+          if (value.length >= 2 && ((value.startsWith('"') && value.endsWith('"')) ||
+              (value.startsWith("'") && value.endsWith("'")))) {
+            value = value.substring(1, value.length - 1);
+          }
+          env[key] = value;
+        }
+      } on FileSystemException {
+        throw const MailConfigurationException();
+      }
+      break;
+    }
+  }
+  env.addAll(process);
   String credential(String name, String fileName) {
-    final value = env[name];
+    final value = process.containsKey(fileName) && !process.containsKey(name)
+        ? null : env[name];
     if (value != null && value.isNotEmpty) return value;
     final path = env[fileName];
     if (path == null || path.isEmpty) throw const MailConfigurationException();
     try {
-      final secret = (readSecret ?? (p) => File(p).readAsStringSync())(path)
+      final resolved = !process.containsKey(fileName) && configDirectory != null &&
+          !path.startsWith('/') ? '$configDirectory/$path' : path;
+      final secret = (readSecret ?? (p) => File(p).readAsStringSync())(resolved)
           .replaceFirst(RegExp(r'[\r\n]+$'), '');
       if (secret.isEmpty) throw const MailConfigurationException();
       return secret;

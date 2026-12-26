@@ -5,6 +5,7 @@ extends RefCounted
 var cars: int
 var nose: float
 var needle: bool
+var pattern: String
 var paint: Color
 var stripe: Color
 var scale: float
@@ -38,8 +39,13 @@ func shade(x: float, angle: float) -> Color:
 	var sun := maxf(0,normal.dot(Vector3(-0.48,0.86,0.13)))
 	var gloss := pow(maxf(0,normal.dot(Vector3(-0.4,0.74,0.54).normalized())),26)
 	var side := smoothstep(-0.2,0.88,normal.y)
-	var base := paint*Color("839ab4").lerp(Color("f5faff"),side)
-	base = base.lerp(paint,0.38*sun)
+	var enamel := paint
+	if needle and normal.y>0.62:
+		enamel = Color("7fa2c6")
+	if pattern=="kamome" and surface(x,angle).y<0.35:
+		enamel = stripe
+	var base := enamel*Color("839ab4").lerp(Color("f5faff"),side)
+	base = base.lerp(enamel,0.38*sun)
 	var highlight := exp(-pow((normal.y-0.66)*8,2))
 	base = base.lerp(Color.WHITE,0.45*highlight+0.48*gloss)
 	if normal.y<0:
@@ -76,6 +82,7 @@ func shell(a: float,b: float) -> ArrayMesh:
 
 func _init(v: Dictionary):
 	cars = int(v.cars)
+	pattern = v.get("pattern","")
 	needle = v.nose>0.6
 	nose = LENGTH*(0.55 if needle else (0.45 if v.nose>0.46 else 0.36))
 	paint = Color(v.body)
@@ -146,6 +153,18 @@ func draw(c: CanvasItem):
 			c.draw_line(panel[2],panel[3],Color("51697b"),0.85,true)
 		var trim := 0.56 if needle else 0.37
 		var width := 0.21 if needle else 0.074
+		if pattern=="railstar":
+			strip(c,a,b,0.44,0.81,Color("292d35"),Color("454956"))
+			trim = 0.43
+		elif pattern=="sanyo":
+			strip(c,a,b,0.29,0.32,stripe,stripe)
+		elif pattern=="kamome":
+			trim = 0.22
+			width = 0.16
+		elif pattern=="porcelain":
+			strip(c,a,b,0.46,0.49,Color("aa8643"),Color("dcbb78"))
+		elif pattern=="swallow":
+			width = 0.048
 		strip(c,a,b,trim,trim+width,stripe.darkened(0.24),stripe)
 		strip(c,a,b,0.15,0.23,Color("293644"),Color("657786"))
 		var door := b-0.52

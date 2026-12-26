@@ -10,7 +10,7 @@ var runs := []
 var station_count := 0
 
 func _init():
-	var liveries := Data.read("res://data/mock_fleet.json")
+	var liveries := Data.examples
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/network.json"))
 	for item in raw:
 		var bounds := Rect2()
@@ -43,6 +43,10 @@ func _init():
 		var model_id: String = liveries.routes.get(name,liveries.routes.get(item.operator,""))
 		var spec: Dictionary = liveries.models[model_id].duplicate()
 		spec.nose = {"needle":0.69,"bullet":0.54,"express":0.32,"metro":0.16,"mono":0.21}.get(spec.style,0.09)
+		if spec.pattern=="swallow":
+			spec.nose = 0.39
+		elif spec.pattern=="kamome":
+			spec.nose = 0.49
 		spec.spec = "参考車両  "+spec.name+"　／　"+str(int(spec.cars))+"両の例"
 		spec.extra = "写真を参考にした模式図・当日の編成は未確認"
 		line.example = spec.name
@@ -57,7 +61,7 @@ func _init():
 			var km: float = leg.lengths.back()*6371
 			if km<=0:
 				continue
-			var entity := {"kind":4,"vehicle":spec,"model":spec.name,"name":"模擬 %03d" % (runs.size()+1),
+			var entity := {"kind":4,"line_id":lines.size()-1,"vehicle":spec,"model":spec.name,"name":"模擬 %03d" % (runs.size()+1),
 				"shape":leg.points,"info":name,"source":"国土数値情報（加工）","certainty":"模擬運行"}
 			runs.append({"entity":entity,"line":lines.size()-1,"leg":leg,"period":maxf(100,km*72.0)})
 

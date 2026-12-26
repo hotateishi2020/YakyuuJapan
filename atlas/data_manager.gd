@@ -77,7 +77,7 @@ static func saga() -> Dictionary:
 			if stop.arrival and stop.departure and stop.arrival < stop.departure:
 				legs.append(leg(stop.arrival,stop.departure,[[stop.lon,stop.lat]],stop.station_name+" 停車中 • "+stop.departure+"発"))
 			prev = stop
-		var model := formation(first.name)
+		var model := formation(first.name,"長崎本線" if first.category==3 else "")
 		duration = maxi(duration,legs.back().end)
 		earliest = mini(earliest,legs.front().start)
 		var info: String = line+" • "+first.destination+"行"
@@ -96,6 +96,7 @@ static func leg(a,b,points,label) -> Dictionary:
 
 static var fleet := read("res://data/fleet.json")
 static var assignments := read("res://data/assignments.json")
+static var examples := read("res://data/mock_fleet.json")
 static var rules := read("res://data/formation.json")
 
 # 計画編成・候補・不明を区別し、列車番号から車種を推測しない。
@@ -105,9 +106,19 @@ static func formation(train: String, operator := "") -> Dictionary:
 		if train.begins_with(key) or operator == key:
 			rule = rules[key]
 			break
+	if operator=="長崎本線" and train.begins_with("普通"):
+		rule = ["817系","参考例・当日編成未確認",true]
 	if assignments.has(train):
 		rule = assignments[train]
 	var vehicle: Dictionary = fleet[rule[0]].duplicate()
+	if rule[0]=="783系" and "分割" in rule[1]:
+		vehicle.orange_first = int(train.trim_prefix("みどり").trim_suffix("号"))%2==1
+	if rule[0]=="不明" and operator in ["甘木鉄道","平成筑豊鉄道","くま川鉄道"]:
+		vehicle = examples.models[examples.routes[operator]].duplicate()
+		vehicle.nose = 0.09
+		vehicle.spec = "外観の参考例・当日の形式と両数は未確認"
+		vehicle.extra = rule[1]
+		return {"title":"例 "+vehicle.name+" 1両","vehicle":vehicle}
 	var title := "編成不明"
 	if rule[0] != "不明":
 		var series: String = rule[0] if rule[0].ends_with("系") or rule[0]=="N700S" else ""

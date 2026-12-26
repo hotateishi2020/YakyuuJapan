@@ -1,4 +1,5 @@
 extends Control
+const Livery = preload("res://livery.gd")
 signal selected(name: String)
 const COLORS = [Color("50e5c1"),Color("ffc56c"),Color("ee9fcf"),Color("65caff"),Color("ffbc53"),Color("ffd5ad"),Color("f6cf7d")]
 var portrait := preload("res://train_portrait.gd").new()
@@ -14,7 +15,7 @@ var network
 var connections := {}
 var highlight := -1
 var route_id := -1
-var track_hits := []
+var layout_tracks := preload("res://track_layout.gd").new()
 var nearby := ""
 var route_click := Vector2.INF
 var candidates := []
@@ -196,25 +197,16 @@ func draw_tracks():
 	var tr := Transform2D(Vector2(unit(),0),Vector2(0,-unit()),project(Vector2.ZERO))
 	var area := Rect2(center*Vector2(1,-1)-size/2/unit(),size/unit())
 	# 描画とクリック判定に同じ折れ線を使う。駅間補間用の別データは重ねない。
-	track_hits.clear()
 	var active := route_id if route_id>=0 else highlight
 	if network:
-		for i in network.lines.size():
-			var route = network.lines[i]
-			if not area.intersects(route.bounds):
-				continue
-			for part in route.pieces:
-				if not area.intersects(part.bounds):
-					continue
-				var points: PackedVector2Array = tr*part.poly
-				var bounds: Rect2 = tr*part.bounds
-				track_hits.append({"id":i,"points":points,"bounds":bounds.grow(7)})
-				rails.draw_polyline(points,route.color,1.65 if zoom<1 else 2.6,true)
-		if active>=0:
-			for piece in track_hits:
-				if piece.id==active:
-					rails.draw_polyline(piece.points,Color("091825"),6,true)
-					rails.draw_polyline(piece.points,network.lines[active].color,4,true)
+		layout_tracks.build(network.lines,tr,size,4.0 if zoom<1 else 5.6)
+		rails.draw_set_transform(layout_tracks.offset)
+		for bullet in [false,true]:
+			for selected in [false,true]:
+				for piece in layout_tracks.pieces:
+					if layout_tracks.bullets.has(piece.id)==bullet and (piece.id==active)==selected:
+						draw_rail(piece,3.6 if selected else (1.7 if zoom<1 else 2.6))
+		rails.draw_set_transform(Vector2.ZERO)
 	var occupied := []
 	var named := {}
 	for i in stations:
@@ -261,7 +253,10 @@ func draw_tracks():
 				if priority != (pass_id==0) or (not priority and zoom<1.35):
 					continue
 				var p := tr*Vector2(st[1],st[2])
-				if not Rect2(Vector2.ZERO,size).has_point(p) or named.has(st[0]):
+				if named.has(st[0]) or not Rect2(Vector2.ZERO,size).grow(20).has_point(p):
+					continue
+				p += layout_tracks.displacement(p,j)
+				if not Rect2(Vector2.ZERO,size).has_point(p):
 					continue
 				rails.draw_circle(p,3 if priority else 2,Color("f8fcff"))
 				var box := Rect2(p+Vector2(5,-11),Vector2(14*st[0].length()+7,21))
@@ -272,22 +267,28 @@ func draw_tracks():
 				rails.draw_string_outline(ThemeDB.fallback_font,p+Vector2(7,5),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,4,Color("061426"))
 				rails.draw_string(ThemeDB.fallback_font,p+Vector2(7,5),st[0],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 
+# 交差部では細い縁を付けて、同色でも手前の線をたどれるようにする。
+func draw_rail(piece: Dictionary,width: float):
+	rails.draw_polyline(piece.points,Color("0a2032"),width+1.65,true)
+	rails.draw_polyline(piece.points,network.lines[piece.id].color,width,true)
+
 # 重なる線は最短距離を優先し、同じ場所の再クリックで切り替える。
 func select_route(at: Vector2):
 	var distances := {}
-	for piece in track_hits:
-		if not piece.bounds.has_point(at):
+	var local := at-layout_tracks.offset
+	for piece in layout_tracks.pieces:
+		if not piece.bounds.has_point(local):
 			continue
 		var points: PackedVector2Array = piece.points
 		for i in range(1,points.size()):
-			var d := at.distance_squared_to(Geometry2D.get_closest_point_to_segment(at,points[i-1],points[i]))
+			var d := local.distance_squared_to(Geometry2D.get_closest_point_to_segment(local,points[i-1],points[i]))
 			if d<=49 and d<distances.get(piece.id,INF):
 				distances[piece.id] = d
 	if distances.is_empty():
 		route_id = -1
 		candidates.clear()
 		return
-	if route_id>=0 and at.distance_to(route_click)<4 and candidates.size()==distances.size() and candidates.all(func(id): return distances.has(id)):
+	if route_id>=0 and at.distance_to(route_click)<2 and candidates.size()==distances.size() and candidates.all(func(id): return distances.has(id)):
 		route_id = candidates[(candidates.find(route_id)+1)%candidates.size()]
 	else:
 		candidates = distances.keys()
@@ -379,6 +380,16 @@ func paint_reference(spec: Dictionary, cab: bool, active: bool):
 		var y: float = side*(w-1.05)
 		draw_line(Vector2(-8,y),Vector2(8.5-taper,y),stripe,1.95,true)
 		draw_line(Vector2(-8,y-side*1.2),Vector2(8-taper,y-side*1.2),accent,0.65,true)
+	var pattern: String = spec.get("pattern","")
+	for side in [-1,1]:
+		if pattern=="doors":
+			for x in [-6,0,6]:
+				draw_rect(Rect2(x-1,side*3.6-1.1,2,2.2),stripe)
+		if pattern in ["flowers","sunset","river","chevron","citrus"]:
+			draw_line(Vector2(-8,side*4.6),Vector2(8,side*4.6),accent,1.1,true)
+		if pattern=="wood":
+			for x in range(-7,8,2):
+				draw_line(Vector2(x,side*2),Vector2(x,side*4),Color("91562e"),0.8)
 	if style=="cable" or (style=="trolley" and not cab):
 		for x in [-5,-2,1,4]:
 			draw_rect(Rect2(x,-3,2,6),glass)
@@ -393,7 +404,7 @@ func paint_reference(spec: Dictionary, cab: bool, active: bool):
 			draw_polyline(PackedVector2Array([Vector2(x-1.6,0),Vector2(x,-2.3),Vector2(x+1.6,0),Vector2(x,2.3),Vector2(x-1.6,0)]),glass,0.75,true)
 			draw_line(Vector2(x,-3.3),Vector2(x,3.3),glass,0.7,true)
 	if cab:
-		if style in ["needle","bullet","express"]:
+		if not dual and style in ["needle","bullet","express"]:
 			var x := 8.0-taper
 			draw_colored_polygon(PackedVector2Array([Vector2(x-1,-2.6),Vector2(x+2,-1.6),Vector2(x+2,1.6),Vector2(x-1,2.6)]),glass)
 			draw_line(Vector2(x-1,0),Vector2(x+2,0),body,0.45,true)
@@ -404,7 +415,47 @@ func paint_reference(spec: Dictionary, cab: bool, active: bool):
 				draw_line(Vector2(end*5.8,0),Vector2(end*7.8,0),body,0.5,true)
 
 func paint_car(pos: Vector2, angle: float, pitch: float, spec: Dictionary, cab: bool, active: bool):
-	draw_set_transform(pos,angle,Vector2(pitch/20,pitch/16))
+	draw_set_transform(pos,angle,Vector2(pitch/20,pitch/20 if spec.cars==1 else pitch/16))
+	var pattern: String = spec.get("pattern","")
+	if spec.get("style","")=="yusuge" or pattern=="harbour":
+		var wine := Color("19426b" if pattern=="harbour" else "842735")
+		var trim := Color(spec.stripe)
+		draw_rect(Rect2(-9,-5,18,10),Color("ffcf67") if active else Color("071722"))
+		if cab:
+			draw_rect(Rect2(-8,-4,9,8),wine)
+			draw_rect(Rect2(-2,-3,10,6),wine.lightened(0.16))
+			draw_rect(Rect2(-3,-3.5,1.6,7),Color("172633"))
+			for x in [5,7]:
+				draw_rect(Rect2(x,-2.8,0.8,5.6),trim)
+			draw_circle(Vector2(-1,0),1,Color.WHITE)
+		else:
+			draw_rect(Rect2(-8.6,-4.3,17.2,8.6),Color(spec.body))
+			draw_rect(Rect2(-8,-2.6,16,5.2),Color("8fa7bc"))
+			for side in [-1,1]:
+				draw_line(Vector2(-8,side*3.5),Vector2(8,side*3.5),trim,1)
+		draw_set_transform(Vector2.ZERO)
+		return
+	if pattern=="split":
+		draw_rect(Rect2(-10,-6,20,12),Color("ffd164") if active else Color("647480"))
+		draw_rect(Rect2(-9,-5,18,5),Color(spec.body))
+		draw_rect(Rect2(-9,0,18,5),Color(spec.stripe))
+		if cab:
+			draw_rect(Rect2(5,-4,2,8),Color("46637b"))
+		draw_set_transform(Vector2.ZERO)
+		return
+	if spec.cars==1:
+		var single := spec.duplicate()
+		single.style = spec.get("style","local")
+		single.accent = spec.get("accent",spec.stripe)
+		single.nose = 0.08
+		paint_reference(single,true,active)
+		draw_set_transform(Vector2.ZERO)
+		return
+	if not spec.has("style") and pattern in ["gold","stars","wood","birds","dome","sleeper","lacquer"]:
+		var coach := spec.merged({"style":"coach","accent":spec.stripe})
+		paint_reference(coach,cab,active)
+		draw_set_transform(Vector2.ZERO)
+		return
 	if spec.has("style"):
 		paint_reference(spec,cab,active)
 		draw_set_transform(Vector2.ZERO)
@@ -446,6 +497,10 @@ func popup(hit: Dictionary):
 
 func _draw():
 	hits.clear()
+	if network and unit()>0:
+		# 停止中のズームでも線路と列車に同じ座標変換を使う。
+		var tr := Transform2D(Vector2(unit(),0),Vector2(0,-unit()),project(Vector2.ZERO))
+		layout_tracks.build(network.lines,tr,size,4.0 if zoom<1 else 5.6)
 	var pitch := clampf(11+log(zoom)*5,8,30)*0.6
 	var pinned := {}
 	for state in states:
@@ -455,14 +510,17 @@ func _draw():
 		var e = state.entity
 		var count := int(e.vehicle.cars)
 		var cars := PackedVector2Array()
-		var lane := along(state,-3).direction_to(along(state,3)).orthogonal() * pitch*0.42
+		var allowed := layout_tracks.train_group(e)
+		p = layout_tracks.on_track(p,allowed)
+		var b := layout_tracks.on_track(along(state,count*pitch/2),allowed)
 		for i in count:
 			var d := (float(count)/2-i-0.5)*pitch
-			var a := along(state,d-pitch/2)
-			var b := along(state,d+pitch/2)
-			var pos := (a+b)/2+lane
-			var angle := a.angle_to_point(b) + (PI if i==count-1 else 0.0)
-			var spec = e.vehicle.get("engine",e.vehicle) if i==0 else e.vehicle
+			var a := layout_tracks.on_track(along(state,d-pitch/2),allowed)
+			# カーブの弦の中点ではなく、各車の中心そのものを線路上から取る。
+			var pos := p if d==0 else layout_tracks.on_track(along(state,d),allowed)
+			var angle := a.angle_to_point(b) + (PI if count>1 and i==count-1 else 0.0)
+			b = a
+			var spec = Livery.car(e.vehicle,i)
 			paint_car(pos,angle,pitch,spec,i==0 or (i==count-1 and not e.vehicle.has("engine")),focus==e.name)
 			cars.append(pos)
 		if e.kind==4 and show_sim_dots:

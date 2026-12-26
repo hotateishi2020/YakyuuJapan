@@ -39,3 +39,51 @@
 | JR九州 指宿枕崎線 | [キハ200形](https://www.uraken.net/rail/alltrain/kiha200.html) | 2 |
 | JR九州 長崎線 | [885系](https://train-directory.net/photos/file/30685/) | 6 |
 | 福岡市 3号線(七隈線) | [3000系](https://ameblo.jp/penguin-suica/entry-12410425887.html) | 4 |
+
+## 通常ダイヤ・観光・模擬運行の外観再調査
+
+外観資料と実際の運用記録を区別する。資料の発行年には基準日以外も含む。色は近似値。模型資料は塗り分けの補助に限り、運行実績の根拠にしない。下表以外の参考画像は上表参照。写真・図版・ロゴは使用せず、車体をGDScriptで作図。窓数、灯具、先頭曲面、帯の細部、連結順は模式化している。
+
+| 参考資料 | 表示への反映 |
+|---|---|
+| [ふたつ星4047](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2021/11/26/211126_4047_design.pdf#page=1) | 白地に金の細線、前面貫通扉 |
+| [かわせみ やませみ](https://www.jrkyushu.co.jp/trains/kawasemiyamasemi/) | 青と緑の2両。表示は1号車側を先頭とした例 |
+| [指宿のたまて箱](https://allabout.co.jp/gm/gc/378401/) | 海側を白、山側を黒。挿絵は白側からの固定視点、地図は左右の配色を模式化 |
+| [あそぼーい！](https://uraken.net/rail/train/tr_786.html) | 白黒の塗り分けと高い運転室 |
+| [海幸山幸](https://www.jrkyushu.co.jp/common/inc/news/newtopics/__icsFiles/afieldfile/2026/12/11/20261211_Spring_2027_timetable_revision.pdf#page=48) | 白地と木の外板。デザイン確認のみ、時刻は変更しない |
+| [A列車で行こう](https://www.jrkyushu.co.jp/ryoko/jrkhojin_travel/pdf/0915kumamotohigaeri.pdf#page=2) | 黒地に金の飾り帯 |
+| [36ぷらす3](https://www.tetsudo.com/report/280/) | 787系の黒い外板と金の差し色 |
+| [ななつ星](https://railfile.jp/kyushu/formation/2022/02/seven_stars_in_kyushu_a.html) | 古代漆調の機関車と客車、金の細線 |
+| [おれんじ食堂](https://www.masatetsudo.com/entry/orengesyokudo-2) | 紫がかった紺色と明るい縁取り |
+| [ED76＋14系](https://www.tomytec.co.jp/tomix/products/img/20210408-7.pdf#page=1) | 赤い電機にパンタグラフ、青い寝台客車に白帯 |
+| [門司港 潮風号](https://www.retro-line.net/annai/about/) | DB10形を両端に配した青い4両 |
+| [みどり・ハウステンボス](https://ameblo.jp/kousan197725/entry-12550788255.html) | 分割併合の記載がある便のみ、下りは橙4両を前、上りは緑4両を前とした例 |
+| [787系](https://railway-catalog.com/02/0105787.html) | 濃灰色の車体と傾斜した前面 |
+| [885系](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2024/09/30/240930_hakataeki_JRkyushu_original_NFT.pdf#page=2) | 白地、青帯、曲面ガラス |
+| [883系](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2026/12/11/20261211_Spring_2027_timetable_revision.pdf#page=39) | 青色と角張った前面 |
+| [山陽新幹線](https://www.westjr.co.jp/company/info/issue/data/pdf/data2022_15.pdf#page=4) | のぞみは16両、こだまは500系8両を代表例に使用 |
+| [ひかり531号](https://www.fuk-traveler.com/train-ride/n700a-hikari-no531-220701/) | N700系の例 |
+| [ひかり](https://gakuchiku-maile-trip.hatenablog.com/entry/2019/08/21/215631) | 531号以外はレールスターの例。個別充当は未確定 |
+| [500系](https://railway-catalog.com/01/0101500.html) | 先端の長い灰青色の車体、窓部の青帯 |
+| [西九州新幹線](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2022/10/07/220610_september_23rd_cps.pdf#page=7) | N700Sの赤い裾 |
+| [日豊本線](https://railf.jp/news/2021/03/18/160000.html) | 787系4両の例。にちりんシーガイアは6両の参考編成 |
+| [かいおう](https://www.kotsu.co.jp/products/files/pdf/sekiban_summer_autmun-20220920.pdf#page=9) | 2022年秋の787系6両 |
+| [あそ・九州横断特急](https://j-tetsu.online/2023/06/post-7499/) | 赤地のキハ185系の例 |
+| [長崎本線普通](https://4travel.jp/dm_shisetsu_tips/14954597) | 817系2両の例を鹿島市資料の列車に限定して適用 |
+| [813系](https://railway-catalog.com/02/0105813.html) | 赤い扉と前頭部 |
+| [815系](https://news.mynavi.jp/article/train2014-132/) | 銀地に赤い扉 |
+| [817系](https://railway-catalog.com/02/0105817.html) | 銀色仕様 |
+| [BEC819系](https://railway-catalog.com/02/0105819.html) | 白地に青い扉と裾 |
+| [305系](https://www.tetsudo.com/news/1125/) | 白地に黒い前頭部 |
+| [キハ47形](https://news.mynavi.jp/article/trainphoto-355/) | 白地に青帯の九州色 |
+| [平成筑豊鉄道](https://www.tomytec.co.jp/tomix/products/n/98079.html) | 400形なのはな号の黄色と青・緑・水色 |
+| [甘木鉄道](https://www.noritai-amatetu.com/amatetu-intro/amatetu-syaryou/) | AR301のクリーム地と桃・緑の斜め帯 |
+| [くま川鉄道](https://railway-catalog.com/07/01809kt500.html) | KT-500形の赤い仕様を例示 |
+| [松浦鉄道](https://www.n-sharyo.co.jp/business/tetsudo/pages/mr600.htm) | 薄灰地、黒い窓周りと青・橙帯 |
+| [島原鉄道](https://railway-catalog.com/07/01806kh2500.html) | 黄色に青帯の標準色 |
+| [南阿蘇鉄道](https://railway-catalog.com/07/01808mt-3000.html) | 一般車MT-3001は銀と黄 |
+| [肥薩おれんじ鉄道](https://www.tomytec.co.jp/tomix/products/n/98025.html) | 白地に青・緑・橙 |
+| [福岡市地下鉄1000N系](https://subway.city.fukuoka.lg.jp/subway/about/vehicles.php) | 銀地に青白帯 |
+| [七隈線](https://subway.city.fukuoka.lg.jp/subway/about/vehicles_3.php) | 緑と水色のライン |
+| [鹿児島市電](https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2023/04/b92021aef550b9592691dd0e4315af6a.pdf#page=1) | 黄と緑の上下塗り分け |
+| [西鉄](https://www.nishitetsu.jp/train/sharyousenkyo/) | 路線別に帯色と窓配置を区別 |

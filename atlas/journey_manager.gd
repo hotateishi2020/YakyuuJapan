@@ -29,7 +29,7 @@ func build(service: Dictionary, field: String) -> Dictionary:
 	if field!="calls":
 		title += " 下り" if field=="down" else " 上り"
 	if v.has("loco"):
-		v.engine = {"body":v.loco,"stripe":v.stripe,"accent":v.loco,"nose":0.12,"cars":v.cars,"style":"engine"}
+		v.engine = {"pattern":v.pattern,"body":v.loco,"stripe":v.stripe,"accent":v.loco,"nose":0.12,"cars":v.cars,"style":"engine"}
 	return {"name":title,"vehicle":v,"model":service.model,"info":info,"source":service.source,"kind":6,
 		"certainty":"推定位置","legs":legs}
 

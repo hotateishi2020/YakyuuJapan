@@ -3,7 +3,43 @@ extends SceneTree
 func _initialize():
 	run.call_deferred()
 
+func check_tracks():
+	var layout = preload("res://track_layout.gd").new()
+	var routes := []
+	var a := Vector2(10,50)
+	var b := Vector2(190,50)
+	for pair in [[a,b],[b,a],[a,b],[Vector2(100,5),Vector2(100,95)]]:
+		routes.append({"pieces":[{"poly":PackedVector2Array(pair),"bounds":Rect2(pair[0],pair[1]-pair[0]).abs()}]})
+	for pan in [Vector2.ZERO,Vector2(16,7)]:
+		layout.build(routes,Transform2D(0,pan),Vector2(200,100),5.6)
+		var p: Vector2 = Vector2(100,50)+pan
+		for i in 3:
+			for j in i:
+				assert(layout.displacement(p,i).distance_to(layout.displacement(p,j))>5)
+		assert(layout.displacement(p,3).is_zero_approx())
+
+	routes[0].category = "新幹線"
+	layout.build(routes,Transform2D.IDENTITY,Vector2(210,100),5.6)
+	assert(layout.displacement(Vector2(100,50),0).is_zero_approx())
+
+# 描画した折れ線を直接参照し、車両の中心が外れていないか検証する。
+func check_centers(map, hit: Dictionary):
+	var layout = map.layout_tracks
+	var allowed: Dictionary = layout.train_group(hit.state.entity)
+	assert(not allowed.is_empty())
+	for car in hit.cars:
+		var p: Vector2 = car-layout.offset
+		var best := INF
+		for piece in layout.pieces:
+			if not allowed.has(piece.id) or not piece.bounds.has_point(p):
+				continue
+			var points: PackedVector2Array = piece.points
+			for j in range(1,points.size()):
+				best = minf(best,p.distance_to(Geometry2D.get_closest_point_to_segment(p,points[j-1],points[j])))
+		assert(best<0.1,"%s 線路との距離 %.2f px" % [hit.name,best])
+
 func run():
+	check_tracks()
 	# 実マウスの移動とテスト用ホバーイベントが競合しないようにする。
 	root.gui_disable_input = true
 	var app = load("res://main.tscn").instantiate()
@@ -53,8 +89,17 @@ func run():
 	var names := {}
 	for minute in range(-51,1115):
 		for state in m.active(minute*60,""):
-			names[state.entity.name] = true
+			names[state.entity.name] = state.entity.model
 	assert(names.size()==872)
+	var unknown = names.keys().filter(func(key): return names[key]=="編成不明")
+	print("編成不明 ",unknown.size()," 例示 ",names.values().filter(func(model): return model.begins_with("例 ")).size())
+	if unknown:
+		print(unknown.slice(0,6))
+	assert(names["のぞみ75号"].contains("16両"))
+	assert(unknown==["かささぎ252号"])
+	assert(names["甘鉄 52"].contains("AR301"))
+	assert(names["あそぼーい！別府行"].contains("4両"))
+	assert(names["あそ1号"].contains("キハ185"))
 	assert(m.active(14400,"").any(func(s): return s.entity.name=="みどり11号" and s.entity.vehicle.cars==8))
 	assert(m.active(15420,"").any(func(s): return s.entity.name=="みどり11号" and s.entity.vehicle.cars==4))
 	assert(m.active(15420,"").any(func(s): return s.entity.name=="ハウステンボス11号" and s.entity.vehicle.cars==4))
@@ -69,6 +114,9 @@ func run():
 	assert(data.formation("かささぎ101号").title=="787系 6両")
 	for name in data.assignments:
 		assert(names.has(name.get_slice("@",0)),name)
+	for n in [2,3,4,5,8,9]:
+		var trolley = data.formation("ゆうすげ%d号" % n,"南阿蘇鉄道").vehicle
+		assert(trolley.cars==5 and trolley.style=="yusuge")
 	assert(data.formation("普通").title=="編成不明")
 	var midday = m.active(16800,"")
 	assert(midday.any(func(s): return s.entity.name=="ふたつ星4047午前" and s.entity.vehicle.cars==3))
@@ -169,7 +217,7 @@ func run():
 	for hit in map.hits:
 		if hit.state.entity.kind == 3:
 			locals += 1
-			assert(hit.cars.size() == 1)
+			assert(hit.cars.size()==2 and hit.state.entity.model=="例 817系 2両")
 	print("普通 ",locals," 時刻 ",app.clock.offset," 地図 ",map.size)
 	assert(locals >= 3)
 	if DisplayServer.get_name() != "headless":
@@ -234,6 +282,8 @@ func run():
 			await process_frame
 			await process_frame
 			assert(map.panel_name==map.focus)
+			if previews[app.network.lines[i].name] in ["tram","500"]:
+				check_centers(map,map.hits.filter(func(hit): return hit.name==map.focus)[0])
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("/tmp/atlas-mock%s.png" % previews[app.network.lines[i].name])
@@ -282,6 +332,34 @@ func run():
 		click.pressed = false
 		map._gui_input(click)
 		assert(map.route_id==-1)
+	# 博多南線と九州新幹線の共用区間を両方選べること。
+	map.show_line(47)
+	await process_frame
+	await process_frame
+	var checked := false
+	for piece in map.layout_tracks.pieces:
+		if piece.id!=47:
+			continue
+		for raw in piece.base:
+			var p = raw+map.layout_tracks.offset
+			if not Rect2(Vector2.ZERO,map.size).grow(-30).has_point(p):
+				continue
+			var left = p+map.layout_tracks.displacement(p,4)
+			var right = p+map.layout_tracks.displacement(p,47)
+			if left.distance_to(right)>5:
+				map.select_route(left)
+				assert(map.route_id==4)
+				map.select_route(right)
+				assert(map.route_id==47)
+				checked = true
+				break
+		if checked:
+			break
+	assert(checked)
+	map.route_id = -1
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("/tmp/atlas-parallel.png")
 	for key in map.AREAS:
 		map.show_prefecture(key)
 		assert(map.center.is_finite())
@@ -331,6 +409,21 @@ func run():
 	app.play(0)
 	assert(not map.portrait.night and app.manager==m and app.clock.offset==4200 and app.clock.duration==66900)
 	assert(app.clock.stamp()=="2022-09-23 07:10:00")
+	app.clock.offset = 16500
+	app.update_view()
+	var train = map.states.filter(func(s): return s.entity.name=="ゆうすげ2号")[0]
+	map.frame_area(train.point,Vector2(0.045,0.025))
+	map.focus = train.entity.name
+	map.panel_pos = Vector2(-1,-1)
+	await process_frame
+	await process_frame
+	assert(map.panel_name==train.entity.name)
+	var trolley_hit = map.hits.filter(func(hit): return hit.name==map.focus)[0]
+	assert(trolley_hit.cars.size()==5)
+	check_centers(map,trolley_hit)
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("/tmp/atlas-yusuge.png")
 	print("全路線 ",covered.size()," 模擬 ",app.network.runs.size())
 	print("PASS")
 	quit()
